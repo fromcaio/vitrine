@@ -1,0 +1,220 @@
+@import "tailwindcss";
+
+/*
+ * Tokens de tema do Vitrine (Cap. 5 §5.9; RF19, RF31; ADR-025, ADR-031). Os componentes usam
+ * somente os utilitários gerados por estes tokens (bg-primary, text-on-primary, bg-secondary,
+ * border-accent...), nunca as cores fixas do Tailwind.
+ *
+ * Duas camadas:
+ *  - os NEUTROS de cada modo (fundo, texto, superfícies, bordas, erro, foco) são fixos e nunca
+ *    variam por proprietário: :root é o modo claro, e .dark (classe em <html>, posta pelo script
+ *    de color-mode-script.js antes da primeira pintura) é o noturno, nunca a preferência do
+ *    sistema diretamente;
+ *  - a PALETA (primária, secundária e destaque, mais o texto sobre as duas) vem do proprietário.
+ *    O elemento .vitrine-tema recebe, no atributo style, as variáveis das DUAS paletas
+ *    (--vitrine-light-* e --vitrine-dark-*) e as regras abaixo escolhem o conjunto do modo, no
+ *    mesmo elemento do style (um var() declarado em :root seria resolvido onde essas variáveis
+ *    ainda não existem). Fora de um .vitrine-tema (o 404 global, por exemplo), valem as paletas
+ *    padrão de :root e de .dark.
+ */
+:root,
+.vitrine-modo-claro {
+  /* Paleta clara padrão (ADR-031): nenhuma cor gera aviso de contraste contra #ffffff. */
+  --vitrine-primary: #2563eb;
+  --vitrine-secondary: #1e293b;
+  --vitrine-accent: #b45309;
+
+  /*
+   * Texto sobre a primária e sobre a secundária: o valor de readableTextOn de src/lib/theme.js
+   * para a cor do modo. Quem sobrescrever --vitrine-primary deve sobrescrever também a variável
+   * do texto, o que o .vitrine-tema faz com os pares --vitrine-*-on-primary e -on-secondary.
+   */
+  --vitrine-on-primary: #ffffff;
+  --vitrine-on-secondary: #ffffff;
+
+  /* Neutros do modo claro (Tabela de neutros do Cap. 5 §5.9). */
+  --vitrine-background: #ffffff;
+  --vitrine-foreground: #171717;
+  --vitrine-surface: #f5f5f5;
+  --vitrine-muted: #525252;
+  --vitrine-border: #d4d4d4;
+  --vitrine-border-strong: #737373;
+  --vitrine-danger: #b91c1c;
+
+  /* Indicador de foco: independe da paleta, que o proprietário pode trocar. */
+  --vitrine-focus: #171717;
+  --vitrine-focus-halo: #ffffff;
+
+  /*
+   * Links do conteúdo (M08): por padrão, a cor do texto, distinguida pelo sublinhado. O
+   * contraste de 4,5:1 fica garantido com qualquer paleta, o que a cor primária não garante
+   * (Cap. 5 §5.9.1). Quem quiser links coloridos sobrescreve esta variável com uma cor já
+   * verificada contra o fundo.
+   */
+  --vitrine-link: var(--vitrine-foreground);
+
+  /*
+   * Realce de código (M08): tema claro. Cada cor tem pelo menos 4,5:1 sobre o fundo do bloco;
+   * a variante noturna está em .dark, logo abaixo.
+   */
+  --vitrine-code-background: #f5f5f5;
+  --vitrine-code-foreground: #171717;
+  --vitrine-code-comment: #525252;
+  --vitrine-code-keyword: #be123c;
+  --vitrine-code-string: #047857;
+  --vitrine-code-number: #92400e;
+  --vitrine-code-function: #6d28d9;
+  --vitrine-code-type: #155e75;
+  --vitrine-code-variable: #1d4ed8;
+  --vitrine-code-deletion: #b91c1c;
+
+  /* Barras de rolagem e controles nativos acompanham o modo. */
+  color-scheme: light;
+}
+
+/* Modo noturno (ADR-025): vale sob a classe .dark no <html>. */
+.dark,
+.vitrine-modo-escuro {
+  /* Paleta noturna padrão (ADR-031): nenhuma cor gera aviso de contraste contra #0a0a0a. */
+  --vitrine-primary: #60a5fa;
+  --vitrine-secondary: #cbd5e1;
+  --vitrine-accent: #fbbf24;
+  --vitrine-on-primary: #000000;
+  --vitrine-on-secondary: #000000;
+
+  /* Neutros do modo noturno. */
+  --vitrine-background: #0a0a0a;
+  --vitrine-foreground: #ededed;
+  --vitrine-surface: #171717;
+  --vitrine-muted: #a3a3a3;
+  --vitrine-border: #404040;
+  --vitrine-border-strong: #737373;
+  --vitrine-danger: #f87171;
+
+  --vitrine-focus: #fafafa;
+  --vitrine-focus-halo: #0a0a0a;
+
+  --vitrine-code-background: #171717;
+  --vitrine-code-foreground: #f5f5f5;
+  --vitrine-code-comment: #a3a3a3;
+  --vitrine-code-keyword: #fda4af;
+  --vitrine-code-string: #6ee7b7;
+  --vitrine-code-number: #fcd34d;
+  --vitrine-code-function: #c4b5fd;
+  --vitrine-code-type: #67e8f9;
+  --vitrine-code-variable: #93c5fd;
+  --vitrine-code-deletion: #fca5a5;
+
+  color-scheme: dark;
+}
+
+/*
+ * Aplicação das paletas do proprietário (Código do Cap. 5 §5.9). As variáveis --vitrine-light-*
+ * e --vitrine-dark-* chegam pelo atributo style do próprio .vitrine-tema (valores #RRGGBB já
+ * validados); sem elas, valem os padrões do :root e do .dark (o segundo argumento do var()).
+ */
+.vitrine-tema {
+  --vitrine-primary: var(--vitrine-light-primary, #2563eb);
+  --vitrine-secondary: var(--vitrine-light-secondary, #1e293b);
+  --vitrine-accent: var(--vitrine-light-accent, #b45309);
+  --vitrine-on-primary: var(--vitrine-light-on-primary, #ffffff);
+  --vitrine-on-secondary: var(--vitrine-light-on-secondary, #ffffff);
+}
+
+.dark .vitrine-tema {
+  --vitrine-primary: var(--vitrine-dark-primary, #60a5fa);
+  --vitrine-secondary: var(--vitrine-dark-secondary, #cbd5e1);
+  --vitrine-accent: var(--vitrine-dark-accent, #fbbf24);
+  --vitrine-on-primary: var(--vitrine-dark-on-primary, #000000);
+  --vitrine-on-secondary: var(--vitrine-dark-on-secondary, #000000);
+}
+
+/*
+ * Modo forçado (pré-visualização da aparência, Cap. 5 §5.9): um contêiner com .vitrine-modo-claro ou
+ * .vitrine-modo-escuro mostra o seu modo, seja qual for o da página (a classe .dark do <html>). Os
+ * neutros vêm das listas de seletores de :root e de .dark, logo acima; aqui ficam as paletas do
+ * envoltório, DEPOIS da regra .dark .vitrine-tema (mesma especificidade: a última vale).
+ */
+.vitrine-modo-claro .vitrine-tema {
+  --vitrine-primary: var(--vitrine-light-primary, #2563eb);
+  --vitrine-secondary: var(--vitrine-light-secondary, #1e293b);
+  --vitrine-accent: var(--vitrine-light-accent, #b45309);
+  --vitrine-on-primary: var(--vitrine-light-on-primary, #ffffff);
+  --vitrine-on-secondary: var(--vitrine-light-on-secondary, #ffffff);
+}
+
+.vitrine-modo-escuro .vitrine-tema {
+  --vitrine-primary: var(--vitrine-dark-primary, #60a5fa);
+  --vitrine-secondary: var(--vitrine-dark-secondary, #cbd5e1);
+  --vitrine-accent: var(--vitrine-dark-accent, #fbbf24);
+  --vitrine-on-primary: var(--vitrine-dark-on-primary, #000000);
+  --vitrine-on-secondary: var(--vitrine-dark-on-secondary, #000000);
+}
+
+/*
+ * Faixa rolável sem barra de rolagem visível (P-026): o Tailwind 4 não traz `scrollbar-hide`. A pista de que há mais
+ * conteúdo são as setas e o esmaecimento das bordas (NavbarCollections).
+ */
+.vitrine-sem-barra {
+  scrollbar-width: none;
+}
+
+.vitrine-sem-barra::-webkit-scrollbar {
+  display: none;
+}
+
+/*
+ * Sombra do cabeçalho do espaço (P-024, item 4): no lugar das bordas, separa a barra do conteúdo. Claro: suave
+ * (a do `shadow-sm` do Tailwind); noturno: mais forte. Sombra não é cor de tema (preto translúcido). Os modos
+ * forçados da pré-visualização vêm DEPOIS da regra .dark: a mesma especificidade, a última vale.
+ */
+.vitrine-cabecalho {
+  box-shadow: 0 1px 3px 0 rgb(0 0 0 / 0.1), 0 1px 2px -1px rgb(0 0 0 / 0.1);
+}
+
+.dark .vitrine-cabecalho,
+.vitrine-modo-escuro .vitrine-cabecalho {
+  box-shadow: 0 2px 12px rgb(0 0 0 / 0.4);
+}
+
+.vitrine-modo-claro .vitrine-cabecalho {
+  box-shadow: 0 1px 3px 0 rgb(0 0 0 / 0.1), 0 1px 2px -1px rgb(0 0 0 / 0.1);
+}
+
+@theme inline {
+  --color-primary: var(--vitrine-primary);
+  --color-secondary: var(--vitrine-secondary);
+  --color-accent: var(--vitrine-accent);
+  --color-on-primary: var(--vitrine-on-primary);
+  --color-on-secondary: var(--vitrine-on-secondary);
+  --color-background: var(--vitrine-background);
+  --color-foreground: var(--vitrine-foreground);
+  --color-surface: var(--vitrine-surface);
+  --color-muted: var(--vitrine-muted);
+  --color-border: var(--vitrine-border);
+  --color-border-strong: var(--vitrine-border-strong);
+  --color-danger: var(--vitrine-danger);
+  --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-geist-mono), ui-monospace, monospace;
+}
+
+/* ADR-025: a variante dark: só vale sob a classe .dark, nunca pela preferência do sistema. */
+@custom-variant dark (&:where(.dark, .dark *));
+
+@layer base {
+  body {
+    background: var(--vitrine-background);
+    color: var(--vitrine-foreground);
+    font-family: var(--font-sans);
+  }
+
+  /*
+   * Foco visível (RNF05): contorno escuro com um halo claro junto ao elemento, de modo que um
+   * dos dois contraste com qualquer fundo, inclusive as cores do tema.
+   */
+  :focus-visible {
+    outline: 2px solid var(--vitrine-focus);
+    outline-offset: 2px;
+    box-shadow: 0 0 0 2px var(--vitrine-focus-halo);
+  }
+}

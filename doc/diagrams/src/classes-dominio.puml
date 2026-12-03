@@ -1,0 +1,175 @@
+@startuml classes-dominio
+' ===========================================================================
+' Vitrine - Modelo de domínio (diagrama de classes)
+' Figura: fig:classes-dominio (doc/tex/capitulos/cap5_arquitetura.tex)
+' Modelo multiusuário (ADR-023 a ADR-028 e ADR-031; módulo M15, merge M-012): espelha
+' er-vitrine.dbml e prisma/schema.prisma (migração 20261004120000_multiusuario).
+' Atualizar junto com er-vitrine.dbml.
+' ===========================================================================
+skinparam shadowing false
+skinparam classAttributeIconSize 0
+skinparam ArrowColor #475569
+skinparam class {
+  BackgroundColor #F8FAFC
+  BorderColor #475569
+}
+hide empty methods
+
+enum ContentType <<valor lógico>> {
+  DOCUMENT
+  COLLECTION
+}
+
+enum ContentStatus <<enum do Prisma>> {
+  DRAFT
+  PUBLISHED
+}
+
+enum NotificationSeverity <<enum do Prisma>> {
+  INFO
+  WARNING
+  CRITICAL
+}
+
+class User {
+  id : String <<cuid>>
+  name : String
+  email : String <<único>>
+  emailVerified : Boolean
+  image : String [0..1]
+  role : String = "user" <<admin | user>>
+  banned : Boolean = false
+  banReason : String [0..1]
+  banExpires : DateTime [0..1]
+  handle : String [0..1] <<único>>
+  mustChangePassword : Boolean = false
+  createdAt : DateTime
+  updatedAt : DateTime
+}
+
+class Session {
+  id : String <<cuid>>
+  token : String <<único>>
+  expiresAt : DateTime
+  ipAddress : String [0..1]
+  userAgent : String [0..1]
+  impersonatedBy : String [0..1]
+  createdAt : DateTime
+  updatedAt : DateTime
+}
+
+class Account {
+  id : String <<cuid>>
+  accountId : String
+  providerId : String
+  password : String [0..1]
+  accessToken : String [0..1]
+  refreshToken : String [0..1]
+  idToken : String [0..1]
+  scope : String [0..1]
+  createdAt : DateTime
+  updatedAt : DateTime
+}
+
+class Verification {
+  id : String <<cuid>>
+  identifier : String
+  value : String
+  expiresAt : DateTime
+}
+
+class Content {
+  id : String <<cuid>>
+  title : String
+  slug : String
+  body : String [0..1]
+  type : ContentType
+  status : ContentStatus = PUBLISHED
+  order : Int = 0
+  createdAt : DateTime
+  updatedAt : DateTime
+}
+
+class Configuration <<o site; registro único>> {
+  id : String = "default"
+  siteName : String = "Vitrine"
+  siteDescription : String [0..1]
+  primaryColor : String = "#2563eb"
+  secondaryColor : String = "#1e293b"
+  accentColor : String = "#b45309"
+  darkPrimaryColor : String = "#60a5fa"
+  darkSecondaryColor : String = "#cbd5e1"
+  darkAccentColor : String = "#fbbf24"
+  homeBody : String [0..1]
+  directoryEnabled : Boolean = true
+  logoUrl : String [0..1]
+  faviconUrl : String [0..1]
+  discordUrl : String [0..1]
+  githubUrl : String [0..1]
+  youtubeUrl : String [0..1]
+  instagramUrl : String [0..1]
+  linkedinUrl : String [0..1]
+  twitchUrl : String [0..1]
+  updatedAt : DateTime
+}
+
+class Appearance <<uma por usuário, sob demanda>> {
+  ownerId : String <<PK, FK>>
+  siteName : String
+  siteDescription : String [0..1]
+  primaryColor, secondaryColor, accentColor : String
+  darkPrimaryColor, darkSecondaryColor, darkAccentColor : String
+  logoUrl, faviconUrl : String [0..1]
+  seis links sociais : String [0..1]
+  updatedAt : DateTime
+}
+
+class Notification {
+  id : String <<cuid>>
+  type : String <<CONTRAST | MODERATION | ACCOUNT>>
+  severity : NotificationSeverity = INFO
+  dedupeKey : String [0..1] <<único por usuário>>
+  data : String <<JSON>>
+  readAt : DateTime [0..1]
+  resolvedAt : DateTime [0..1]
+  createdAt : DateTime
+  updatedAt : DateTime
+}
+
+User "1" *-- "0..*" Session : possui
+User "1" *-- "0..*" Account : possui
+User "1" *-- "0..*" Content : dono de
+User "1" *-- "0..1" Appearance : aparência de
+User "1" *-- "0..*" Notification : destinatário de
+Notification ..> NotificationSeverity : severity
+Content "0..1" *-- "0..*" Content : pai de
+Content ..> ContentType : type
+Content ..> ContentStatus : status
+
+note bottom of Content
+  Regras: o dono (authorId) é o mesmo em toda a árvore,
+  imposto pela FK composta (parentId, authorId) -> (id, authorId);
+  apenas COLLECTION pode ter filhos;
+  exclusão de um nó remove seus descendentes (cascata);
+  excluir um usuário com conteúdo é bloqueado (Restrict);
+  slug único entre irmãos: índice (parentId, slug) mais
+  índice parcial da raiz por dono (authorId, slug), em SQL
+  (D-05, ADR-028);
+  visível ao público somente se o nó e todos os
+  ancestrais forem PUBLISHED e o espaço do dono estiver
+  ativo (RN15, RN23).
+end note
+note right of Appearance
+  Sem linha, valem os padrões (RN08). A aparência do
+  site fica em Configuration; a do usuário, aqui.
+end note
+note right of Configuration
+  Links sociais: seis campos opcionais e
+  independentes, apenas URLs http(s) (RN17).
+end note
+note right of Verification
+  Usada pelo better-auth (verificação de e-mail
+  e redefinição de senha). Sem relação direta
+  com User no schema.
+end note
+@enduml

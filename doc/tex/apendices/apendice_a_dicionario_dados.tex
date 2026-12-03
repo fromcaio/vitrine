@@ -1,0 +1,266 @@
+%% ===================================================================================
+%% Apêndice A -- Dicionário de Dados
+%% Espelha prisma/schema.prisma. Quando o agente Dados alterar o esquema e o merge for
+%% aprovado, o Arquiteto atualiza esta tabela no mesmo dia (ver ARQUITETO.md).
+%% Tipos: Prisma -> SQLite (String=TEXT, Int=INTEGER, Boolean=BOOLEAN, DateTime=DATETIME).
+%% ===================================================================================
+\chapter{Dicionário de Dados}\label{ap:dicionario}
+
+Este apêndice descreve as tabelas do banco de dados conforme o esquema do Prisma em vigor (Apêndice~\ref{ap:schema}). Os nomes de tabela vêm da diretiva \texttt{@@map}; os nomes de coluna são os campos dos modelos. \emph{PK} indica chave primária; \emph{FK}, chave estrangeira; ``?'' após o tipo indica valor opcional (nulo permitido). As chaves estrangeiras têm exclusão em cascata, exceto \texttt{contents.authorId}, que usa \texttt{Restrict}. \texttt{ContentStatus} é um enumerado do Prisma (\texttt{DRAFT} ou \texttt{PUBLISHED}) que o SQLite não impõe no banco; a validação ocorre no Prisma e na aplicação.
+
+\begin{longtable}{@{}L{3.9cm}L{1.8cm}L{3.3cm}L{5.0cm}@{}}
+\caption{Dicionário de dados}\label{tab:dicionario}\\
+\toprule
+\textbf{Coluna} & \textbf{Tipo} & \textbf{Restrição / padrão} & \textbf{Descrição}\\
+\midrule
+\endfirsthead
+\toprule
+\textbf{Coluna} & \textbf{Tipo} & \textbf{Restrição / padrão} & \textbf{Descrição}\\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+\multicolumn{4}{@{}l}{\textbf{Tabela \texttt{user} (modelo \texttt{User}) --- gerenciada pelo better-auth}}\\[2pt]
+\texttt{id} & String & PK; \texttt{cuid()} & Identificador do usuário\\
+\texttt{name} & String & Obrigatório & Nome de exibição\\
+\texttt{email} & String & Único; obrigatório & E-mail, usado como login\\
+\texttt{emailVerified} & Boolean & Obrigatório & Indica e-mail verificado\\
+\texttt{image} & String? & Opcional & URL da foto de perfil\\
+\texttt{createdAt} & DateTime & \texttt{now()} & Data de criação\\
+\texttt{updatedAt} & DateTime & \texttt{@updatedAt} & Data da última alteração\\
+\midrule
+\multicolumn{4}{@{}l}{\textbf{Tabela \texttt{session} (modelo \texttt{Session}) --- gerenciada pelo better-auth}}\\[2pt]
+\texttt{id} & String & PK; \texttt{cuid()} & Identificador da sessão\\
+\texttt{token} & String & Único; obrigatório & Identificador opaco guardado no \en{cookie}\\
+\texttt{expiresAt} & DateTime & Obrigatório & Instante de expiração (RN12)\\
+\texttt{ipAddress} & String? & Opcional & Endereço IP de criação\\
+\texttt{userAgent} & String? & Opcional & Navegador de criação\\
+\texttt{userId} & String & FK $\rightarrow$ \arq{user.id} & Usuário dono da sessão\\
+\texttt{createdAt}, \texttt{updatedAt} & DateTime & \texttt{now()}; \texttt{@updatedAt} & Carimbos de tempo\\
+\midrule
+\multicolumn{4}{@{}l}{\textbf{Tabela \texttt{account} (modelo \texttt{Account}) --- gerenciada pelo better-auth}}\\[2pt]
+\texttt{id} & String & PK; \texttt{cuid()} & Identificador da conta\\
+\texttt{accountId} & String & Obrigatório & Identificador da conta no provedor\\
+\texttt{providerId} & String & Obrigatório & Identificador do provedor de login\\
+\texttt{userId} & String & FK $\rightarrow$ \arq{user.id} & Usuário dono da conta\\
+\texttt{password} & String? & Opcional & \en{Hash} da senha (login por e-mail e senha)\\
+\texttt{accessToken}, \texttt{refreshToken}, \texttt{idToken} & String? & Opcionais & \en{Tokens} de provedores externos\\
+\arq{accessTokenExpiresAt}, \arq{refreshTokenExpiresAt} & DateTime? & Opcionais & Validade dos \en{tokens}\\
+\texttt{scope} & String? & Opcional & Escopos autorizados\\
+\texttt{createdAt}, \texttt{updatedAt} & DateTime & \texttt{now()}; \texttt{@updatedAt} & Carimbos de tempo\\
+\midrule
+\multicolumn{4}{@{}l}{\textbf{Tabela \texttt{verification} (modelo \texttt{Verification}) --- gerenciada pelo better-auth}}\\[2pt]
+\texttt{id} & String & PK; \texttt{cuid()} & Identificador\\
+\texttt{identifier} & String & Obrigatório & Alvo da verificação (por exemplo, e-mail)\\
+\texttt{value} & String & Obrigatório & Valor a conferir\\
+\texttt{expiresAt} & DateTime & Obrigatório & Validade\\
+\texttt{createdAt}, \texttt{updatedAt} & DateTime? & \texttt{now()}; \texttt{@updatedAt} & Carimbos de tempo\\
+\midrule
+\multicolumn{4}{@{}l}{\textbf{Tabela \texttt{contents} (modelo \texttt{Content}) --- conteúdo hierárquico}}\\[2pt]
+\texttt{id} & String & PK; \texttt{cuid()} & Identificador do conteúdo\\
+\texttt{title} & String & Obrigatório & Título exibido no menu e na página\\
+\texttt{slug} & String & Obrigatório; único entre irmãos & Trecho amigável da URL (RN03; índices na Tabela~\ref{tab:indices})\\
+\texttt{body} & String? & Opcional & Corpo em Markdown (vazio para coleções)\\
+\texttt{type} & String & Obrigatório & \texttt{DOCUMENT} ou \texttt{COLLECTION} (RN02)\\
+\texttt{status} & ContentStatus & \texttt{PUBLISHED} & Estado de publicação: \texttt{DRAFT} (rascunho) ou \texttt{PUBLISHED} (RN15, RN16; D-15)\\
+\texttt{order} & Int & \texttt{0} & Ordem entre irmãos (RN05)\\
+\texttt{parentId} & String? & FK $\rightarrow$ \arq{contents.id} & Conteúdo pai; nulo indica raiz\\
+\texttt{authorId} & String & FK $\rightarrow$ \arq{user.id}; \texttt{Restrict} & Autor (RN13); excluir um usuário que tenha conteúdo é bloqueado (RNF10)\\
+\texttt{createdAt}, \texttt{updatedAt} & DateTime & \texttt{now()}; \texttt{@updatedAt} & Carimbos de tempo\\
+\midrule
+\multicolumn{4}{@{}l}{\textbf{Tabela \arq{configurations} (modelo \texttt{Configuration}) --- registro único}}\\[2pt]
+\texttt{id} & String & PK; padrão \texttt{default} & Identificador fixo do registro único (RN08); acesso sempre por \emph{upsert}\\
+\texttt{siteName} & String & \texttt{"Vitrine"} & Nome do site\\
+\arq{siteDescription} & String? & Opcional & Descrição do site\\
+\texttt{primaryColor} & String & \texttt{"\#3b82f6"} & Cor primária (RN09)\\
+\arq{secondaryColor} & String & \texttt{"\#1e293b"} & Cor secundária\\
+\texttt{accentColor} & String & \texttt{"\#f59e0b"} & Cor de destaque\\
+\texttt{logoUrl}, \texttt{faviconUrl} & String? & Opcionais & Logotipo e \en{favicon} (D-10)\\
+\arq{discordUrl}, \arq{githubUrl}, \arq{youtubeUrl}, \arq{instagramUrl}, \arq{linkedinUrl}, \arq{twitchUrl} & String? & Opcionais; somente http(s) (RN17) & Links sociais do rodapé (RF24, D-19); vazio = ícone omitido\\
+\texttt{updatedAt} & DateTime & \texttt{@updatedAt} & Data da última alteração\\
+\end{longtable}
+\fonte{Elaborado pelos autores, a partir de \arq{prisma/schema.prisma}.}
+
+A Tabela~\ref{tab:indices} lista os índices de \texttt{contents}, criados pela migração \arq{20261001034824_init}. O índice parcial da raiz não é modelado pelo Prisma: foi escrito à mão no SQL da migração (Seção~\ref{sec:arq-indice-parcial}).
+
+\begin{table}[htb]
+\caption{Índices da tabela \texttt{contents}}\label{tab:indices}
+\small
+\begin{tabularx}{\linewidth}{@{}L{4.6cm}L{4.4cm}Y@{}}
+\toprule
+\textbf{Índice} & \textbf{Colunas} & \textbf{Finalidade}\\
+\midrule
+\arq{contents_parentId_slug_key} & único: (\texttt{parentId}, \texttt{slug}) & RN03: \en{slug} único entre irmãos de um mesmo pai\\
+\addlinespace
+\arq{contents_root_slug_key} & único parcial: \texttt{slug} \texttt{WHERE parentId IS NULL} & RN03 na raiz, onde o SQLite trata \texttt{NULL} como distinto (D-05)\\
+\addlinespace
+\arq{contents_parentId_order_idx} & (\texttt{parentId}, \texttt{order}) & RNF02, RN05: consulta da árvore e ordenação dos irmãos\\
+\bottomrule
+\end{tabularx}
+\fonte{Elaborado pelos autores, a partir da migração inicial.}
+\end{table}
+
+\section*{Acréscimos do M15 (multiusuário)}
+
+As tabelas acima descrevem o esquema \emph{inicial} (migração \arq{20261001034824_init}). A Tabela~\ref{tab:dicionario-alvo} lista o que o módulo M15 (\adr{ADR-028}, \adr{ADR-031}; merge M-012, 04/10/2026) \emph{mudou ou criou}; juntas, formam o dicionário vigente. O arquivo \arq{prisma/schema.prisma} (Apêndice~\ref{ap:schema}) é a referência em caso de divergência. Os valores padrão das cores são os da Tabela~\ref{tab:padroes-cor}.
+
+\begin{longtable}{@{}L{3.9cm}L{1.8cm}L{3.3cm}L{5.0cm}@{}}
+\caption{Dicionário de dados: o que o M15 acrescenta ou altera}\label{tab:dicionario-alvo}\\
+\toprule
+\textbf{Coluna} & \textbf{Tipo} & \textbf{Restrição / padrão} & \textbf{Descrição}\\
+\midrule
+\endfirsthead
+\toprule
+\textbf{Coluna} & \textbf{Tipo} & \textbf{Restrição / padrão} & \textbf{Descrição}\\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+\multicolumn{4}{@{}l}{\textbf{Tabela \texttt{user} --- colunas novas}}\\[2pt]
+\texttt{role} & String & \texttt{"user"} & \texttt{admin} ou \texttt{user} (\en{plugin} \texttt{admin}; RN19)\\
+\texttt{banned} & Boolean & \texttt{false} & Conta suspensa (RN23)\\
+\texttt{banReason}, \texttt{banExpires} & String?; DateTime? & Opcionais & Motivo (visto pelo usuário) e fim da suspensão; vencido, a conta volta sozinha\\
+\texttt{handle} & String? & Único; nulo até o administrador defini-lo & Identificador público do espaço (RN20); \texttt{input: false}\\
+\texttt{mustChangePassword} & Boolean & \texttt{false} & Troca de senha obrigatória (RN21); \texttt{input: false}\\
+\midrule
+\multicolumn{4}{@{}l}{\textbf{Tabela \texttt{session} --- coluna nova}}\\[2pt]
+\texttt{impersonatedBy} & String? & Opcional & Exigida pelo \en{plugin}; o Vitrine não o usa (sem permissão \texttt{impersonate})\\
+\midrule
+\multicolumn{4}{@{}l}{\textbf{Tabela \texttt{contents} --- alterações}}\\[2pt]
+\texttt{authorId} & String & FK $\rightarrow$ \arq{user.id}; \texttt{Restrict} & Dono da árvore inteira (RN13); com \texttt{parentId}, forma a FK composta $\rightarrow$ (\texttt{id}, \texttt{authorId}), \texttt{Cascade}\\
+\texttt{(id, authorId)} & --- & \texttt{@@unique} & Alvo da chave estrangeira composta\\
+\midrule
+\multicolumn{4}{@{}l}{\textbf{Tabela \arq{configurations} (o site) --- colunas novas}}\\[2pt]
+\arq{darkPrimaryColor} & String & \texttt{"\#60a5fa"} & Primária do modo noturno (RN27)\\
+\arq{darkSecondaryColor} & String & \texttt{"\#cbd5e1"} & Secundária do modo noturno\\
+\arq{darkAccentColor} & String & \texttt{"\#fbbf24"} & Destaque do modo noturno\\
+\texttt{homeBody} & String? & Opcional & Texto do portal em Markdown (RF30)\\
+\texttt{homeStatus} & Enum & Padrão \texttt{PUBLISHED} & Estado do texto do portal: \texttt{PUBLISHED} ou \texttt{DRAFT} (v1.1; RN36, ADR-040)\\
+\arq{directoryEnabled} & Boolean & \texttt{true} & Liga o diretório de espaços no portal (RN28)\\
+\texttt{primaryColor}, \arq{secondaryColor}, \texttt{accentColor} & String & \texttt{"\#2563eb"}, \texttt{"\#1e293b"}, \texttt{"\#b45309"} & Novos padrões da paleta clara (\adr{ADR-031})\\
+\midrule
+\multicolumn{4}{@{}l}{\textbf{Tabela \texttt{appearances} (modelo \texttt{Appearance}) --- uma por usuário, criada sob demanda}}\\[2pt]
+\texttt{ownerId} & String & PK; FK $\rightarrow$ \arq{user.id}; \texttt{Cascade} & Proprietário; sem linha, valem os padrões (RN08)\\
+\arq{siteName}, \arq{siteDescription} & String; String? & \texttt{"Vitrine"}; opcional & Nome e descrição do espaço (nome padrão: o nome do usuário, a critério do Dados e do Core)\\
+\arq{primaryColor}, \arq{secondaryColor}, \arq{accentColor} & String & Padrões claros & Paleta clara\\
+\arq{darkPrimaryColor}, \arq{darkSecondaryColor}, \arq{darkAccentColor} & String & Padrões noturnos & Paleta noturna\\
+\arq{logoUrl}, \arq{faviconUrl} & String? & Opcionais & Logotipo e \en{favicon}\\
+\arq{discordUrl}, \arq{githubUrl}, \arq{youtubeUrl}, \arq{instagramUrl}, \arq{linkedinUrl}, \arq{twitchUrl} & String? & Opcionais; só http(s) (RN17) & Links sociais do rodapé do espaço\\
+\texttt{createdAt}, \texttt{updatedAt} & DateTime & \texttt{now()}; \texttt{@updatedAt} & Carimbos de tempo\\
+\midrule
+\multicolumn{4}{@{}l}{\textbf{Tabela \texttt{notifications} (modelo \texttt{Notification})}}\\[2pt]
+\texttt{id} & String & PK; \texttt{cuid()} & Identificador\\
+\texttt{userId} & String & FK $\rightarrow$ \arq{user.id}; \texttt{Cascade} & Destinatário; só ele vê a notificação (RN19, RN26)\\
+\texttt{type} & String & Obrigatório & \texttt{CONTRAST}, \texttt{MODERATION} ou \texttt{ACCOUNT}; validado na aplicação\\
+\texttt{severity} & NotificationSeverity & \texttt{INFO} & \texttt{INFO}, \texttt{WARNING} ou \texttt{CRITICAL}\\
+\texttt{dedupeKey} & String? & Único por usuário & Chave de deduplicação (por exemplo, \texttt{contrast:dark})\\
+\texttt{data} & String (JSON) & Obrigatório & Parâmetros do evento (campo, razão, motivo, \ldots); o texto exibido é montado a partir de \texttt{type} e \texttt{data}\\
+\texttt{readAt}, \texttt{resolvedAt} & DateTime? & Opcionais & Lida e resolvida (a causa deixou de existir); o contador de não lidas conta as que não têm nenhuma das duas\\
+\texttt{createdAt}, \texttt{updatedAt} & DateTime & \texttt{now()}; \texttt{@updatedAt} & Carimbos de tempo; a reabertura de uma deduplicada zera \texttt{readAt} e \texttt{resolvedAt}\\
+\end{longtable}
+\fonte{Elaborado pelos autores, a partir das ADR-028 e ADR-031. O Dados pode acrescentar colunas auxiliares por \texttt{[RFC]}; as aqui listadas e suas restrições são o mínimo normativo.}
+
+\begin{table}[htb]
+\caption{Índices e restrições do modelo-alvo}\label{tab:indices-alvo}
+\small
+\begin{tabularx}{\linewidth}{@{}L{5.0cm}L{4.2cm}Y@{}}
+\toprule
+\textbf{Índice ou restrição} & \textbf{Colunas} & \textbf{Finalidade}\\
+\midrule
+\arq{contents_parentId_slug_key} & único: (\texttt{parentId}, \texttt{slug}) & RN03 entre irmãos (inalterado)\\
+\addlinespace
+\arq{contents_root_owner_slug_key} & único parcial: (\texttt{authorId}, \texttt{slug}) \texttt{WHERE parentId IS NULL}; SQL manual & RN03 na raiz \emph{por dono}; substitui o \arq{contents_root_slug_key}; recriar em toda migração de \texttt{contents} (CT34)\\
+\addlinespace
+\arq{contents_id_authorId_key} & único: (\texttt{id}, \texttt{authorId}) & Alvo da chave composta do dono único (CT35)\\
+\addlinespace
+\arq{contents_authorId_parentId_order_idx} & (\texttt{authorId}, \texttt{parentId}, \texttt{order}) & Consulta da árvore de um dono; substitui o de (\texttt{parentId}, \texttt{order})\\
+\addlinespace
+\arq{user_handle_key} & único: \texttt{handle} & RN20 (valores nulos não colidem no SQLite)\\
+\addlinespace
+\arq{notifications_userId_dedupeKey_key} & único: (\texttt{userId}, \texttt{dedupeKey}) & Deduplicação (RN26)\\
+\addlinespace
+\arq{notifications_userId_readAt_updatedAt_idx} & (\texttt{userId}, \texttt{readAt}, \texttt{updatedAt}) & Contador de não lidas e listagem\\
+\bottomrule
+\end{tabularx}
+\fonte{Elaborado pelos autores, a partir da \adr{ADR-028}.}
+\end{table}
+
+\section*{Acréscimos do épico v1 (integrado; A-026, M-039)}
+
+As Tabelas~\ref{tab:dicionario} e~\ref{tab:dicionario-alvo} descrevem o esquema \emph{integrado} (migrações \arq{20261001034824_init} e \arq{20261004120000_multiusuario}). A Tabela~\ref{tab:dicionario-v1} lista o que o épico v1 (\adr{ADR-034}, \adr{ADR-035}, \adr{ADR-038}; Seção~\ref{sec:arq-dados-v1}) \emph{cria, muda ou remove}. Ela está \textbf{integrada} (merge M-039, 08/10/2026; migração \arq{20261008120000_epico_v1_midia_rodape}) e descreve o banco; o \arq{prisma/schema.prisma} (Apêndice~\ref{ap:schema}) é a referência em caso de divergência. As linhas das Tabelas~\ref{tab:dicionario} e~\ref{tab:dicionario-alvo} que esta tabela remove ou altera (\texttt{logoUrl}, \texttt{faviconUrl}, os seis links sociais, os padrões de cores e de \texttt{siteName} de \texttt{appearances}) valem só para os bancos anteriores a essa migração.
+
+\begin{longtable}{@{}L{3.9cm}L{1.8cm}L{3.3cm}L{5.0cm}@{}}
+\caption{Dicionário de dados: o que o épico v1 acrescenta, altera ou remove}\label{tab:dicionario-v1}\\
+\toprule
+\textbf{Coluna} & \textbf{Tipo} & \textbf{Restrição / padrão} & \textbf{Descrição}\\
+\midrule
+\endfirsthead
+\toprule
+\textbf{Coluna} & \textbf{Tipo} & \textbf{Restrição / padrão} & \textbf{Descrição}\\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+\multicolumn{4}{@{}l}{\textbf{Tabela \arq{images} (modelo \texttt{Image}) --- nova}}\\[2pt]
+\texttt{id} & String & PK; \texttt{cuid()} & Identificador \emph{opaco} (vai na URL \texttt{/media/<id>}); imutável\\
+\texttt{kind} & String & Obrigatório & \texttt{avatar}, \texttt{logo} ou \texttt{favicon}; validado na aplicação\\
+\texttt{mime} & String & Obrigatório & Tipo da \emph{saída} reencodada: \texttt{image/webp} (avatar e logo) ou \texttt{image/png} (\en{favicon})\\
+\texttt{bytes} & Bytes & Obrigatório; \en{BLOB} & Conteúdo reencodado pelo \texttt{sharp}, sem metadados (\adr{ADR-034}); só \texttt{getImage} o lê\\
+\texttt{width}, \texttt{height} & Int & Obrigatórios & Dimensões da saída\\
+\texttt{sha256} & String & Obrigatório; não único & \en{Hash} do conteúdo; serve de \en{ETag}\\
+\texttt{ownerId} & String? & FK $\rightarrow$ \arq{user.id}; \texttt{Cascade}; índice & Dono da imagem; nulo = imagem do site\\
+\texttt{createdAt} & DateTime & \texttt{now()} & Carimbo de criação\\
+\midrule
+\multicolumn{4}{@{}l}{\textbf{Tabela \arq{footer_links} (modelo \texttt{FooterLink}) --- nova}}\\[2pt]
+\texttt{id} & String & PK; \texttt{cuid()} & Identificador\\
+\texttt{ownerId} & String? & FK $\rightarrow$ \arq{user.id}; \texttt{Cascade} & Dono do rodapé; nulo = o rodapé do site\\
+\texttt{icon} & String & Obrigatório; lista fechada & Um dos dezoito ícones da \adr{ADR-035}; validado na camada de dados\\
+\texttt{url} & String & Obrigatório & \texttt{https://} ou, no ícone \texttt{email}, \texttt{mailto:}; validado pelo Core (RN17)\\
+\texttt{order} & Int & Renumerada de 0 a $n-1$ & Posição no rodapé\\
+\texttt{createdAt}, \texttt{updatedAt} & DateTime & \texttt{now()}; \texttt{@updatedAt} & Carimbos de tempo\\
+\midrule
+\multicolumn{4}{@{}l}{\textbf{Tabela \texttt{user} --- coluna nova}}\\[2pt]
+\texttt{avatarImageId} & String? & Único; FK $\rightarrow$ \arq{images.id}; \texttt{SetNull} & Avatar do usuário (D-37); sai com a conta\\
+\midrule
+\multicolumn{4}{@{}l}{\textbf{Tabela \arq{configurations} (o site) --- removidas e novas}}\\[2pt]
+\arq{logoUrl}, \arq{faviconUrl} & --- & \emph{Removidas} & Substituídas por imagens (D-30)\\
+\arq{discordUrl}, \arq{githubUrl}, \arq{youtubeUrl}, \arq{instagramUrl}, \arq{linkedinUrl}, \arq{twitchUrl} & --- & \emph{Removidas} & Convertidas em linhas de \arq{footer_links} pela migração (RN17, \adr{ADR-035})\\
+\arq{logoImageId}, \arq{faviconImageId} & String? & FK $\rightarrow$ \arq{images.id}; \texttt{SetNull} & Logo e \en{favicon} do site; nulo = padrão embutido\\
+\texttt{showLogo}, \texttt{showName} & Boolean & \texttt{true}; ao menos um verdadeiro & Mostra o logo e/ou o nome na barra superior (D-34)\\
+\arq{modeIconPair} & String & \arq{sun_moon} & Par de ícones do botão de modo, \emph{só do site}: \arq{sun_moon}, \arq{sun_moon_outline}, \texttt{lightbulb} ou \arq{contrast_half} (D-35)\\
+\arq{directoryTitle} & String & \texttt{"Espaços"}; 1 a 40 caracteres & Título do diretório de espaços na página \texttt{/} (D-38)\\
+\midrule
+\multicolumn{4}{@{}l}{\textbf{Tabela \arq{appearances} --- removidas, novas e alteradas}}\\[2pt]
+\arq{logoUrl}, \arq{faviconUrl}, os seis links sociais & --- & \emph{Removidas} & Como em \arq{configurations}\\
+\arq{logoImageId}, \arq{faviconImageId} & String? & FK $\rightarrow$ \arq{images.id}; \texttt{SetNull} & Logo e \en{favicon} do espaço; nulo = herda (site e, depois, o embutido)\\
+\texttt{showLogo}, \texttt{showName} & Boolean & \texttt{true}; ao menos um verdadeiro & Barra superior do espaço; \emph{não herdam}\\
+\arq{siteName} & String? & \emph{Anulável}; sem padrão & Nome do espaço; nulo herda o do site (\adr{ADR-038})\\
+\arq{primaryColor}, \arq{secondaryColor}, \arq{accentColor} & String? & \emph{Anuláveis}; as três nulas ou as três definidas & Paleta clara; nula herda a do site\\
+\arq{darkPrimaryColor}, \arq{darkSecondaryColor}, \arq{darkAccentColor} & String? & \emph{Anuláveis}; as três nulas ou as três definidas & Paleta noturna; nula herda a do site\\
+\arq{siteDescription} & String? & Opcional & Não herda\\
+\arq{homeBody} & String? & Opcional; até \texttt{MAX\_BODY\_BYTES} & Texto da página inicial do espaço, em Markdown; não herda (v1.1; RN35, ADR-040)\\
+\arq{homeStatus} & Enum & Padrão \texttt{PUBLISHED} & Estado do texto: \texttt{PUBLISHED} ou \texttt{DRAFT} (RN36, RN37)\\
+\arq{homeShowItems} & Boolean & Padrão \texttt{true} & Mostra a lista de coleções e documentos da raiz sob o texto (RN36)\\
+\end{longtable}
+\fonte{Elaborado pelos autores, a partir das ADR-034, ADR-035 e ADR-038 e do documento-fonte do épico (\arq{doc/ref/epico-v1-aparencia-midia.md}, §3 e §11).}
+
+\begin{table}[htb]
+\caption{Índices e restrições acrescentados pelo épico v1}\label{tab:indices-v1}
+\small
+\begin{tabularx}{\linewidth}{@{}L{5.0cm}L{4.2cm}Y@{}}
+\toprule
+\textbf{Índice ou restrição} & \textbf{Colunas} & \textbf{Finalidade}\\
+\midrule
+\arq{images_ownerId_idx} & (\texttt{ownerId}) & Apagar e listar as imagens de um dono\\
+\addlinespace
+\arq{user_avatarImageId_key} & único: \texttt{avatarImageId} & Um avatar pertence a um só usuário\\
+\addlinespace
+\arq{footer_links_ownerId_icon_key} & único: (\texttt{ownerId}, \texttt{icon}) & Um ícone por dono (D-36); não cobre o site, pois \texttt{NULL} é distinto de \texttt{NULL}\\
+\addlinespace
+\arq{footer_links_site_icon_key} & único parcial: \texttt{icon} \texttt{WHERE ownerId IS NULL}; SQL manual & Um ícone no rodapé do site; recriar em toda migração de \texttt{footer\_links} (Código~\ref{lst:indices-v1})\\
+\addlinespace
+\arq{footer_links_ownerId_order_idx} & (\texttt{ownerId}, \texttt{order}) & Leitura do rodapé de um dono, na ordem\\
+\bottomrule
+\end{tabularx}
+\fonte{Elaborado pelos autores, a partir da \adr{ADR-035} e da Seção~\ref{sec:arq-dados-v1}. O teto de 8 links por dono, a identidade do dono e do tipo de cada imagem e a regra de ``ao menos um de \texttt{showLogo} e \texttt{showName}'' não são impostos pelo banco: são da camada de dados.}
+\end{table}
