@@ -1,6 +1,6 @@
 // Início do espaço público `/{handle}` (RF29, RF42, D-16; RN36; M17, M26): o nome, o texto da página inicial (ou, na
 // falta dele, a descrição) e as coleções e documentos da raiz, ou o estado "ainda sem conteúdo publicado". Server
-// Component de apresentação: recebe tudo já resolvido (o Core entrega o texto só se estiver publicado e não vazio, e só os
+// Component de apresentação: recebe tudo já resolvido (a camada de aplicação entrega o texto só se estiver publicado e não vazio, e só os
 // itens publicados, RN15, com a URL de cada um) e usa só tokens de tema. Um item sem título ou sem endereço é ignorado,
 // para um dado malformado não gerar um link quebrado.
 import Link from "next/link";
@@ -22,7 +22,7 @@ const KIND_LABEL = /** @type {const} */ ({ COLLECTION: "Coleção", DOCUMENT: "D
  * @param {string} props.name nome do espaço (o `h1` da página)
  * @param {string | null} [props.description] descrição; vazia ou em branco, não aparece. Só é mostrada quando NÃO há
  *   `body` (RN36: com texto publicado, a descrição some da página)
- * @param {string | null} [props.body] texto da página inicial em Markdown (RN35); o Core só o passa se estiver
+ * @param {string | null} [props.body] texto da página inicial em Markdown (RN35); a camada de aplicação só o passa se estiver
  *   PUBLICADO e não vazio. Os títulos dele começam em `h2`, porque o nome é o `h1`. Em branco, vale como ausente
  * @param {boolean} [props.showItems] mostra a lista de coleções e documentos da raiz (RN36; padrão `true`)
  * @param {SpaceHomeItem[]} props.items conteúdos publicados da raiz, na ordem da árvore

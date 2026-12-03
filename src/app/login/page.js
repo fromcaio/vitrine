@@ -1,6 +1,6 @@
 // Página de login (UC08). O formulário usa o cliente do better-auth, que envia as credenciais a
 // POST /api/auth/sign-in/email (rota com limitação de tentativas). A lógica de sessão e de
-// redirecionamento é do Core; a aparência é da UI: o cartão abaixo e o componente LoginForm
+// redirecionamento fica nesta página; a aparência, no cartão abaixo e no componente LoginForm
 // (Cap. 5 §5.11).
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";

@@ -1,6 +1,6 @@
-// Página /admin/senha e o destino da troca (A-014 Parte 3b, item 5; UC14, RN21; CT40): a página exige a
-// sessão (sem a exceção da senha provisória, que é dela mesma), entrega ao formulário da UI se a troca é
-// obrigatória e um destino interno e seguro. A sessão e o formulário (da UI) são substituídos.
+// Página /admin/senha e o destino da troca (UC14, RN21; CT40): a página exige a
+// sessão (sem a exceção da senha provisória, que é dela mesma), entrega ao formulário da interface se a troca é
+// obrigatória e um destino interno e seguro. A sessão e o formulário (da interface) são substituídos.
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const session = vi.hoisted(() => ({ user: { id: "u1", role: "user", mustChangePassword: true } }));

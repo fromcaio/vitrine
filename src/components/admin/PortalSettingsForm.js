@@ -1,8 +1,8 @@
 "use client";
 
-// Configurações do PORTAL (RF30, RN25, RN28, D-38; M18, A-027): o texto da página inicial em Markdown
+// Configurações do PORTAL (RF30, RN25, RN28, D-38; M18): o texto da página inicial em Markdown
 // (com pré-visualização), o interruptor do diretório de espaços e o título dele (1 a 40 caracteres,
-// padrão "Espaços"). É a página `/admin/configuracoes` (só o administrador; a página é do Core).
+// padrão "Espaços"). Nenhuma página o monta hoje (`/admin/configuracoes` redireciona para `/admin/pagina-inicial`).
 // Envia `PUT /api/configuration`. O envio é parcial e, depois de gravar, o formulário chama
 // `router.refresh()`. A aparência do sistema é do `SiteIdentityForm`.
 import { useState } from "react";
@@ -23,7 +23,7 @@ const time = new Intl.DateTimeFormat("pt-BR", { hour: "2-digit", minute: "2-digi
  * @param {object} props
  * @param {import("./appearance-model").SiteRecord} props.initial a configuração como `GET
  *   /api/configuration` a devolve (`data`): `homeBody`, `directoryEnabled` e `directoryTitle`
- * @param {number} [props.maxBodyBytes] limite do texto do portal em bytes (RN25), o que o Core lê de
+ * @param {number} [props.maxBodyBytes] limite do texto do portal em bytes (RN25), o que a camada de aplicação lê de
  *   `MAX_BODY_BYTES`; o padrão é o de `DEFAULT_MAX_BODY_BYTES` (64 KiB desde a ADR-033)
  * @param {(data: import("./appearance-model").SiteRecord) => void} [props.onSaved] chamado depois de
  *   um salvamento bem-sucedido

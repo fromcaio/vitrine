@@ -49,7 +49,7 @@ export function noContent() {
   return new Response(null, { status: 204, headers: NO_STORE });
 }
 
-/** Mensagem do 422 `CONTENT_TOO_COMPLEX` (ADR-033): a UI a mostra ao autor como está. */
+/** Mensagem do 422 `CONTENT_TOO_COMPLEX` (ADR-033): a interface a mostra ao autor como está. */
 export const CONTENT_TOO_COMPLEX_MESSAGE = "O texto é complexo demais para publicar: simplifique-o ou divida-o em partes.";
 
 /**
@@ -77,7 +77,7 @@ export function renderBusy(retryAfter) {
 }
 
 /**
- * 422 `INVALID_IMAGE` (A-029; ADR-034): a imagem enviada não vale (formato, tamanho, dimensão, arquivo
+ * 422 `INVALID_IMAGE` (ADR-034): a imagem enviada não vale (formato, tamanho, dimensão, arquivo
  * corrompido ou tipo declarado que não confere). `details[0].field` é `file`; a mensagem é em português e
  * NÃO repete o arquivo, o nome nem o tipo enviados.
  * @param {string} message
@@ -188,7 +188,7 @@ export function mapDataError(error) {
 /**
  * Registra no servidor (RNF14) a resposta de status 5xx. O 503 `BUSY` (fila de validações de texto cheia, vagas de
  * imagem esgotadas) é ESPERADO sob carga e a resposta já manda repetir: vai em UMA linha de nível baixo, sem a pilha;
- * qualquer outro 5xx segue como erro não previsto, com o erro e a pilha (A-024).
+ * qualquer outro 5xx segue como erro não previsto, com o erro e a pilha.
  * @param {{ status: number, code: ApiErrorCode, message: string }} body
  * @param {unknown} error
  */
@@ -316,11 +316,11 @@ export async function readJson(request, { maxBytes = DEFAULT_JSON_MAX_BYTES } = 
   }
 }
 
-/** Folga fixa das fronteiras e dos cabeçalhos de um corpo `multipart` (A-029): 16 KiB sobre o arquivo. */
+/** Folga fixa das fronteiras e dos cabeçalhos de um corpo `multipart`: 16 KiB sobre o arquivo. */
 export const MULTIPART_OVERHEAD_BYTES = 16 * 1024;
 
 /**
- * Lê o arquivo de um corpo `multipart/form-data` (rotas de envio de imagem; A-029, ADR-034, item 4): o
+ * Lê o arquivo de um corpo `multipart/form-data` (rotas de envio de imagem, ADR-034, item 4): o
  * campo `file`, com os demais campos ignorados e o NOME do arquivo enviado nunca usado. Ordem: tipo do
  * conteúdo (400), leitura com limite (`maxFileBytes` mais a folga das fronteiras; acima, 413 ANTES de
  * decodificar), análise do `multipart` (400 se malformado), presença do campo (422) e o tamanho do

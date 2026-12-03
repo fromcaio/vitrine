@@ -1,10 +1,10 @@
-// Seletor do alvo da tela de aparência (D-41, §11 do épico v1): só o ADMINISTRADOR o vê. Ele escolhe
+// Seletor do alvo da tela de aparência (D-41): só o ADMINISTRADOR o vê. Ele escolhe
 // entre editar a "Aparência do sistema" (`/api/configuration`: o que se vê em `/`, no login e no
 // painel dele, e a base de quem não definiu a própria) e a "Minha página" (`/api/appearance`: o
 // espaço dele). O usuário comum edita só a própria página e não vê o seletor.
 //
 // São LINKS, não abas de painel: cada alvo é uma URL (`?alvo=sistema` ou `?alvo=pagina`, que a página
-// do Core lê), de modo que o alvo sobrevive a recarregar, ao botão Voltar e a favoritar. O alvo
+// da camada de aplicação lê), de modo que o alvo sobrevive a recarregar, ao botão Voltar e a favoritar. O alvo
 // corrente leva `aria-current="page"` (e negrito e sublinhado, não só a cor; WCAG 1.4.1). Componente
 // de apresentação: os endereços chegam por props e o papel também.
 import Link from "next/link";
@@ -17,7 +17,7 @@ import Link from "next/link";
  * @param {AppearanceTarget} props.active o alvo que a página está editando
  * @param {string} [props.systemHref] endereço do alvo "sistema"
  * @param {string} [props.pageHref] endereço do alvo "página"
- * @param {object} [props.labels] rótulos próprios (a página inicial, P-032, reaproveita o seletor); os padrões são os da
+ * @param {object} [props.labels] rótulos próprios (a página inicial, reaproveita o seletor); os padrões são os da
  *   aparência e não mudam. Cada campo é opcional
  * @param {string} [props.labels.nav] nome acessível da navegação (padrão "Aparência a editar")
  * @param {string} [props.labels.system] rótulo do alvo "sistema" (padrão "Aparência do sistema")

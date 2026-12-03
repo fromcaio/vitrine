@@ -1,4 +1,4 @@
-// Início do espaço público `/{handle}` (RF29, RF42, D-16, RN36, ADR-040; CT43, CT73): o `SpaceHome` da UI com o
+// Início do espaço público `/{handle}` (RF29, RF42, D-16, RN36, ADR-040; CT43, CT73): o `SpaceHome` da interface com o
 // texto da página inicial do dono (só se publicado e não vazio; senão, a descrição) e, com o interruptor ligado
 // (`homeShowItems`), as coleções e os documentos PUBLICADOS da raiz (RN15), ou o estado vazio do componente. Estática com ISR: o caminho nasce
 // sob demanda e é revalidado por `revalidatePath` literal (ADR-030). Espaço inexistente, sem handle ou

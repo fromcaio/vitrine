@@ -1,6 +1,6 @@
-// Listas fechadas do épico v1 (ADR-035, ADR-037; D-35 e D-36): os ícones do rodapé e os pares de
+// Listas fechadas (ADR-035, ADR-037; D-35 e D-36): os ícones do rodapé e os pares de
 // ícones do botão de modo. Módulo puro, sem dependências (nem Prisma, nem Next.js, nem DOM), para que
-// a camada de dados, o Core e a interface importem a MESMA lista. O desenho de cada ícone (SVG
+// as camadas de dados, de aplicação e de interface importem a MESMA lista. O desenho de cada ícone (SVG
 // inline) é da interface; aqui só valem os identificadores e o teto.
 
 /**

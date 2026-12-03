@@ -1,4 +1,4 @@
-// Utilitários dos testes do Core: requisições à API com sessão REAL do better-auth, criada no
+// Utilitários dos testes da camada de aplicação: requisições à API com sessão REAL do better-auth, criada no
 // banco temporário do arquivo de teste (tests/setup/per-file.js). Dados fictícios.
 import "./env";
 import { resetRateLimits } from "@/app/api/_lib/rate-limit";
@@ -36,7 +36,7 @@ export async function resetDatabase() {
  * Recua o `updatedAt` (a `version` da RN18) de um conteúdo recém-criado para o passado, e devolve a linha
  * já recuada. A `version` é o `updatedAt` com precisão de milissegundo: um teste que cria o conteúdo e o
  * atualiza em seguida pode cair no MESMO milissegundo, e a versão "velha" fica igual à atual (sem
- * conflito; o teste falhava de vez em quando, A-014 Parte 3d, item 2). Com a criação no passado, a
+ * conflito; o teste falhava de vez em quando). Com a criação no passado, a
  * atualização seguinte muda a versão de forma determinística, sem esperar o relógio.
  * @param {{ id: string }} content
  * @param {number} [ms] quanto recuar

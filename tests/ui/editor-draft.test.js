@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 // Rascunho local do editor (M09; RF15, CT20): chave por usuário e por conteúdo, leitura tolerante
-// a dados corrompidos e a armazenamento indisponível, e limpeza ao sair (A-010, nota 10).
+// a dados corrompidos e a armazenamento indisponível, e limpeza ao sair.
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
   DRAFT_KEY_PREFIX,

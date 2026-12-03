@@ -1,5 +1,5 @@
-// PATCH /api/users/me com campos EXTRAS (A-014 Parte 3e-1, item 5; RF28, RN19; CT39): decisão do Arquiteto
-// (R-023): MANTER o comportamento atual, que ignora o que não é o nome (o `profileUpdateSchema` não é
+// PATCH /api/users/me com campos EXTRAS (RF28, RN19; CT39): decisão
+// de MANTER o comportamento atual, que ignora o que não é o nome (o `profileUpdateSchema` não é
 // estrito, como nas demais rotas) e responde 200. Este teste TRAVA a decisão: papel, handle, e-mail,
 // identificador, suspensão e senha provisória ficam intactos, no banco e na resposta, mesmo que o corpo os
 // traga; e só o `name` muda. Se um dia a rota passar a recusar (422), este teste muda junto, de propósito.

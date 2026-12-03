@@ -4,7 +4,7 @@
 // Módulo puro: não importa db.js nem o Next.js, de modo que a interface também pode reutilizá-lo.
 import * as z from "zod";
 // Só o módulo do português do Brasil, e não `z.locales` (todos os idiomas, ~37 kB a mais no pacote do
-// navegador); `zod/v4/locales/pt.js` é o português de Portugal e dá mensagens diferentes (R-007).
+// navegador); `zod/v4/locales/pt.js` é o português de Portugal e dá mensagens diferentes.
 import ptBRLocale from "zod/v4/locales/pt-BR.js";
 import { FOOTER_ICONS, MAX_FOOTER_LINKS, MODE_ICON_PAIRS } from "./footer-icons.js";
 
@@ -31,7 +31,7 @@ export const HANDLE_MAX_LENGTH = 30;
 export const HANDLE_PATTERN = SLUG_PATTERN;
 /**
  * RN20: nomes que o handle não pode ter, porque colidem com rotas da aplicação: `admin`, `api`,
- * `login`, `logout`, `media` (as imagens, `/media/<id>`; A-029) e `_next` (este, por segurança: a classe [a-z0-9-] já o recusa). É a ÚNICA fonte
+ * `login`, `logout`, `media` (as imagens, `/media/<id>`) e `_next` (este, por segurança: a classe [a-z0-9-] já o recusa). É a ÚNICA fonte
  * em código: o plugin do better-auth, as rotas e o teste de colisão (tests/core/handles.test.js, que
  * falha quando uma pasta de `public/` ou uma rota estática nova colide) leem daqui.
  */
@@ -384,7 +384,7 @@ export const appearanceUpdateSchema = z
   .refine(hasAnyField, EMPTY_PATCH);
 
 /**
- * PUT /api/footer-links e /api/configuration/footer-links (A-029; RF24, RN17, ADR-035): o rodapé INTEIRO, na
+ * PUT /api/footer-links e /api/configuration/footer-links (RF24, RN17, ADR-035): o rodapé INTEIRO, na
  * ordem do vetor, de 0 a 8 links; o ícone vem da lista fechada e não se repete; a URL é `https://` ou, no ícone
  * `email`, `mailto:` com um endereço válido. Um item inválido recusa o lote, com um `details` por item
  * (`field` como `links[2].url`; use `parse` com `{ bracketIndexes: true }`). A URL é aparada.

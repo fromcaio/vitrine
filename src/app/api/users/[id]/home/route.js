@@ -2,7 +2,7 @@
 // de outro usuário: despublica (`PATCH` com `{ status: "DRAFT", reason }`) ou apaga o texto (`DELETE
 // ?reason=`). Nunca a reescreve: `GET` e `PUT` não existem (405). O motivo (1 a 500 caracteres) é obrigatório
 // (422 sem ele), e o dono recebe a notificação `MODERATION` (`HOME_UNPUBLISHED` ou `HOME_REMOVED`, com o
-// motivo) gravada na MESMA transação da ação (`unpublishHome` e `removeHome`, do Dados): se uma falha, a outra
+// motivo) gravada na MESMA transação da ação (`unpublishHome` e `removeHome`, da camada de dados): se uma falha, a outra
 // não acontece. 404 se o usuário não existe, ou se a página já está fora do ar (`PATCH`) ou vazia (`DELETE`);
 // 403 ao usuário comum e ao administrador sobre a PRÓPRIA página (esse a edita em /api/home). Revalida a
 // página inicial do espaço do dono.

@@ -1,7 +1,7 @@
 %% ===================================================================================
 %% Apêndice A -- Dicionário de Dados
-%% Espelha prisma/schema.prisma. Quando o agente Dados alterar o esquema e o merge for
-%% aprovado, o Arquiteto atualiza esta tabela no mesmo dia (ver ARQUITETO.md).
+%% Espelha prisma/schema.prisma. Toda alteração do esquema é acompanhada da atualização
+%% destas tabelas.
 %% Tipos: Prisma -> SQLite (String=TEXT, Int=INTEGER, Boolean=BOOLEAN, DateTime=DATETIME).
 %% ===================================================================================
 \chapter{Dicionário de Dados}\label{ap:dicionario}
@@ -79,7 +79,7 @@ Este apêndice descreve as tabelas do banco de dados conforme o esquema do Prism
 \arq{discordUrl}, \arq{githubUrl}, \arq{youtubeUrl}, \arq{instagramUrl}, \arq{linkedinUrl}, \arq{twitchUrl} & String? & Opcionais; somente http(s) (RN17) & Links sociais do rodapé (RF24, D-19); vazio = ícone omitido\\
 \texttt{updatedAt} & DateTime & \texttt{@updatedAt} & Data da última alteração\\
 \end{longtable}
-\fonte{Elaborado pelos autores, a partir de \arq{prisma/schema.prisma}.}
+\fonte{Elaborado pelo autor, a partir de \arq{prisma/schema.prisma}.}
 
 A Tabela~\ref{tab:indices} lista os índices de \texttt{contents}, criados pela migração \arq{20261001034824_init}. O índice parcial da raiz não é modelado pelo Prisma: foi escrito à mão no SQL da migração (Seção~\ref{sec:arq-indice-parcial}).
 
@@ -97,12 +97,12 @@ A Tabela~\ref{tab:indices} lista os índices de \texttt{contents}, criados pela 
 \arq{contents_parentId_order_idx} & (\texttt{parentId}, \texttt{order}) & RNF02, RN05: consulta da árvore e ordenação dos irmãos\\
 \bottomrule
 \end{tabularx}
-\fonte{Elaborado pelos autores, a partir da migração inicial.}
+\fonte{Elaborado pelo autor, a partir da migração inicial.}
 \end{table}
 
 \section*{Acréscimos do M15 (multiusuário)}
 
-As tabelas acima descrevem o esquema \emph{inicial} (migração \arq{20261001034824_init}). A Tabela~\ref{tab:dicionario-alvo} lista o que o módulo M15 (\adr{ADR-028}, \adr{ADR-031}; merge M-012, 04/10/2026) \emph{mudou ou criou}; juntas, formam o dicionário vigente. O arquivo \arq{prisma/schema.prisma} (Apêndice~\ref{ap:schema}) é a referência em caso de divergência. Os valores padrão das cores são os da Tabela~\ref{tab:padroes-cor}.
+As tabelas acima descrevem o esquema \emph{inicial} (migração \arq{20261001034824_init}). A Tabela~\ref{tab:dicionario-alvo} lista o que o módulo M15 (\adr{ADR-028}, \adr{ADR-031}) \emph{mudou ou criou}; juntas, formam o dicionário vigente. O arquivo \arq{prisma/schema.prisma} (Apêndice~\ref{ap:schema}) é a referência em caso de divergência. Os valores padrão das cores são os da Tabela~\ref{tab:padroes-cor}.
 
 \begin{longtable}{@{}L{3.9cm}L{1.8cm}L{3.3cm}L{5.0cm}@{}}
 \caption{Dicionário de dados: o que o M15 acrescenta ou altera}\label{tab:dicionario-alvo}\\
@@ -135,13 +135,13 @@ As tabelas acima descrevem o esquema \emph{inicial} (migração \arq{20261001034
 \arq{darkSecondaryColor} & String & \texttt{"\#cbd5e1"} & Secundária do modo noturno\\
 \arq{darkAccentColor} & String & \texttt{"\#fbbf24"} & Destaque do modo noturno\\
 \texttt{homeBody} & String? & Opcional & Texto do portal em Markdown (RF30)\\
-\texttt{homeStatus} & Enum & Padrão \texttt{PUBLISHED} & Estado do texto do portal: \texttt{PUBLISHED} ou \texttt{DRAFT} (v1.1; RN36, ADR-040)\\
+\texttt{homeStatus} & Enum & Padrão \texttt{PUBLISHED} & Estado do texto do portal: \texttt{PUBLISHED} ou \texttt{DRAFT} (RN36, ADR-040)\\
 \arq{directoryEnabled} & Boolean & \texttt{true} & Liga o diretório de espaços no portal (RN28)\\
 \texttt{primaryColor}, \arq{secondaryColor}, \texttt{accentColor} & String & \texttt{"\#2563eb"}, \texttt{"\#1e293b"}, \texttt{"\#b45309"} & Novos padrões da paleta clara (\adr{ADR-031})\\
 \midrule
 \multicolumn{4}{@{}l}{\textbf{Tabela \texttt{appearances} (modelo \texttt{Appearance}) --- uma por usuário, criada sob demanda}}\\[2pt]
 \texttt{ownerId} & String & PK; FK $\rightarrow$ \arq{user.id}; \texttt{Cascade} & Proprietário; sem linha, valem os padrões (RN08)\\
-\arq{siteName}, \arq{siteDescription} & String; String? & \texttt{"Vitrine"}; opcional & Nome e descrição do espaço (nome padrão: o nome do usuário, a critério do Dados e do Core)\\
+\arq{siteName}, \arq{siteDescription} & String; String? & \texttt{"Vitrine"}; opcional & Nome e descrição do espaço (nome padrão: o nome do usuário)\\
 \arq{primaryColor}, \arq{secondaryColor}, \arq{accentColor} & String & Padrões claros & Paleta clara\\
 \arq{darkPrimaryColor}, \arq{darkSecondaryColor}, \arq{darkAccentColor} & String & Padrões noturnos & Paleta noturna\\
 \arq{logoUrl}, \arq{faviconUrl} & String? & Opcionais & Logotipo e \en{favicon}\\
@@ -158,7 +158,7 @@ As tabelas acima descrevem o esquema \emph{inicial} (migração \arq{20261001034
 \texttt{readAt}, \texttt{resolvedAt} & DateTime? & Opcionais & Lida e resolvida (a causa deixou de existir); o contador de não lidas conta as que não têm nenhuma das duas\\
 \texttt{createdAt}, \texttt{updatedAt} & DateTime & \texttt{now()}; \texttt{@updatedAt} & Carimbos de tempo; a reabertura de uma deduplicada zera \texttt{readAt} e \texttt{resolvedAt}\\
 \end{longtable}
-\fonte{Elaborado pelos autores, a partir das ADR-028 e ADR-031. O Dados pode acrescentar colunas auxiliares por \texttt{[RFC]}; as aqui listadas e suas restrições são o mínimo normativo.}
+\fonte{Elaborado pelo autor, a partir das ADR-028 e ADR-031.}
 
 \begin{table}[htb]
 \caption{Índices e restrições do modelo-alvo}\label{tab:indices-alvo}
@@ -182,15 +182,15 @@ As tabelas acima descrevem o esquema \emph{inicial} (migração \arq{20261001034
 \arq{notifications_userId_readAt_updatedAt_idx} & (\texttt{userId}, \texttt{readAt}, \texttt{updatedAt}) & Contador de não lidas e listagem\\
 \bottomrule
 \end{tabularx}
-\fonte{Elaborado pelos autores, a partir da \adr{ADR-028}.}
+\fonte{Elaborado pelo autor, a partir da \adr{ADR-028}.}
 \end{table}
 
-\section*{Acréscimos do épico v1 (integrado; A-026, M-039)}
+\section*{Acréscimos do incremento de imagens, rodapé e navegação}
 
-As Tabelas~\ref{tab:dicionario} e~\ref{tab:dicionario-alvo} descrevem o esquema \emph{integrado} (migrações \arq{20261001034824_init} e \arq{20261004120000_multiusuario}). A Tabela~\ref{tab:dicionario-v1} lista o que o épico v1 (\adr{ADR-034}, \adr{ADR-035}, \adr{ADR-038}; Seção~\ref{sec:arq-dados-v1}) \emph{cria, muda ou remove}. Ela está \textbf{integrada} (merge M-039, 08/10/2026; migração \arq{20261008120000_epico_v1_midia_rodape}) e descreve o banco; o \arq{prisma/schema.prisma} (Apêndice~\ref{ap:schema}) é a referência em caso de divergência. As linhas das Tabelas~\ref{tab:dicionario} e~\ref{tab:dicionario-alvo} que esta tabela remove ou altera (\texttt{logoUrl}, \texttt{faviconUrl}, os seis links sociais, os padrões de cores e de \texttt{siteName} de \texttt{appearances}) valem só para os bancos anteriores a essa migração.
+As Tabelas~\ref{tab:dicionario} e~\ref{tab:dicionario-alvo} descrevem o esquema \emph{integrado} (migrações \arq{20261001034824_init} e \arq{20261004120000_multiusuario}). A Tabela~\ref{tab:dicionario-v1} lista o que o incremento de imagens, rodapé e navegação (módulo M21; \adr{ADR-034}, \adr{ADR-035}, \adr{ADR-038}; Seção~\ref{sec:arq-dados-v1}) \emph{cria, muda ou remove} (migração \arq{20261008120000_epico_v1_midia_rodape}); o \arq{prisma/schema.prisma} (Apêndice~\ref{ap:schema}) é a referência em caso de divergência. As linhas das Tabelas~\ref{tab:dicionario} e~\ref{tab:dicionario-alvo} que esta tabela remove ou altera (\texttt{logoUrl}, \texttt{faviconUrl}, os seis links sociais, os padrões de cores e de \texttt{siteName} de \texttt{appearances}) valem só para os bancos anteriores a essa migração.
 
 \begin{longtable}{@{}L{3.9cm}L{1.8cm}L{3.3cm}L{5.0cm}@{}}
-\caption{Dicionário de dados: o que o épico v1 acrescenta, altera ou remove}\label{tab:dicionario-v1}\\
+\caption{Dicionário de dados: o que o incremento de imagens, rodapé e navegação acrescenta, altera ou remove}\label{tab:dicionario-v1}\\
 \toprule
 \textbf{Coluna} & \textbf{Tipo} & \textbf{Restrição / padrão} & \textbf{Descrição}\\
 \midrule
@@ -215,7 +215,7 @@ As Tabelas~\ref{tab:dicionario} e~\ref{tab:dicionario-alvo} descrevem o esquema 
 \texttt{id} & String & PK; \texttt{cuid()} & Identificador\\
 \texttt{ownerId} & String? & FK $\rightarrow$ \arq{user.id}; \texttt{Cascade} & Dono do rodapé; nulo = o rodapé do site\\
 \texttt{icon} & String & Obrigatório; lista fechada & Um dos dezoito ícones da \adr{ADR-035}; validado na camada de dados\\
-\texttt{url} & String & Obrigatório & \texttt{https://} ou, no ícone \texttt{email}, \texttt{mailto:}; validado pelo Core (RN17)\\
+\texttt{url} & String & Obrigatório & \texttt{https://} ou, no ícone \texttt{email}, \texttt{mailto:}; validado na API (RN17)\\
 \texttt{order} & Int & Renumerada de 0 a $n-1$ & Posição no rodapé\\
 \texttt{createdAt}, \texttt{updatedAt} & DateTime & \texttt{now()}; \texttt{@updatedAt} & Carimbos de tempo\\
 \midrule
@@ -238,14 +238,14 @@ As Tabelas~\ref{tab:dicionario} e~\ref{tab:dicionario-alvo} descrevem o esquema 
 \arq{primaryColor}, \arq{secondaryColor}, \arq{accentColor} & String? & \emph{Anuláveis}; as três nulas ou as três definidas & Paleta clara; nula herda a do site\\
 \arq{darkPrimaryColor}, \arq{darkSecondaryColor}, \arq{darkAccentColor} & String? & \emph{Anuláveis}; as três nulas ou as três definidas & Paleta noturna; nula herda a do site\\
 \arq{siteDescription} & String? & Opcional & Não herda\\
-\arq{homeBody} & String? & Opcional; até \texttt{MAX\_BODY\_BYTES} & Texto da página inicial do espaço, em Markdown; não herda (v1.1; RN35, ADR-040)\\
+\arq{homeBody} & String? & Opcional; até \texttt{MAX\_BODY\_BYTES} & Texto da página inicial do espaço, em Markdown; não herda (RN35, ADR-040)\\
 \arq{homeStatus} & Enum & Padrão \texttt{PUBLISHED} & Estado do texto: \texttt{PUBLISHED} ou \texttt{DRAFT} (RN36, RN37)\\
 \arq{homeShowItems} & Boolean & Padrão \texttt{true} & Mostra a lista de coleções e documentos da raiz sob o texto (RN36)\\
 \end{longtable}
-\fonte{Elaborado pelos autores, a partir das ADR-034, ADR-035 e ADR-038 e do documento-fonte do épico (\arq{doc/ref/epico-v1-aparencia-midia.md}, §3 e §11).}
+\fonte{Elaborado pelo autor, a partir das ADR-034, ADR-035, ADR-038 e ADR-040.}
 
 \begin{table}[htb]
-\caption{Índices e restrições acrescentados pelo épico v1}\label{tab:indices-v1}
+\caption{Índices e restrições acrescentados pelo incremento de imagens, rodapé e navegação}\label{tab:indices-v1}
 \small
 \begin{tabularx}{\linewidth}{@{}L{5.0cm}L{4.2cm}Y@{}}
 \toprule
@@ -262,5 +262,5 @@ As Tabelas~\ref{tab:dicionario} e~\ref{tab:dicionario-alvo} descrevem o esquema 
 \arq{footer_links_ownerId_order_idx} & (\texttt{ownerId}, \texttt{order}) & Leitura do rodapé de um dono, na ordem\\
 \bottomrule
 \end{tabularx}
-\fonte{Elaborado pelos autores, a partir da \adr{ADR-035} e da Seção~\ref{sec:arq-dados-v1}. O teto de 8 links por dono, a identidade do dono e do tipo de cada imagem e a regra de ``ao menos um de \texttt{showLogo} e \texttt{showName}'' não são impostos pelo banco: são da camada de dados.}
+\fonte{Elaborado pelo autor, a partir da \adr{ADR-035} e da Seção~\ref{sec:arq-dados-v1}. O teto de 8 links por dono, a identidade do dono e do tipo de cada imagem e a regra de ``ao menos um de \texttt{showLogo} e \texttt{showName}'' não são impostos pelo banco: são da camada de dados.}
 \end{table}

@@ -1,4 +1,4 @@
-// Configuração do site para os arquivos de rota (M11, parte do Core): leitura tolerante a falhas,
+// Configuração do site para os arquivos de rota (M11, parte da camada de aplicação): leitura tolerante a falhas,
 // variáveis CSS do tema e nome e descrição para os metadados e para o painel. Pasta privada do
 // App Router: não gera rota. Sem JSX nem next/font, para poder ser importado por qualquer rota.
 import { cache } from "react";
@@ -58,7 +58,7 @@ const PALETTE_FIELDS = Object.freeze({
  * o texto sobre as duas), e as regras do globals.css escolhem o conjunto do modo. Só entram cores
  * válidas (#RRGGBB); as ausentes ficam com os padrões do globals.css, e sem registro o objeto é
  * vazio. O texto sobre a primária e sobre a secundária é calculado POR MODO, com `textColorsOf`
- * (ADR-020), nunca fixo. Serve ao site (portal, login e painel) e, na Parte 3b, à aparência de um
+ * (ADR-020), nunca fixo. Serve ao site (portal, login e painel) e à aparência de um
  * usuário (mesmas colunas). Função pura, sem imports do Next.js.
  * @param {Record<string, unknown> | null | undefined} record configuração do site ou aparência
  * @returns {Record<string, string>}
@@ -117,7 +117,7 @@ export function siteDescriptionOf(configuration) {
 }
 
 /**
- * O endereço público de uma imagem (`GET /media/<id>`; A-029), ou `null` sem imagem. O identificador é opaco e
+ * O endereço público de uma imagem (`GET /media/<id>`), ou `null` sem imagem. O identificador é opaco e
  * vem do banco: só entra na URL se tiver a forma de um id (letras, dígitos, hífen e sublinhado).
  * @param {unknown} imageId
  * @returns {string | null}

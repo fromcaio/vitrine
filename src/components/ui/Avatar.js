@@ -3,8 +3,8 @@
 // Avatar (RF36, RN29; ADR-034): a imagem do usuário (`/media/<id>`, com largura e altura fixas, sem salto
 // de layout, e `loading="lazy"` por padrão) ou, sem imagem ou se ela não carrega, as INICIAIS do nome em
 // um círculo, só com tokens de tema (fundo de superfície, texto do primeiro plano: contraste AA nos dois
-// modos). Aceita só endereço `/media/<id>`: uma URL externa nunca vira `src` (nenhum componente do épico
-// carrega imagem de terceiros; a CSP da v1 mantém `https:` só por causa do Markdown).
+// modos). Aceita só endereço `/media/<id>`: uma URL externa nunca vira `src` (nenhum componente
+// carrega imagem de terceiros; a CSP mantém `https:` só por causa do Markdown).
 //
 // `decorative`: quando o nome já está escrito ao lado (o diretório, a tabela de usuários), o `alt` é
 // vazio e as iniciais ficam ocultas das tecnologias assistivas; sem ele, a imagem leva o nome no `alt` e

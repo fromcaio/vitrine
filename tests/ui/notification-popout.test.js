@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-// Popout do sino (A-027, item 1 do épico v1; RF33, RNF05): o sino é um botão de divulgação (não modal,
+// Popout do sino (RF33, RNF05): o sino é um botão de divulgação (não modal,
 // sem `aria-modal`) que abre um painel com as 8 notificações recentes; ler e dispensar inline, "Marcar
 // todas como lidas" e "Ver todas"; Esc, clique fora e saída do foco o fecham; o foco volta ao sino com
 // o Esc; Tab não fica preso. A API é um fetch simulado; o navegador de verdade fica para o ensaio sobre

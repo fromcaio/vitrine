@@ -1,6 +1,6 @@
 // Texto das notificações em português (RF33, RN26, ADR-026). O banco guarda só `type` e `data`; o
 // texto é montado aqui, na leitura, de modo que ajustar uma frase não exige migração. O texto sai
-// como TEXTO PURO: quem o exibe (a UI) o escapa. Um evento desconhecido nunca derruba a listagem:
+// como TEXTO PURO: quem o exibe (a interface) o escapa. Um evento desconhecido nunca derruba a listagem:
 // cai em um aviso genérico.
 //
 // A notificação de contraste (`CONTRAST`; RN26, RN27) traz `data = { mode, scope, warnings: [{ field,

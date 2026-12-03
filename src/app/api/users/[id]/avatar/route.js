@@ -1,7 +1,7 @@
 // /api/users/:id/avatar (Cap. 5 §5.10, tab:api-v1; RF36, RN19, RN26, RN29): o administrador REMOVE o avatar de outro
 // usuário (nunca o troca: a imagem de outro só sai, RN19). O motivo (`?reason=`, 1 a 500 caracteres) é obrigatório
 // (422 sem ele), e o dono recebe a notificação `MODERATION` com o evento `AVATAR_REMOVED` e o motivo, gravada na
-// MESMA transação em que a imagem é apagada (`removeAvatar`, do Dados): se uma falha, a outra não acontece.
+// MESMA transação em que a imagem é apagada (`removeAvatar`, da camada de dados): se uma falha, a outra não acontece.
 // 404 se o usuário não existe ou não tem avatar; 403 ao usuário comum e ao administrador sobre o PRÓPRIO avatar
 // (esse se remove em /api/users/me/avatar, sem motivo nem aviso a si mesmo). Revalida o espaço do dono e o
 // portal, onde o avatar aparece no diretório (ADR-030).

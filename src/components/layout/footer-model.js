@@ -4,8 +4,8 @@
 // avisar antes de enviar e, no `Footer`, para NUNCA transformar em `href` um valor que a regra recusa
 // (defesa em profundidade: a `url` guardada é só texto).
 //
-// A lista de identificadores repete `FOOTER_ICONS` de `src/lib/footer-icons.js` (do Dados, módulo puro
-// que o Core e a camada de dados importam); um teste compara as duas quando o módulo existe.
+// A lista de identificadores repete `FOOTER_ICONS` de `src/lib/footer-icons.js` (módulo puro
+// que as camadas de aplicação e de dados importam); um teste compara as duas quando o módulo existe.
 
 /** Ícones do rodapé, na ordem em que o seletor os oferece (ADR-035, item 3). */
 export const FOOTER_ICONS = /** @type {const} */ ([

@@ -1,9 +1,9 @@
-// O Proxy dos espaços públicos sobre a aplicação de PRODUÇÃO (A-014 Parte 3b, itens 4 e 7; ADR-030, item 4;
+// O Proxy dos espaços públicos sobre a aplicação de PRODUÇÃO (ADR-030, item 4;
 // RN20, RN23, RNF08; CT43, CT45): as URLs que não são de um espaço ativo respondem o mesmo 404 e NÃO
 // deixam arquivo em `.next/`; um handle criado em seguida funciona sem revalidar; o espaço suspenso some
 // na hora, mesmo com a página em cache; e o 404 de um caminho em maiúsculas não envenena a página real
 // (em sistemas de arquivos sem distinção de caixa). O `next build` não consultar o banco (CT45) é
-// verificado com `DATABASE_URL` de diretório inexistente e de banco vazio (ver o pedido de merge).
+// verificado com `DATABASE_URL` de diretório inexistente e de banco vazio.
 import { readdirSync } from "node:fs";
 import path from "node:path";
 import { projectRoot } from "./support/env.js";

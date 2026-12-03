@@ -1,5 +1,5 @@
 // Páginas do painel que EXISTEM (as demais aparecem no menu como "em breve"; RN19, RN21, Cap. 5 §5.11):
-// o `availablePaths` do `AdminShell`. O Core acrescenta uma linha aqui a cada página que entrega; nunca
+// o `availablePaths` do `AdminShell`. Cada página nova acrescenta uma linha aqui; nunca
 // uma página que ainda não existe (o link levaria a um 404). `/admin/configuracoes` saiu (ADR-040): a rota é só
 // um redirecionamento 308 para `/admin/pagina-inicial`, que é de todos os papéis. Pasta privada do App Router:
 // não gera rota.

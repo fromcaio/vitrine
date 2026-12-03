@@ -3,7 +3,7 @@
 // (ADR-030, ADR-038); a do usuário comum é a efetiva, a dele sobre a do sistema (`panelAppearance`).
 // A configuração, lida pela guarda de `getSiteConfiguration`, e a mescla vão no envoltório
 // `.vitrine-tema`. A casca
-// visual é o componente AdminShell, da UI, que recebe o usuário, a Server Function de sair (RF20), o
+// visual é o componente AdminShell, da interface, que recebe o usuário, a Server Function de sair (RF20), o
 // nome do site (RF18), o papel, as páginas que existem (`availablePaths`) e o sino de notificações
 // (RF33); nunca o registro da configuração.
 import { AdminShell } from "@/components/admin/AdminShell";
@@ -20,7 +20,7 @@ import { requireSession } from "./_lib/session";
  * O título do painel traz o nome do SISTEMA (Cap. 5 §5.11: "Painel administrativo | <nome do site>"); as
  * páginas do painel usam "Página | nome". `absolute`: o título do próprio painel ignora o modelo do layout
  * raiz. Não consulta a sessão: uma segunda consulta aqui, ao lado da do layout, fazia o servidor registrar
- * "The destination stream closed early" quando o navegador cancelava a navegação (P-019).
+ * "The destination stream closed early" quando o navegador cancelava a navegação.
  */
 export async function generateMetadata() {
   const configuration = await getSiteConfiguration();

@@ -1,7 +1,7 @@
-// `viewHref` do editor (P-025; RF08, RN15, RN23): o caminho PÚBLICO do documento, só se ele tem página agora
+// `viewHref` do editor (RF08, RN15, RN23): o caminho PÚBLICO do documento, só se ele tem página agora
 // (dono ativo e com `handle`, documento e TODOS os ancestrais PUBLISHED); caso contrário `null`. Na moderação o
 // caminho é o do DONO. O valor é só o caminho, com cada segmento codificado. A sessão, a navegação e o editor
-// (da UI) são substituídos; o banco é o SQLite temporário.
+// (da interface) são substituídos; o banco é o SQLite temporário.
 import "./env";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 

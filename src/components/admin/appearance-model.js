@@ -1,5 +1,5 @@
 // Modelo dos formulários de aparência e de configuração do site (RF18, RF19, RF31, RN09,
-// RN25, RN27, D-34, D-38, D-40, D-41; M18, A-027, A-028): o que os formulários compartilham, em funções
+// RN25, RN27, D-34, D-38, D-40, D-41; M18): o que os formulários compartilham, em funções
 // puras, sem React nem DOM, para a validação e o envio parcial poderem ser testados sem navegador. A
 // validação é a do servidor, que continua a autoridade (RF21): estas funções só avisam antes do
 // envio, e os mesmos esquemas e predicados de validators.js garantem que a mensagem seja a mesma.

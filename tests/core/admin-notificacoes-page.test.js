@@ -1,7 +1,7 @@
-// Página /admin/notificacoes (A-014 Parte 3d, item 4; RF33, RN19, RN26, ADR-026; CT50): usa `requireSession`,
+// Página /admin/notificacoes (RF33, RN19, RN26, ADR-026; CT50): usa `requireSession`,
 // lê SÓ as notificações do usuário da SESSÃO (nunca um identificador da URL), entrega ao `NotificationList`
-// da UI a primeira página na forma pública da API (datas em texto, `unreadCount` de todas as não lidas,
-// `nextCursor`), com `noindex` e `<h1>`. A sessão e a lista (da UI) são substituídas; o banco é o SQLite
+// da interface a primeira página na forma pública da API (datas em texto, `unreadCount` de todas as não lidas,
+// `nextCursor`), com `noindex` e `<h1>`. A sessão e a lista (da interface) são substituídas; o banco é o SQLite
 // temporário.
 import "./env";
 import { beforeEach, describe, expect, it, vi } from "vitest";
@@ -162,7 +162,7 @@ describe("firstNotificationsPage: a forma pública da API", () => {
     expect(await firstNotificationsPage(ana.id)).toEqual({ items: [], unreadCount: 0, nextCursor: null });
   });
 
-  it("o texto do motivo é entregue como TEXTO (a UI o escapa); a marcação do autor fica nos dados, sem virar HTML aqui", async () => {
+  it("o texto do motivo é entregue como TEXTO (a interface o escapa); a marcação do autor fica nos dados, sem virar HTML aqui", async () => {
     await note(ana.id, { event: "CONTENT_UNPUBLISHED", contentTitle: "Aula", reason: "<b>negrito</b><script>alert(1)</script>" });
 
     const [item] = (await firstNotificationsPage(ana.id)).items;

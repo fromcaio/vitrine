@@ -1,5 +1,5 @@
 // CT34: a migração multiusuário aplica-se em banco vazio e sobre CÓPIAS de bancos legados populados,
-// sem perder dado (o harness dos bancos do RFC P-008, agora teste). "Legado" é o banco que só tem a
+// sem perder dado. "Legado" é o banco que só tem a
 // migração `init`. O SQL aplicado é o do próprio arquivo da migração, o mesmo que o `migrate deploy`
 // executa; um cenário passa pelo CLI real (baseline com `migrate resolve`, depois `migrate deploy`).
 import crypto from "node:crypto";
@@ -277,7 +277,7 @@ describe("CT34: migração multiusuário sobre bancos legados populados", () => 
     expect(() => runPrisma(["migrate", "diff", "--from-config-datasource", "--to-schema", "prisma/schema.prisma", "--exit-code"], url)).not.toThrow();
     const migrated = new Database(file, { readonly: true });
     try {
-      // o migrate deploy aplica também a migração do épico v1: todos os índices nomeados
+      // o migrate deploy aplica também a migração de imagens e rodapé: todos os índices nomeados
       expect(indexProblems(migrated, ALL_REQUIRED_INDEXES)).toEqual([]);
       expect(migrated.prepare('SELECT role, handle FROM "user"').get()).toEqual({ role: "admin", handle: "caio-reis" });
       expect(migrated.prepare("SELECT count(*) AS n FROM contents").get()).toEqual({ n: 4 + 16 + 32 });

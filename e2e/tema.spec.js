@@ -1,4 +1,4 @@
-// Tema por modo e modo de cor sobre a aplicação de PRODUÇÃO (A-014 Parte 3a, item 5; ADR-030, ADR-025,
+// Tema por modo e modo de cor sobre a aplicação de PRODUÇÃO (ADR-030, ADR-025,
 // ADR-021, ADR-022; CT47): o layout raiz é estático (o HTML pré-renderizado não tem `style` no <html>
 // nem variáveis do tema, e o build não consulta o banco); o script do <head> aplica o modo noturno
 // ANTES da primeira pintura; o portal, o login e o painel aplicam a paleta do site no envoltório

@@ -1,4 +1,4 @@
-// A migração do épico v1 (A-026; ADR-034, ADR-035, ADR-038) aplica-se em banco novo e sobre bancos NO
+// A migração de imagens e rodapé (ADR-034, ADR-035, ADR-038) aplica-se em banco novo e sobre bancos NO
 // ESTADO ANTERIOR (o que só tem `init` e `multiusuario`, populado), sem perder dado: converte os
 // links https em footer_links, descarta as URLs de logo e favicon, anula o que valia o padrão antigo
 // em appearances e recria o índice parcial do rodapé. O SQL aplicado é o do próprio arquivo da
@@ -63,7 +63,7 @@ const OLD = {
 const NO_LINKS = { discordUrl: null, githubUrl: null, youtubeUrl: null, instagramUrl: null, linkedinUrl: null, twitchUrl: null };
 
 /**
- * O banco no estado anterior ao épico: `init` + `multiusuario` aplicadas, e populado.
+ * O banco no estado anterior à migração: `init` + `multiusuario` aplicadas, e populado.
  * @param {string} file
  * @param {(db: import("better-sqlite3").Database) => void} [populate]
  */
@@ -134,7 +134,7 @@ function populateRealistic(db) {
 const footerLinks = (db) =>
   /** @type {any[]} */ (db.prepare('SELECT "ownerId", "icon", "url", "order" FROM "footer_links" ORDER BY "ownerId", "order"').all()).map((l) => [l.ownerId, l.icon, l.url, l.order]);
 
-describe("migração do épico v1 (A-026)", () => {
+describe("migração de imagens e rodapé", () => {
   /** @type {string} */
   let dir;
 
@@ -401,7 +401,7 @@ describe("migração do épico v1 (A-026)", () => {
 
     it("lê pelo cliente do Prisma: as datas gravadas em SQL viram Date válidas", async () => {
       const { db } = migrated();
-      // o cliente é o do schema ATUAL: aplica também as migrações posteriores ao épico v1
+      // o cliente é o do schema ATUAL: aplica também as migrações posteriores a ela
       for (const later of migrationNames.slice(migrationNames.indexOf(V1) + 1)) db.exec(sqlOf(later));
       const file = db.name;
       db.close();

@@ -41,7 +41,7 @@ describe("draftOf", () => {
   it("monta um texto por campo: nulos viram vazio e os campos desconhecidos são ignorados", () => {
     const draft = draftOf(RECORD, "appearance");
     expect(draft.siteName).toBe("Espaço da Maria");
-    // O logotipo, o favicon e o rodapé têm envio próprio (A-028): não entram no rascunho.
+    // O logotipo, o favicon e o rodapé têm envio próprio: não entram no rascunho.
     for (const field of ["logoUrl", "faviconUrl", "githubUrl", "discordUrl"]) expect(draft).not.toHaveProperty(field);
     expect(draft).not.toHaveProperty("id");
     expect(draft).not.toHaveProperty("updatedAt");
@@ -117,7 +117,7 @@ describe("validateDraft (RN09, RN25)", () => {
     expect(validateDraft({ ...ok(), primaryColor: " #2563EB " }, OPTIONS)).toEqual({});
   });
 
-  it("o logotipo, o favicon e os links do rodapé não são validados aqui: têm envio próprio (A-028)", () => {
+  it("o logotipo, o favicon e os links do rodapé não são validados aqui: têm envio próprio", () => {
     expect(validateDraft({ ...ok(), logoUrl: "javascript:alert(1)", githubUrl: "ftp://x" }, OPTIONS)).toEqual({});
   });
 
@@ -305,7 +305,7 @@ describe("interpretFailure: 401, 403, 413, 422 e 429 em português", () => {
 });
 
 // ---------------------------------------------------------------------------------------------
-// A-027: barra superior (D-34), título do diretório (D-38), par de ícones (D-35) e a herança (D-40).
+// Barra superior (D-34), título do diretório (D-38), par de ícones (D-35) e a herança (D-40).
 
 describe("barra superior: showLogo e showName (D-34)", () => {
   it("valem ligados quando o registro não os traz, e seguem o que o registro diz", () => {

@@ -14,7 +14,7 @@ const geistSans = Geist({
 });
 
 // Só o código usa a mono: sem o pré-carregamento, o arquivo da fonte (~23 KiB) sai do caminho crítico de toda
-// página e só é baixado quando um bloco de código aparece (A-024, RNF02).
+// página e só é baixado quando um bloco de código aparece (RNF02).
 const geistMono = Geist_Mono({
   variable: "--font-geist-mono",
   subsets: ["latin"],
@@ -43,7 +43,7 @@ export function generateMetadata() {
 
 /**
  * O `<html>` leva `suppressHydrationWarning` porque o script do `<head>` adiciona a classe `dark`
- * antes da hidratação (CT47). O conteúdo do script é FIXO (uma constante da UI), nunca montado com
+ * antes da hidratação (CT47). O conteúdo do script é FIXO (uma constante da interface), nunca montado com
  * dado do banco ou do usuário; a CSP o admite (`script-src 'unsafe-inline'`, ADR-022).
  */
 export default function RootLayout({ children }) {

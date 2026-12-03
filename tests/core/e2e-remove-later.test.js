@@ -1,4 +1,4 @@
-// A salvaguarda do `remove-later.mjs` (higiene do e2e; A-014 Parte 3e-2, item 7; R-003): o processo solto que
+// A salvaguarda do `remove-later.mjs` (higiene do e2e): o processo solto que
 // apaga o diretório da rodada quando o `globalTeardown` não pôde só apaga `vitrine-e2e-*` DIRETAMENTE em
 // `os.tmpdir()`; qualquer outro caminho, mesmo recebido por engano, sai com código 1 e NÃO apaga nada. É um
 // defeito de segurança do ambiente de teste (com `VITRINE_E2E_DIR` definida à mão, o teardown já apagou por

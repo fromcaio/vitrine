@@ -2,10 +2,10 @@
 ' ===========================================================================
 ' Vitrine - Diagrama de implantação: contêiner Docker em VPS tradicional
 ' Figura: fig:impl-implantacao (doc/tex/capitulos/cap5_arquitetura.tex, Apêndice D)
-' Decisão D-04 (Engenheiro Chefe, 2026-09-30): imagem Docker em VPS tradicional com
-' volume persistente para o SQLite (ADR-011). Plataformas serverless não são alvo.
-' Atualizado após o merge M-008 (M13): Node.js 24, usuário node, porta publicada só em
-' 127.0.0.1 e HSTS no proxy (a aplicação envia a CSP e os demais cabeçalhos: ADR-022).
+' Decisão D-04: imagem Docker em VPS tradicional com volume persistente para o
+' SQLite (ADR-011). Plataformas serverless não são alvo.
+' Módulo M13: Node.js 24, usuário node, porta publicada só em 127.0.0.1 e HSTS no
+' proxy (a aplicação envia a CSP e os demais cabeçalhos: ADR-022).
 ' ===========================================================================
 skinparam shadowing false
 skinparam defaultFontName Arial

@@ -1,4 +1,4 @@
-// Validação do texto Markdown na gravação (A-021, ADR-033; RN25; Cap. 5 §5.10 e §5.12): as rotas que gravam
+// Validação do texto Markdown na gravação (ADR-033; RN25; Cap. 5 §5.10 e §5.12): as rotas que gravam
 // um texto longo (`POST` e `PATCH` de conteúdo com `body`, `PUT /api/configuration` com `homeBody`) chamam
 // `assertRenderable` DEPOIS das verificações baratas (a cota em bytes) e ANTES de gravar. Um texto que o
 // pipeline do `MarkdownRenderer` não processa no orçamento (2 s, em um `worker_threads`) responde 422
@@ -29,7 +29,7 @@ export function assertBodyWithinQuota(body, limits) {
  * @param {string | null | undefined} markdown
  * @param {"body" | "homeBody"} field
  * @param {{ budgetMs?: number, userId?: string }} [options] `userId`: quem grava (o `actor.id`); no máximo UMA
- *   validação por usuário em andamento ou na fila (A-022): a segunda recebe 503 `BUSY`
+ *   validação por usuário em andamento ou na fila: a segunda recebe 503 `BUSY`
  */
 export async function assertRenderable(markdown, field, { budgetMs = RENDER_BUDGET_MS, userId } = {}) {
   if (typeof markdown !== "string" || markdown === "") return;

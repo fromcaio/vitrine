@@ -1,4 +1,4 @@
-// Auxiliares da varredura de acessibilidade (A-023; RNF05): o axe-core sobre uma página já aberta, a troca de
+// Auxiliares da varredura de acessibilidade (RNF05): o axe-core sobre uma página já aberta, a troca de
 // modo (claro e noturno) e de largura, e o relatório. Arquivo NOVO: nada de e2e/support/ foi alterado.
 //
 // O axe roda com as regras WCAG 2.0 A e AA, WCAG 2.1 A e AA e as boas práticas. A meta é zero violações de

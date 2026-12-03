@@ -1,6 +1,6 @@
 // Caminhos e navegação do espaço público (RF12, RF13, RN04): funções puras sobre a árvore
-// (`ContentNode` de src/lib/content-tree.js, já podada pela RN15), sem React nem Next.js, para o
-// Core e os componentes compartilharem. Os componentes não conhecem o dono: o prefixo do espaço
+// (`ContentNode` de src/lib/content-tree.js, já podada pela RN15), sem React nem Next.js, para as
+// rotas e os componentes compartilharem. Os componentes não conhecem o dono: o prefixo do espaço
 // (`/{handle}`, ou "" no portal) chega por parâmetro.
 
 /** @typedef {import("@/lib/content-tree").ContentNode} ContentNode */
@@ -67,7 +67,7 @@ export function activeIds(collection, activePath) {
 }
 
 /**
- * A trilha de títulos da coleção até a página corrente (P-026, rodada 2): o título da coleção e, abaixo dele, o de
+ * A trilha de títulos da coleção até a página corrente: o título da coleção e, abaixo dele, o de
  * cada nó da cadeia `activePath` até o corrente. Serve ao botão do menu lateral do celular ("AEDS I › P1 ›
  * Introdução"). Sem página aberta na coleção (`activePath` vazio), ou se algum slug não bate com a árvore (a
  * cadeia é de outra coleção ou está desatualizada), a trilha é só o título da coleção.

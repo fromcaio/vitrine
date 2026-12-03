@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-// Ações de quem está logado nas páginas públicas (P-027): [Administração] [sino] [modo]. As páginas
+// Ações de quem está logado nas páginas públicas: [Administração] [sino] [modo]. As páginas
 // públicas são estáticas, então a decisão é do navegador: sem o cookie-marcador NADA acontece (nem
 // requisição, nem o código do sino); com ele, UM só `get-session` confirma a sessão; sem a senha
 // provisória, o contador é buscado e o sino aparece com ele; com a senha provisória, só o link.

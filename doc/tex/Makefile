@@ -6,7 +6,6 @@
 # ============================================================================
 TEX      = main.tex
 LATEXMK  = latexmk -pdf -interaction=nonstopmode -halt-on-error
-AGENTE  ?=
 
 .PHONY: help pdf isolado watch final pendentes clean distclean
 
@@ -17,7 +16,6 @@ help:
 	@echo "  make watch                recompila ao salvar arquivos (latexmk -pvc)"
 	@echo "  make final                modo FINAL: figura/codigo ausente vira ERRO (portao de qualidade)"
 	@echo "  make pendentes            lista figuras/codigos/pendencias da ultima compilacao"
-	@echo "  make pendentes AGENTE=UI  idem, filtrando por agente (Core, Dados, UI, Arquiteto)"
 	@echo "  make clean                remove auxiliares (mantem main.pdf)"
 	@echo "  make distclean            remove auxiliares e main.pdf"
 
@@ -40,16 +38,15 @@ final:
 # Le as pendencias registradas nos .aux (tipo: F=figura C=codigo T=texto).
 # A compilacao precisa ter sido feita ao menos uma vez (make pdf).
 pendentes:
-	@echo "Tipo  Agente      Item/Secao           Arquivo esperado ou pagina"
+	@echo "Tipo  Item/Secao           Arquivo esperado ou pagina"
 	@echo "----------------------------------------------------------------------"
 	@grep -rh "vitrine@addpend" --include=*.aux . 2>/dev/null \
-	  | sed -E 's/.*addpend\{([A-Z])\}\{([^}]*)\}\{([^}]*)\}\{([^}]*)\}.*/\1     \2  \3  \4/' \
-	  | { if [ -n "$(AGENTE)" ]; then grep -i -E "^[A-Z] +$(AGENTE) "; else cat; fi; } \
-	  | sort -k2,2 -k1,1 || true
+	  | sed -E 's/.*addpend\{([A-Z])\}\{([^}]*)\}\{([^}]*)\}\{([^}]*)\}.*/\1     \3  \4/' \
+	  | sort -k1,1 || true
 	@echo ""
-	@echo "Avisos de texto no codigo-fonte (grep por agente):"
-	@grep -rn --include=*.tex "vitrinependencia{$(AGENTE)" capitulos apendices 2>/dev/null \
-	  | sed -E 's/\\vitrinependencia\{([^}]*)\}\{(.{0,110}).*/[\1] \2.../' || true
+	@echo "Avisos de texto no codigo-fonte:"
+	@grep -rn --include=*.tex "vitrinependencia{" capitulos apendices 2>/dev/null \
+	  | sed -E 's/\\vitrinependencia\{(.{0,110}).*/\1.../' || true
 
 clean:
 	-latexmk -c $(TEX)

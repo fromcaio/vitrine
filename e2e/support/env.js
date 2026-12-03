@@ -28,7 +28,7 @@ export const ADMIN = Object.freeze({
 
 /**
  * O diretório é de uma rodada? Só `vitrine-e2e-*` DIRETAMENTE em `os.tmpdir()`. É a única salvaguarda
- * que decide o que `removeRunDirectory` e `remove-later.mjs` podem apagar (R-003, ressalva 1): um
+ * que decide o que `removeRunDirectory` e `remove-later.mjs` podem apagar: um
  * `VITRINE_E2E_DIR` herdado do ambiente que não a satisfaça é recusado, em vez de apagado no fim.
  * @param {string} dir
  */

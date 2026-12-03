@@ -1,4 +1,4 @@
-// Contas e sessões dos specs e2e das páginas públicas (A-014 Parte 3b): criar uma conta pelo
+// Contas e sessões dos specs e2e das páginas públicas: criar uma conta pelo
 // administrador, trocar a senha provisória e abrir sessões de API e de navegador, cada uma com o seu
 // IP (o limite de login do better-auth é por IP: 5 por minuto). Dados FICTÍCIOS.
 import { expect } from "@playwright/test";

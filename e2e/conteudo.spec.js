@@ -1,4 +1,4 @@
-// O painel de conteúdo no navegador, sobre a aplicação de PRODUÇÃO (A-014 Parte 3e-1; RF03, RF06, RF07, RF26,
+// O painel de conteúdo no navegador, sobre a aplicação de PRODUÇÃO (RF03, RF06, RF07, RF26,
 // RF28, RN05 a RN07, RN21, RN25; CT10 a CT12): a visão geral com os números do próprio usuário; a árvore (só a
 // dele, com os rascunhos); criar uma coleção; publicar e despublicar (ícone e nome); subir e descer; mover;
 // excluir PELO DIÁLOGO, com a contagem de descendentes; o aviso e o bloqueio da cota (20 no e2e); o perfil (o

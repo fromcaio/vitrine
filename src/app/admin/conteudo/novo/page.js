@@ -1,4 +1,4 @@
-// Página de criação de conteúdo (P-012, R-007; CT19, CT20, CT53): monta o editor da UI para um
+// Página de criação de conteúdo (CT19, CT20, CT53): monta o editor da interface para um
 // documento novo. `?pai=<id da coleção>` põe o conteúdo dentro de uma coleção DO PRÓPRIO usuário; sem
 // ele, na raiz; qualquer outro valor responde 404. A sessão e o dono são conferidos no servidor antes
 // de renderizar.

@@ -5,7 +5,7 @@ import "./env";
 import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 
 vi.mock("next/cache", () => ({ revalidatePath: vi.fn() }));
-// A função real da UI continua em uso; o espião só permite simular uma falha no cálculo.
+// A função real da interface continua em uso; o espião só permite simular uma falha no cálculo.
 vi.mock("@/lib/theme", async (importOriginal) => {
   const actual = await importOriginal();
   return { ...actual, contrastWarnings: vi.fn(actual.contrastWarnings) };
@@ -46,7 +46,7 @@ describe("GET /api/configuration", () => {
       primaryColor: "#2563eb",
       secondaryColor: "#1e293b",
       accentColor: "#b45309",
-      // Épico v1: o site tem imagens por referência (sem upload ainda), os dois itens da barra
+      // O site tem imagens por referência (sem upload ainda), os dois itens da barra
       // superior ligados, o par de ícones do modo e o título do diretório; os links sociais saíram da
       // configuração (viraram o rodapé por ícones, FooterLink).
       logoImageId: null,
@@ -108,7 +108,7 @@ describe("PUT /api/configuration", () => {
     expect(revalidatePath).not.toHaveBeenCalled();
   });
 
-  it("as URLs de logotipo e favicon e os links sociais fixos saíram (A-029): são descartados, não gravados nem devolvidos", async () => {
+  it("as URLs de logotipo e favicon e os links sociais fixos saíram: são descartados, não gravados nem devolvidos", async () => {
     const response = await put({ siteName: "Notas", logoUrl: "/logo.svg", faviconUrl: "https://exemplo.test/f.ico", githubUrl: "javascript:alert(1)" });
 
     expect(response.status).toBe(200);

@@ -1,4 +1,4 @@
-// Processamento das imagens (A-029, RF35, RF36, RN29; ADR-034; CT57): o formato vem do CONTEÚDO, a saída é
+// Processamento das imagens (RF35, RF36, RN29; ADR-034; CT57): o formato vem do CONTEÚDO, a saída é
 // reencodada no alvo e SEM metadados, e tudo o que não é PNG, JPEG ou WebP válido termina em `ImageError`
 // sem eco do arquivo. As imagens de entrada são geradas aqui com o próprio `sharp` (nenhum arquivo de
 // terceiros) e o EXIF com GPS é um texto sentinela que a saída não pode conter.

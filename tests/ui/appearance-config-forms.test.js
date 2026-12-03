@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
-// Formulários de aparência e de configuração na A-027 (épico v1; D-34, D-35, D-38, D-40, D-41): o
-// `router.refresh()` depois de salvar (defeito do item 6), a barra superior (`showLogo`/`showName`,
+// Formulários de aparência e de configuração (D-34, D-35, D-38, D-40, D-41): o
+// `router.refresh()` depois de salvar, a barra superior (`showLogo`/`showName`,
 // "pelo menos um ligado"), o par de ícones do botão de modo, a HERANÇA da aparência do sistema, o
 // título do diretório, a divisão do ConfigurationForm e o seletor do alvo do administrador. A API é
 // um fetch simulado e o roteador, um dublê; o navegador de verdade fica para o ensaio sobre o build.

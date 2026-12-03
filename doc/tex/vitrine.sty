@@ -1,5 +1,5 @@
 %% ===================================================================================
-%% vitrine.sty -- Macros do projeto Vitrine para Documentation-Driven Development (DDD)
+%% vitrine.sty -- Macros da documentacao do projeto Vitrine
 %% ===================================================================================
 %%
 %% Este pacote concentra tudo o que e especifico do projeto e nao pertence ao layout
@@ -8,9 +8,9 @@
 %%   1. \vitrinefigura   -- figura com PLACEHOLDER automatico. Se o arquivo de imagem
 %%                          existir em figuras/<tipo>/<arquivo>.{pdf,png,jpg,jpeg}, a
 %%                          imagem e incluida; se nao existir, e desenhada uma caixa
-%%                          "FIGURA PENDENTE" que diz exatamente qual arquivo criar,
-%%                          quem e o agente responsavel e o que deve aparecer nele.
-%%   2. \vitrinependencia -- nota de pendencia de redacao enderecada a um agente.
+%%                          "FIGURA PENDENTE" que diz exatamente qual arquivo criar
+%%                          e o que deve aparecer nele.
+%%   2. \vitrinependencia -- nota de pendencia de redacao.
 %%   3. \statusmodulo    -- selo de status (planejado / andamento / implementado).
 %%   4. \req, \reqtarget, \decisao, \decisaotarget, \adr, \adrtarget
 %%                        -- identificadores com hiperlink (requisitos, decisoes, ADRs).
@@ -22,16 +22,16 @@
 %% Opcoes:  rascunho (padrao)  -- mostra placeholders e pendencias, apenas avisa.
 %%          final              -- oculta pendencias e transforma figura ausente em ERRO.
 %%
-%% Uso dos placeholders (ver README.md desta pasta e DESENVOLVEDORES.md na raiz):
+%% Uso dos placeholders (ver README.md desta pasta):
 %%
-%%   \vitrinefigura[tipo=tela, arquivo=tela-login, agente=UI, largura=0.7,
+%%   \vitrinefigura[tipo=tela, arquivo=tela-login, largura=0.7,
 %%                  descricao={O que deve ser capturado},
 %%                  ref={Referencia visual opcional}]
 %%                 {Legenda da figura}{fig:tela-login}
 %% ===================================================================================
 
 \NeedsTeXFormat{LaTeX2e}
-\ProvidesPackage{vitrine}[2026/09/30 v1.0 Macros do projeto Vitrine (DDD)]
+\ProvidesPackage{vitrine}[2026/12/03 v1.1 Macros da documentacao do Vitrine]
 
 % -----------------------------------------------------------------------------------
 % Opcoes
@@ -89,14 +89,10 @@
 \newcolumntype{C}[1]{>{\centering\arraybackslash}p{#1}}
 \newcolumntype{Y}{>{\raggedright\arraybackslash}X}
 
-% -----------------------------------------------------------------------------------
-% Agentes do projeto (ver DESENVOLVEDORES.md e ARQUITETO.md)
-% -----------------------------------------------------------------------------------
-\newcommand{\agente}[1]{\textsc{#1}}
 
 % -----------------------------------------------------------------------------------
 % Texto: estrangeirismos e codigo em linha
-%   \en{merge}      -> italico (termos estrangeiros, conforme a norma culta)
+%   \en{framework}  -> italico (termos estrangeiros, conforme a norma culta)
 %   \cod{src/lib/db.js} -> caminho/trecho de codigo com quebra de linha automatica.
 %   Nao usar \cod dentro de legendas (\caption), titulos de secao ou argumentos de outras
 %   macros; nesses casos use \texttt{} com caracteres especiais escapados.
@@ -127,8 +123,8 @@
 \ExplSyntaxOff
 \newcommand{\cod}[1]{\arq{#1}}
 
-% Linha de tabela de requisitos: ID, titulo, descricao, prioridade, origem, agente
-\newcommand{\reqrow}[6]{\reqtarget{#1} & \textbf{#2}. #3 & #4 & #5 & \agente{#6}\\[3pt]}
+% Linha de tabela de requisitos: ID, titulo, descricao, prioridade, origem
+\newcommand{\reqrow}[5]{\reqtarget{#1} & \textbf{#2}. #3 & #4 & #5\\[3pt]}
 
 % -----------------------------------------------------------------------------------
 % Identificadores com hiperlink: requisitos, decisoes em aberto e ADRs
@@ -158,7 +154,7 @@
   \noindent\textbf{Alternativas consideradas.} #7\par\medskip}
 
 % -----------------------------------------------------------------------------------
-% Selo de status de um modulo/secao (o Arquiteto atualiza apos cada merge)
+% Selo de status de um modulo/secao (atualizado a cada incremento)
 % -----------------------------------------------------------------------------------
 \newcommand{\vitrine@status@planejado}{%
   \colorbox{vitrinecinza}{\sffamily\scriptsize\bfseries\ PLANEJADO\ }}
@@ -177,18 +173,18 @@
   \g@addto@macro\vitrine@pendlist{\vitrine@pendrow{#1}{#2}{#3}{#4}}}
 \newcommand{\vitrine@pendrow}[4]{%
   \ifstrequal{#1}{F}%
-    {Figura~\ref{#3} & #2 & \arq{#4} & \pageref{#3}\\}%
+    {Figura~\ref{#3} & \arq{#4} & \pageref{#3}\\}%
     {\ifstrequal{#1}{C}%
-      {C\'odigo & #2 & \arq{#4} & #3\\}%
-      {Texto \S~#3 & #2 & Redigir ou validar (ver aviso na p\'agina) & #4\\}}}
+      {C\'odigo & \arq{#4} & #3\\}%
+      {Texto \S~#3 & Redigir ou validar (ver aviso na p\'agina) & #4\\}}}
 \newcounter{vitrinependfig}
 
 \newcommand{\vitrineimprimirpendencias}{%
   \begingroup
   \footnotesize
-  \begin{longtable}{@{}L{3.1cm}L{2cm}L{7.2cm}r@{}}
+  \begin{longtable}{@{}L{3.6cm}L{8.7cm}r@{}}
     \toprule
-    \textbf{Item} & \textbf{Agente} & \textbf{Arquivo esperado / a\c{c}\~ao} & \textbf{P\'ag.}\\
+    \textbf{Item} & \textbf{Arquivo esperado / a\c{c}\~ao} & \textbf{P\'ag.}\\
     \midrule
     \endhead
     \bottomrule
@@ -201,17 +197,17 @@
   \PackageInfo{vitrine}{Figuras pendentes nesta compilacao: \arabic{vitrinependfig}}}
 
 % -----------------------------------------------------------------------------------
-% Pendencia de redacao enderecada a um agente
-%   \vitrinependencia{Dados}{Descrever a estrategia de migrations.}
+% Pendencia de redacao
+%   \vitrinependencia{Descrever a estrategia de migrations.}
 % -----------------------------------------------------------------------------------
-\newcommand{\vitrinependencia}[2]{%
+\newcommand{\vitrinependencia}[1]{%
   \ifvitrine@final\else
     \par\addvspace{4pt}%
     \noindent\fcolorbox{vitrinebordaf}{vitrinefundo}{%
       \parbox{\dimexpr\linewidth-2\fboxsep-2\fboxrule\relax}{%
         \SingleSpacing\sffamily\footnotesize
-        \textbf{\color{vitrineaviso}PEND\^ENCIA}\ [#1]\ #2}}\par\addvspace{4pt}%
-    \protected@write\@auxout{}{\string\vitrine@addpend{T}{#1}{\thesection}{\thepage}}%
+        \textbf{\color{vitrineaviso}PEND\^ENCIA}\ #1}}\par\addvspace{4pt}%
+    \protected@write\@auxout{}{\string\vitrine@addpend{T}{}{\thesection}{\thepage}}%
   \fi}
 
 % -----------------------------------------------------------------------------------
@@ -223,7 +219,7 @@
   arquivo/.store in=\vitrine@figarquivo,
   largura/.store in=\vitrine@figlargura,
   altura/.store in=\vitrine@figaltura,
-  agente/.store in=\vitrine@figagente,
+
   fonte/.store in=\vitrine@figfonte,
   origem/.store in=\vitrine@figorigem,
   descricao/.store in=\vitrine@figdescricao,
@@ -235,8 +231,7 @@
   \def\vitrine@figarquivo{sem-nome}%
   \def\vitrine@figlargura{0.9}%
   \def\vitrine@figaltura{2.2cm}%
-  \def\vitrine@figagente{Arquiteto}%
-  \def\vitrine@figfonte{Elaborado pelos autores.}%
+  \def\vitrine@figfonte{Elaborado pelo autor.}%
   \def\vitrine@figorigem{}%
   \def\vitrine@figdescricao{}%
   \def\vitrine@figref{}%
@@ -267,8 +262,7 @@
           text width=\dimexpr\vitrine@figlargura\linewidth-10pt\relax,
           minimum height=\vitrine@figaltura, align=center, text=black,
           font=\sffamily\footnotesize] {%
-      {\bfseries\color{vitrineaviso}FIGURA PENDENTE}\ (\vitrine@figtipo)
-       \ --- \textbf{Agente:} \vitrine@figagente\par
+      {\bfseries\color{vitrineaviso}FIGURA PENDENTE}\ (\vitrine@figtipo)\par
       \textbf{Salvar em:}
         {\ttfamily\expandafter\detokenize\expandafter{\vitrine@figpath}.png}\par
       \ifx\vitrine@figorigem\@empty\else
@@ -299,10 +293,10 @@
         \PackageError{vitrine}{Figura ausente em modo final: \vitrine@figpath}%
           {Adicione a imagem ou compile em modo rascunho.}%
       \fi
-      \PackageWarningNoLine{vitrine}{Figura pendente [\vitrine@figagente]: \vitrine@figpath\space(#3)}%
+      \PackageWarningNoLine{vitrine}{Figura pendente: \vitrine@figpath\space(#3)}%
       \stepcounter{vitrinependfig}%
       \vitrine@placeholderbox
-      \protected@write\@auxout{}{\string\vitrine@addpend{F}{\vitrine@figagente}{#3}{\vitrine@figpath.png}}%
+      \protected@write\@auxout{}{\string\vitrine@addpend{F}{}{#3}{\vitrine@figpath.png}}%
     \else
       \includegraphics[width=\vitrine@figlargura\linewidth,height=0.72\textheight,keepaspectratio]{\vitrine@figfile}%
     \fi
@@ -312,33 +306,33 @@
 
 % -----------------------------------------------------------------------------------
 % Trecho de codigo do repositorio, com placeholder automatico
-%   \vitrinecodigo[opcoes do listings]{agente}{caminho/a/partir/da/raiz}{linguagem}{legenda}
+%   \vitrinecodigo[opcoes do listings]{caminho/a/partir/da/raiz}{linguagem}{legenda}
 %   Se o arquivo existir (../../<caminho>, pois o LaTeX roda em doc/tex), ele e incluido
 %   com \lstinputlisting; use `linerange={10-40}` (ou firstline/lastline) para citar so
 %   o trecho relevante. Se nao existir, aparece o aviso "CODIGO PENDENTE" e o item entra
 %   no Apendice "Mapa de pendencias". Nao use \ref para estes blocos sem `label={...}`.
 %   Linguagens: VJS, VPrisma, VDBML, VPUML, VSh, VJSON, VCSS, SQL.
 % -----------------------------------------------------------------------------------
-\newcommand{\vitrinecodigo}[5][]{%
-  \IfFileExists{../../#3}{%
-    \lstinputlisting[language=#4,caption={#5},#1]{../../#3}}{%
-    \vitrine@codigopend{#2}{#3}{#5}}}
+\newcommand{\vitrinecodigo}[4][]{%
+  \IfFileExists{../../#2}{%
+    \lstinputlisting[language=#3,caption={#4},#1]{../../#2}}{%
+    \vitrine@codigopend{#2}{#4}}}
 
-\newcommand{\vitrine@codigopend}[3]{%
+\newcommand{\vitrine@codigopend}[2]{%
   \ifvitrine@final
-    \PackageError{vitrine}{Codigo ausente em modo final: #2}%
+    \PackageError{vitrine}{Codigo ausente em modo final: #1}%
       {Crie o arquivo ou compile em modo rascunho.}%
   \fi
-  \PackageWarningNoLine{vitrine}{Codigo pendente [#1]: #2}%
+  \PackageWarningNoLine{vitrine}{Codigo pendente: #1}%
   \par\addvspace{6pt}\noindent
   \fcolorbox{vitrinebordaf}{vitrinefundo}{%
     \parbox{\dimexpr\linewidth-2\fboxsep-2\fboxrule\relax}{%
       \SingleSpacing\sffamily\footnotesize
-      \textbf{\color{vitrineaviso}C\'ODIGO PENDENTE}\ [#1] --- #3.\par
+      \textbf{\color{vitrineaviso}C\'ODIGO PENDENTE}\ --- #2.\par
       \smallskip
-      Arquivo de origem: \arq{#2}\ (inclu\'ido automaticamente quando existir).}}%
+      Arquivo de origem: \arq{#1}\ (inclu\'ido automaticamente quando existir).}}%
   \par\addvspace{6pt}%
-  \protected@write\@auxout{}{\string\vitrine@addpend{C}{#1}{\thepage}{#2}}}
+  \protected@write\@auxout{}{\string\vitrine@addpend{C}{}{\thepage}{#1}}}
 
 % -----------------------------------------------------------------------------------
 % Listagens de codigo (pacote listings; sem dependencia de Python/shell-escape)

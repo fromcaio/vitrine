@@ -351,7 +351,7 @@ describe("PATCH /api/contents/:id", () => {
     noLayout();
   });
 
-  it("renomear o título de um documento invalida também as páginas irmãs, cuja sidebar o lista (A-014 3a)", async () => {
+  it("renomear o título de um documento invalida também as páginas irmãs, cuja sidebar o lista", async () => {
     const doc = await document("a");
     await document("b");
     const parent = await collection("pasta");

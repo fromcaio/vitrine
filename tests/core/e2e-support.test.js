@@ -1,4 +1,4 @@
-// Salvaguarda do teardown dos testes de ponta a ponta (R-003, ressalva 1): `removeRunDirectory` só
+// Salvaguarda do teardown dos testes de ponta a ponta: `removeRunDirectory` só
 // apaga `vitrine-e2e-*` DIRETAMENTE em os.tmpdir(), e `e2eEnvironment` recusa um VITRINE_E2E_DIR
 // herdado do ambiente que não satisfaça isso. Antes, um diretório de ensaio apontado à mão era
 // apagado por inteiro, com arquivos que não eram do teste.

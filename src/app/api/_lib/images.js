@@ -1,11 +1,11 @@
-// Rotas de envio e remoção de imagem (A-029, RF35, RF36, RN29; ADR-034; Cap. 5 §5.10, `tab:api-v1`): o logotipo e
+// Rotas de envio e remoção de imagem (RF35, RF36, RN29; ADR-034; Cap. 5 §5.10, `tab:api-v1`): o logotipo e
 // o favicon do espaço (o próprio dono) e do sistema (o administrador) e o avatar (o próprio usuário). As cinco
 // rotas fazem o mesmo, e só mudam o tipo de imagem, o dono (um usuário ou o sistema), a ação da matriz de
 // autorização e o que revalidar; por isso nascem de `imageRoutes`. A pasta `_lib` é privada: não gera rota.
 //
 // PUT: lê o arquivo do `multipart` com limite (413), reserva a vaga de processamento (503), decodifica e
 // reencoda com o `sharp` fora do laço de eventos (422 `INVALID_IMAGE`, sem eco do arquivo), troca a imagem
-// (a nova entra e a antiga sai na MESMA transação do Dados, com id novo: a URL imutável nunca mostra a imagem
+// (a nova entra e a antiga sai na MESMA transação da camada de dados, com id novo: a URL imutável nunca mostra a imagem
 // errada) e revalida por caminhos literais (ADR-030). Responde 200 com `{ id, url, width, height }`.
 // DELETE: remove a imagem e volta ao nível de baixo da cadeia de padrões (RN30); 204, também se não havia.
 import { removeImage, replaceImage } from "@/lib/db";

@@ -1,7 +1,7 @@
-// Perfil do próprio usuário (RF28; CT39): a página usa `requireSession` e monta o `ProfileForm` da UI com o
+// Perfil do próprio usuário (RF28; CT39): a página usa `requireSession` e monta o `ProfileForm` da interface com o
 // perfil DA SESSÃO (`publicUser`, só os quatro campos que o formulário mostra) e o endereço do espaço público.
 // Só o nome é editável (o formulário envia `PATCH /api/users/me` com `{ name }`; e-mail, handle e papel só
-// o administrador altera). O avatar é o do próprio usuário (`/media/<id>`, A-029; `ImageUpload` contra
+// o administrador altera). O avatar é o do próprio usuário (`/media/<id>`; `ImageUpload` contra
 // `/api/users/me/avatar`). O envoltório Cliente chama `router.refresh()` para atualizar o cabeçalho.
 import { publicUser } from "../../api/_lib/users";
 import { spaceHrefOf } from "../_lib/content-tree";

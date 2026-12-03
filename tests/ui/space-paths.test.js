@@ -111,7 +111,7 @@ describe("neighboursOf (RF12)", () => {
   });
 });
 
-describe("trailOf (a trilha do botão do menu lateral; P-026)", () => {
+describe("trailOf (a trilha do botão do menu lateral)", () => {
   const deep = ["algoritmos", "estruturas", "listas", "encadeadas", "nos", "ponteiros-duplos"];
 
   it("a raiz: só o título da coleção", () => {

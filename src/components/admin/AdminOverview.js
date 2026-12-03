@@ -1,10 +1,10 @@
 // Visão geral do painel (RF03, RF28, RF29, RF33; RN20, RN25; M10): quem é a sessão, os números do
 // espaço (conteúdos de quanto da cota, publicados, rascunhos, notificações não lidas), os atalhos para
 // as seções e o aviso de quem ainda não tem `handle` (sem ele, o espaço público não existe, RN20). É um
-// componente de Servidor: não lê o banco nem a sessão, recebe tudo pronto do Core. Todas as props além
+// componente de Servidor: não lê o banco nem a sessão, recebe tudo pronto da camada de aplicação. Todas as props além
 // de `user` são opcionais: sem `counts`, mostra só a identificação e os atalhos.
 //
-// Um atalho cuja página ainda não existe aparece desabilitado, com "em breve" (como o menu): o Core
+// Um atalho cuja página ainda não existe aparece desabilitado, com "em breve" (como o menu): a página
 // diz quais existem em `availablePaths`, a mesma lista que entrega ao menu.
 import Link from "next/link";
 import { AlertIcon } from "@/components/ui/icons";

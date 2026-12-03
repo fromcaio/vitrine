@@ -1,4 +1,4 @@
-// Processamento das imagens enviadas (A-029, RF35, RF36, RN29; ADR-034; Cap. 5 §5.12, `sec:arq-upload`).
+// Processamento das imagens enviadas (RF35, RF36, RN29; ADR-034; Cap. 5 §5.12, `sec:arq-upload`).
 // A defesa é TRANSFORMAR, e não só validar: a imagem que o servidor guarda e serve é a que o `sharp`
 // gerou, e não a que o usuário enviou. O formato vem do CONTEÚDO (os primeiros bytes), nunca do nome do
 // arquivo nem do tipo declarado; só PNG, JPEG e WebP chegam ao decodificador (SVG, GIF, HTML, ZIP e o que
@@ -23,7 +23,7 @@ export const IMAGE_KINDS = /** @type {const} */ (["avatar", "logo", "favicon"]);
 /** @typedef {typeof IMAGE_KINDS[number]} ImageKind */
 
 /**
- * Imagem pronta para `replaceImage` (Dados): os bytes reencodados e os metadados da SAÍDA.
+ * Imagem pronta para `replaceImage` (db.js): os bytes reencodados e os metadados da SAÍDA.
  * @typedef {{ mime: string, bytes: Buffer, width: number, height: number, sha256: string }} ProcessedImage
  */
 

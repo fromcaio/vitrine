@@ -1,4 +1,4 @@
-// Senha provisória no navegador, sobre a aplicação de PRODUÇÃO (A-014 Parte 3b, itens 5 e 7; UC14, RN21;
+// Senha provisória no navegador, sobre a aplicação de PRODUÇÃO (UC14, RN21;
 // CT40): quem entra com a senha provisória é levado a /admin/senha, de qualquer página do painel, e
 // depois da troca volta ao que pediu; a própria /admin/senha abre sem laço; sem a senha provisória, o
 // painel abre normalmente. Contas FICTÍCIAS.

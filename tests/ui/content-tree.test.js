@@ -220,7 +220,7 @@ describe("o que a tela mostra", () => {
     expect(screen.queryByRole("link", { name: "Novo documento em: Limites" })).toBeNull();
   });
 
-  // P-024, item 5: as quatro ações de criar levam o mesmo símbolo (+), e não o ícone de documento.
+  // As quatro ações de criar levam o mesmo símbolo (+), e não o ícone de documento.
   const PLUS_PATH = "M12 5v14";
   const DOCUMENT_PATH = "M6 3h8l4 4v14H6z";
 
@@ -830,7 +830,7 @@ describe("sessão e regiões vivas", () => {
   });
 });
 
-describe("renomear coleção e subcoleção, com o endereço (RF07, RN03, RN04; P-028)", () => {
+describe("renomear coleção e subcoleção, com o endereço (RF07, RN03, RN04)", () => {
   /** @param {string} name */
   const field = (name) => /** @type {HTMLInputElement} */ (screen.getByRole("textbox", { name }));
   const titleField = () => field("Título");

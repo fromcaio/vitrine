@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
-// As recusas novas da gravação de texto (ADR-033; A-021): 422 CONTENT_TOO_COMPLEX e 503 BUSY. A
+// As recusas novas da gravação de texto (ADR-033): 422 CONTENT_TOO_COMPLEX e 503 BUSY. A
 // mensagem é exata, fica junto do campo do texto, e o texto digitado nunca se perde. A integração com
-// o servidor real depende da A-021: aqui, `fetch` e resultados simulados, no formato do contrato.
+// o servidor real fica fora deste teste: aqui, `fetch` e resultados simulados, no formato do contrato.
 import { cleanup, fireEvent, screen, waitFor } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { interpretFailure } from "@/components/admin/appearance-model";

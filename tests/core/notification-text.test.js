@@ -76,7 +76,7 @@ describe("describeNotification: moderação de conteúdo", () => {
     expect(describeEvent({ event: "CONTENT_DELETED", contentType: "DOCUMENT" }).text).toBe("Um administrador excluiu um conteúdo seu.");
   });
 
-  it("o motivo e o título entram como texto puro (a UI escapa)", () => {
+  it("o motivo e o título entram como texto puro (a interface escapa)", () => {
     const { text } = describeEvent({ event: "CONTENT_EDITED", contentTitle: "<b>x</b>", reason: "<script>", fields: ["body"] });
 
     expect(text).toContain("<b>x</b>");

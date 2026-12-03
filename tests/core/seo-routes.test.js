@@ -1,4 +1,4 @@
-// Rotas e metadados de SEO (A-014 Parte 3c, item 3; RF25, RNF07, RN15, RN23; CT25, CT31, CT43): o mapa do
+// Rotas e metadados de SEO (RF25, RNF07, RN15, RN23; CT25, CT31, CT43): o mapa do
 // site por espaço (só publicados, espaço ativo, o mesmo 404), o índice no portal (só o diretório), o
 // `robots`, o `metadataBase` e os metadados de cada página. Renderizados de verdade sobre o SQLite
 // temporário; a navegação do Next.js é substituída (`notFound` lança); o banco é espiado para provar o

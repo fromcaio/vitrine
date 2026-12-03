@@ -1,8 +1,8 @@
-// Páginas /admin/conteudo, /admin/perfil e a visão geral /admin (A-014 Parte 3e-1; RF03, RF06, RF07, RF26, RF28,
+// Páginas /admin/conteudo, /admin/perfil e a visão geral /admin (RF03, RF06, RF07, RF26, RF28,
 // RF29, RN19, RN25; CT10 a CT12): a árvore é a DO USUÁRIO DA SESSÃO (nunca de um identificador da URL; a de outro
 // usuário não aparece), serializável para o Componente Cliente, com os modelos de endereço de edição e de
 // criação; o perfil leva só os quatro campos do formulário e o endereço do espaço; a visão geral leva os números
-// do próprio usuário. A sessão e os componentes da UI são substituídos; o banco é o SQLite temporário.
+// do próprio usuário. A sessão e os componentes da interface são substituídos; o banco é o SQLite temporário.
 import "./env";
 import fs from "node:fs";
 import path from "node:path";
@@ -108,7 +108,7 @@ describe("content-tree.js: os auxiliares puros", () => {
     expect(NEW_HREF.child).toContain("?pai=");
   });
 
-  it("availablePaths inclui o conteúdo e o perfil; os usuários só entram para o administrador (Parte 3e-2)", () => {
+  it("availablePaths inclui o conteúdo e o perfil; os usuários só entram para o administrador", () => {
     for (const role of /** @type {const} */ (["user", "admin"])) {
       expect(availablePathsFor(role)).toEqual(expect.arrayContaining(["/admin/conteudo", "/admin/perfil"]));
     }
@@ -199,7 +199,7 @@ describe("/admin/perfil: o perfil da sessão", () => {
     expect(JSON.stringify(props)).not.toContain("segredo");
   });
 
-  it("o avatar é o do usuário da sessão (/media/<id>), ou null sem avatar (A-029, RF36)", async () => {
+  it("o avatar é o do usuário da sessão (/media/<id>), ou null sem avatar (RF36)", async () => {
     expect(propsOf(await ProfilePage(), ProfileFormWithRefresh).avatar).toEqual({ url: null });
 
     const { replaceImage } = await import("@/lib/db");
@@ -209,7 +209,7 @@ describe("/admin/perfil: o perfil da sessão", () => {
     expect(propsOf(await ProfilePage(), ProfileFormWithRefresh).avatar).toEqual({ url: `/media/${sent.id}` });
   });
 
-  it("sem handle, o endereço do espaço é null (a UI mostra o aviso)", async () => {
+  it("sem handle, o endereço do espaço é null (a interface mostra o aviso)", async () => {
     session.user = { ...ana, handle: null };
 
     const props = propsOf(await ProfilePage(), ProfileFormWithRefresh);

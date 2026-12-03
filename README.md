@@ -3,7 +3,7 @@
 Plataforma de publicação de conteúdo em Markdown (com fórmulas em LaTeX e código com destaque), feita como um **monolito Next.js 16**. Cada usuário tem um espaço público em `/{handle}`; a página `/` é o portal do administrador. O administrador cria as contas, modera o conteúdo e define a aparência do sistema; cada usuário personaliza a própria página (cores, logotipo, *favicon*, avatar, rodapé por ícones, modo claro e escuro).
 
 - **Stack:** Next.js 16 (App Router), React 19, Prisma 7 com o *driver adapter* `better-sqlite3` (SQLite em arquivo), `better-auth`, Tailwind CSS 4, `react-markdown` + `remark-math` + `rehype-katex`, `sharp`. JavaScript com JSDoc (sem TypeScript).
-- **Estado:** versão inicial (v1) com o código e a documentação concluídos em 10/10/2026. Ainda não há *tag* de versão. O que falta está em [Pendências declaradas](#pendências-declaradas).
+- **Estado:** os módulos M01 a M26 estão implementados, e a instalação pela imagem Docker foi validada em uma VPS Linux com HTTPS. Ainda não há *tag* de versão. As limitações estão em [Limitações conhecidas](#8-limitações-conhecidas).
 - **Documentação:** a fonte da verdade é o LaTeX em `doc/tex/` (o PDF sai de `bash doc/tex/build-isolado.sh`). A implantação completa está no Apêndice D (`doc/tex/apendices/apendice_d_implantacao.tex`).
 
 ---
@@ -136,8 +136,8 @@ O que fazer em seguida, pelo menu do painel:
 | Para | Vá em |
 |---|---|
 | Escrever documentos e organizar a árvore | `/admin/conteudo` |
-| Mudar nome, descrição e título do portal | `/admin/configuracoes` |
-| Cores, logotipo, *favicon* e o rodapé por ícones (o sistema ou a sua página) | `/admin/aparencia` |
+| Escrever a página inicial (o portal ou a do seu espaço) e o título do diretório | `/admin/pagina-inicial` |
+| Nome, descrição, cores, logotipo, *favicon* e o rodapé por ícones (o sistema ou a sua página) | `/admin/aparencia` |
 | Nome e avatar (o handle só o administrador altera) | `/admin/perfil` |
 | Trocar a senha | `/admin/senha` |
 | Criar contas, suspender e moderar o conteúdo de outros usuários | `/admin/usuarios` |
@@ -204,7 +204,7 @@ Pontos de atenção:
 - **Atualizar:** faça a cópia de segurança, depois `docker compose pull` e `docker compose up -d`; as migrações da versão nova são aplicadas ao iniciar.
 - **Cópia de segurança do banco** (consistente, com o servidor no ar): `docker compose run --rm vitrine npm run db:backup -- /data/backups --keep 14`. Copie a pasta `data/backups` para fora da máquina; ela está no mesmo disco do banco. A restauração está no Apêndice D, "Cópia de Segurança e Restauração".
 - Em Windows com Docker Desktop, o volume em *bind mount* pode não ser confiável para o WAL do SQLite em uso real. Serve para testar; para produção use uma VPS Linux com disco local.
-- Depois de **recriar** o contêiner (`up -d` com imagem nova), o portal `/` mostra o tema padrão até a configuração do site ser salva uma vez em `/admin/configuracoes` (comportamento por projeto, ADR-021).
+- Depois de **recriar** o contêiner (`up -d` com imagem nova), o portal `/` mostra o tema padrão até a primeira revalidação: o prazo de 60 s do portal ou o salvamento da configuração do sistema no painel (comportamento por projeto, ADR-021).
 
 ---
 
@@ -217,7 +217,7 @@ Pontos de atenção:
 | `npm run lint` | ESLint |
 | `npm test` | Vitest (banco SQLite temporário) |
 | `npm run test:e2e` | Playwright de ponta a ponta sobre o *build* de produção, com banco temporário; falha em violação de CSP |
-| `npm run test:a11y` | Varredura de acessibilidade com axe (224 varreduras) |
+| `npm run test:a11y` | Varredura de acessibilidade com axe (58 testes, 228 varreduras) |
 | `npm run lighthouse` | Lighthouse móvel, 3 rodadas, mediana |
 | `npm run admin:create` | Cria o administrador inicial ou recupera o acesso |
 | `npm run admin:reset-password` | Redefine a senha de uma conta |
@@ -226,7 +226,7 @@ Pontos de atenção:
 | `npx prisma db seed` | Grava a configuração padrão |
 | `npx prisma studio` | Navegar pelo banco |
 
-Rode **um** `build`, `test:e2e`, `test:a11y` ou Docker por vez: três processos pesados em paralelo já esgotaram a memória da máquina de desenvolvimento. Não rode o `npm run dev` junto com o `build` ou o `test:e2e` no mesmo diretório (ambos usam `.next/`).
+Rode **um** `build`, `test:e2e`, `test:a11y` ou Docker por vez: são processos pesados, e vários em paralelo podem esgotar a memória da máquina. Não rode o `npm run dev` junto com o `build` ou o `test:e2e` no mesmo diretório (ambos usam `.next/`).
 
 ---
 
@@ -243,7 +243,7 @@ Rode **um** `build`, `test:e2e`, `test:a11y` ou Docker por vez: três processos 
 | Erro de tabela ou banco inexistente | Faltou `npx prisma migrate deploy` (e `npx prisma db seed`) |
 | `build` ou e2e falha logo após trocar de branch | Rode `npx prisma generate` |
 | Erro 429 no login | Limite de tentativas; aguarde um minuto. Atrás de um *proxy*, ele deve repassar um único `x-forwarded-for` |
-| Falha de escrita no banco no Docker | `data/` precisa pertencer ao UID 1000 (`sudo chown 1000:1000 data`) |
+| Falha de escrita no banco no Docker | O contêiner ajusta o dono de `data/` ao iniciar; se ele roda com outro usuário, `data/` precisa pertencer ao UID 1000 (`sudo chown 1000:1000 data`) |
 | `no space left on device` ao construir a imagem | Libere espaço (`docker builder prune`); a construção exige 6 GB livres |
 | Formulário de login recarrega a página e mostra a senha na URL | A página não hidratou; uma CSP própria do *proxy* bloqueou os *scripts* do Next.js. Remova a CSP do *proxy* e troque a senha exposta |
 
@@ -251,21 +251,19 @@ A tabela completa está no Apêndice D, "Solução de Problemas".
 
 ---
 
-## 8. Pendências declaradas
+## 8. Limitações conhecidas
 
-O código e a documentação da v1 estão concluídos. Não foram feitos, por dependerem de ambiente ou de pessoas:
+A lista completa está no Capítulo 8 da documentação ("Limitações Conhecidas" e "Roteiro de Evolução"). Em resumo:
 
-- Instalação em uma **VPS Linux limpa com HTTPS** (CT29 no ambiente-alvo). A imagem foi verificada em contêiner, com o ensaio de 496 verificações e o navegador sob a CSP.
-- Medição em **aparelho real** e leitura por **leitor de tela**.
-- **Validação de usabilidade** com participantes (RNF04: SUS e tarefas T1 a T6): **não medida** na v1.
-- Desempenho (RNF02): o requisito está cumprido no LCP real; o indicador do Lighthouse simulado fica acima de 2,5 s no documento com matemática (2,68 s). Melhorias (CSS bloqueante e KaTeX) estão no *backlog* da v1.1 (ADR-039).
-- Os 15 diagramas PlantUML aguardam a renderização dos PNG (`doc/diagrams/src/`).
-- *Backlog* v1.1: `doc/ref/epico-v1-aparencia-midia.md` §12.
+- **Usabilidade:** avaliada por inspeção heurística, com três avaliadores, que encontraram 20 problemas, três deles graves: a exclusão sem lixeira, que apaga toda a subárvore de uma coleção; o documento novo criado como publicado; e o "Salvar localmente" confundido com a gravação no servidor. Não houve teste de usabilidade com usuários.
+- **Desempenho (RNF02):** o requisito está cumprido no LCP real, com rede e CPU estranguladas (0,93 a 1,16 s); o indicador do Lighthouse móvel simulado fica acima de 2,5 s no documento com matemática (2,68 s), por causa do CSS bloqueante e do KaTeX (ADR-039).
+- Medição em **aparelho real** e leitura por **leitor de tela** não foram feitas.
+- Sem histórico de versões, lixeira, busca textual nem envio de imagens dentro dos documentos.
 
 ---
 
 ## 9. Para quem contribui
 
-O projeto segue o *Documentation-Driven Development*: a documentação em `doc/tex/` é escrita antes do código e é a fonte da verdade. Leia `CLAUDE.md` e, conforme o papel, `ARQUITETO.md` ou `DESENVOLVEDORES.md`. A coordenação é feita em `MURAL_DE_AGENTES.md`. Regras principais: nada de commits de código na `main` (branches `tipo/dominio-tema`, cada agente no seu *worktree*), commits no padrão Conventional Commits em português, e nunca versionar `.env*`, chaves ou dados reais.
+A documentação em `doc/tex/` é a fonte da verdade do projeto: requisitos, modelo de dados, contratos da API e decisões (ADR) ficam lá, versionados junto com o código, e uma mudança no comportamento do sistema começa pela especificação. Regras principais: funcionalidades maiores em ramificações `tipo/tema` (por exemplo, `feat/pagina-inicial`), integradas à `main` depois de passarem por `npm run lint`, `npm run build` e `npm test`; mensagens de *commit* no padrão Conventional Commits, em português, com os identificadores afetados no rodapé (`Refs: RF05, RN03`); e nunca versionar `.env*`, chaves ou dados reais.
 
 Licença: veja o arquivo `LICENSE`.

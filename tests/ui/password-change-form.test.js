@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-// Formulário de troca de senha (RF28, UC14, RN21; A-015 etapa 2): validação no navegador, envio a
+// Formulário de troca de senha (RF28, UC14, RN21): validação no navegador, envio a
 // POST /api/users/me/password ({ current, next }), mensagens em português para 401, 403, 422 e 429,
 // a variante da troca obrigatória (senha provisória) e a garantia de que as senhas não ficam em
 // estado nem em armazenamento do navegador.
@@ -297,7 +297,7 @@ describe("troca obrigatória (RN21; variante mandatory)", () => {
     expect(submitButton().disabled).toBe(true);
   });
 
-  it("vai ao destino que o Core informou", async () => {
+  it("vai ao destino que a camada de aplicação informou", async () => {
     const fetchMock = stubFetch(jsonResponse(200, { data: {} }));
     const navigate = vi.fn();
     render(<PasswordChangeForm {...props} redirectTo="/admin/conteudo" navigate={navigate} />);

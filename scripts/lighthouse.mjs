@@ -1,4 +1,4 @@
-// Lighthouse sobre a aplicação de PRODUÇÃO (A-023, item 4; RNF02): desempenho, acessibilidade, boas práticas e
+// Lighthouse sobre a aplicação de PRODUÇÃO (RNF02): desempenho, acessibilidade, boas práticas e
 // SEO das páginas públicas, em perfil MÓVEL simulado (o padrão do Lighthouse: Moto G Power, 4G lenta, CPU 4x) e
 // DESKTOP, com TRÊS rodadas por página e a MEDIANA de cada número (a variância do Lighthouse é grande: relata-se
 // a mediana e a dispersão, sem arredondar nem escolher a melhor rodada).

@@ -1,5 +1,4 @@
-// Ajustes de UI pós-v1 sobre a aplicação de PRODUÇÃO (P-027 e P-028; RF07, RF33, RF39, RN04, RN34), escritos pelo
-// Arquiteto na integração (decisão do Engenheiro Chefe, sem sessão extra do Core):
+// Ajustes de interface sobre a aplicação de PRODUÇÃO (RF07, RF33, RF39, RN04, RN34):
 //  - o sino de notificações nas PÁGINAS PÚBLICAS só existe para quem está logado (o anônimo não faz uma única
 //    chamada a /api/notifications);
 //  - renomear uma coleção muda o endereço de tudo o que está dentro dela: o endereço novo abre (200) e o antigo
@@ -16,7 +15,7 @@ async function login(page, credentials) {
   await signIn(page, credentials);
 }
 
-test.describe.serial("ajustes de UI pós-v1", () => {
+test.describe.serial("ajustes de interface", () => {
   /** @type {import("@playwright/test").APIRequestContext} */
   let admin;
   const ids = { aeds: "", intro: "", moderated: "" };

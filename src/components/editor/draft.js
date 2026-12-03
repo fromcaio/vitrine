@@ -1,5 +1,5 @@
 // Rascunho local do editor (M09; RF15, CT20): o texto fica no navegador, no localStorage, até ser
-// enviado. A chave é por USUÁRIO e por conteúdo (A-010, nota 10): em um navegador compartilhado,
+// enviado. A chave é por USUÁRIO e por conteúdo: em um navegador compartilhado,
 // o rascunho de um usuário nunca aparece para outro. Os rascunhos são apagados ao sair
 // (`clearAllDrafts`, chamado pelo botão "Sair" do painel).
 //

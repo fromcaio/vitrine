@@ -5,7 +5,7 @@
 // Envia PATCH /api/users/me ({ name }). O limite do nome (100 caracteres) repete o do servidor, que é a
 // autoridade (RF21); não se importa o Zod do validators.js aqui. Os valores são texto puro.
 //
-// O avatar (RF36, UC14, UC21; A-028) é um envio à parte, na hora (`ImageUpload`, `PUT|DELETE
+// O avatar (RF36, UC14, UC21) é um envio à parte, na hora (`ImageUpload`, `PUT|DELETE
 // /api/users/me/avatar`), antes do formulário do nome; sem a prop `avatar`, a seção não aparece. Depois de
 // enviar ou remover, o `router.refresh()` atualiza o cabeçalho do painel, que persiste entre as navegações.
 import Link from "next/link";
@@ -69,12 +69,12 @@ async function interpretFailure(response) {
 /**
  * @param {object} props
  * @param {{ name: string, email: string, handle: string | null, role: "admin" | "user" }} props.user o perfil de `GET /api/users/me`
- * @param {string | null} [props.spaceHref] endereço do espaço público (o Core o monta a partir do handle); sem ele, o handle aparece só como texto
+ * @param {string | null} [props.spaceHref] endereço do espaço público (a camada de aplicação o monta a partir do handle); sem ele, o handle aparece só como texto
  * @param {{ url: string | null } | null} [props.avatar] o avatar atual (`/media/<id>` ou nulo); sem a prop, a
  *   seção do avatar não aparece
  * @param {import("@/components/ui/image-client").ImageClient} [props.avatarClient] o cliente de envio do
  *   avatar (os testes o simulam); o padrão fala com `/api/users/me/avatar`
- * @param {(name: string) => void} [props.onSaved] chamado com o nome gravado (o Core pode atualizar o cabeçalho)
+ * @param {(name: string) => void} [props.onSaved] chamado com o nome gravado (a camada de aplicação pode atualizar o cabeçalho)
  */
 export function ProfileForm({ user, spaceHref = null, avatar = null, avatarClient, onSaved }) {
   const router = useRouter();

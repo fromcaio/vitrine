@@ -161,8 +161,8 @@ describe("formato único de erro", () => {
   });
 });
 
-describe("o registro do 503 BUSY (A-024): esperado sob carga, não é erro", () => {
-  // As três origens do `BUSY`: a fila de validações de texto, as vagas de imagem e o DataError do Dados.
+describe("o registro do 503 BUSY: esperado sob carga, não é erro", () => {
+  // As três origens do `BUSY`: a fila de validações de texto, as vagas de imagem e o DataError da camada de dados.
   const busyErrors = /** @type {const} */ ([
     ["fila de texto (renderBusy)", () => renderBusy(3)],
     ["vagas de imagem (imageBusy)", () => imageBusy(2)],

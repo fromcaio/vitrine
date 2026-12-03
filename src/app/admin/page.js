@@ -1,4 +1,4 @@
-// Visão geral do painel (RF26, RF29, RN25). A página valida a sessão e entrega à `AdminOverview` da UI (M10) o
+// Visão geral do painel (RF26, RF29, RN25). A página valida a sessão e entrega à `AdminOverview` da interface (M10) o
 // usuário, os números DELE (os conteúdos em cada estado, lidos da árvore do dono da sessão), a cota, o
 // contador de notificações não lidas, o endereço do espaço público e as páginas que existem. O encerramento
 // da sessão (RF20) fica na barra superior do painel (AdminShell), com a Server Function de ./_lib/actions.

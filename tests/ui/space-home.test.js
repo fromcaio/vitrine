@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-// Início do espaço público (RF29, D-16; CT43, parte da UI): o nome, a descrição, os itens da raiz e o
+// Início do espaço público (RF29, D-16; CT43, parte da interface): o nome, a descrição, os itens da raiz e o
 // estado "ainda sem conteúdo publicado". Componente de apresentação, só com tokens de tema.
 import { cleanup, render, screen, within } from "@testing-library/react";
 import { afterEach, describe, expect, it } from "vitest";
@@ -87,7 +87,7 @@ describe("SpaceHome", () => {
 });
 
 // ---------------------------------------------------------------------------------------------------------------------
-// P-032 (M26; RF42, RN35, RN36): o texto da página inicial, a descrição como alternativa, a lista com `showItems`.
+// M26 (RF42, RN35, RN36): o texto da página inicial, a descrição como alternativa, a lista com `showItems`.
 // O MarkdownRenderer de verdade renderiza o texto.
 describe("SpaceHome: o texto da página inicial (RN35, RN36)", () => {
   const BODY = "# Bem-vindo\n\nTexto **da** página.\n\n## Seção\n\n###### Fundo";

@@ -2,7 +2,7 @@
 
 // Lista de notificações do painel (RF33, RN26, RNF05, RNF06; M19): título, texto, data e gravidade
 // (ícone E texto, nunca só a cor), o filtro "só as não lidas", marcar como lida, dispensar, marcar
-// todas e "carregar mais" pelo cursor. Recebe a primeira página por props (o Core a lê) e fala com
+// todas e "carregar mais" pelo cursor. Recebe a primeira página por props (a camada de aplicação a lê) e fala com
 // `/api/notifications` por fetch; não lê o banco nem a sessão.
 //
 // O texto que o servidor manda (inclusive o motivo de uma moderação) é TEXTO PURO: aparece como nó
@@ -10,7 +10,7 @@
 // evento do navegador (`notification-events.js`). Um 404 (já dispensada em outra aba) remove o
 // item; um 422 do cursor (um item dispensado entre duas páginas) recarrega a lista do início.
 //
-// Modo `compact` (o popout do sino, A-027): a mesma lista, sem o filtro e sem "carregar mais", com o
+// Modo `compact` (o popout do sino): a mesma lista, sem o filtro e sem "carregar mais", com o
 // título de cada item em parágrafo (o popout fica no cabeçalho, antes do h1 da página, e não deve
 // criar títulos fora de ordem). O `NotificationBell` busca as 8 mais recentes e a monta.
 import Link from "next/link";
@@ -55,7 +55,7 @@ const SEVERITY = {
 
 /**
  * @param {object} props
- * @param {InitialNotifications} props.initial a primeira página já lida pelo Core
+ * @param {InitialNotifications} props.initial a primeira página já lida pela camada de aplicação
  * @param {number} [props.pageSize] itens por página (1 a 100); o padrão é 20
  * @param {boolean} [props.compact] versão do popout do sino: sem filtro nem "carregar mais", itens
  *   enxutos e o título em parágrafo; o padrão é a lista completa da página

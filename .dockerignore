@@ -17,11 +17,9 @@ node_modules
 src/generated
 coverage
 
-# documentação e ferramentas dos agentes: não fazem parte da aplicação
+# documentação e configurações locais de ferramentas: não fazem parte da aplicação
 doc
-.agents
 .claude
-.windsurf
 
 # testes de ponta a ponta (Playwright): rodam no hospedeiro, nao na imagem
 e2e

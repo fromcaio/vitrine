@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-// P-026: a barra de coleções do `Navbar` (`NavbarCollections`): uma só linha, de altura fixa, rolável na horizontal,
+// A barra de coleções do `Navbar` (`NavbarCollections`): uma só linha, de altura fixa, rolável na horizontal,
 // com os links no HTML do servidor, setas, arrastar, roda do mouse sem prender a página, item ativo centralizado,
 // movimento reduzido e o realce pela cor primária do tema. O jsdom não tem layout: as medidas de rolagem
 // (`scrollWidth`, `clientWidth`, `scrollLeft`) e os retângulos são simulados; as medidas de verdade ficam para o
@@ -220,7 +220,7 @@ describe("o realce pela cor primária do tema (item 3)", () => {
     expect(active.filter((name) => name.includes(":"))).not.toContain("hover:underline");
   });
 
-  it("sem anel nem borda em nenhum estado (o Chefe aceita o primary ≈ secondary sem pista no hover)", () => {
+  it("sem anel nem borda em nenhum estado (aceita-se o primary ≈ secondary sem pista no hover)", () => {
     render(<NavbarCollections items={ITEMS} />);
     for (const item of ITEMS) {
       expect(classesOf(link(item.label)).filter((name) => /(^|:)(ring|border)/.test(name)), item.label).toEqual([]);

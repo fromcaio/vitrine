@@ -1,9 +1,9 @@
-// Custo de revalidar os espaços que herdam o sistema (A-031; ADR-038, item 6; ADR-030): quando o
+// Custo de revalidar os espaços que herdam o sistema (ADR-038, item 6; ADR-030): quando o
 // administrador muda a paleta de um modo ou o nome do sistema, `revalidateInheritingSpaces` visita todo
 // espaço ativo com raiz publicada (`getEffectiveAppearance` para saber se herda) e invalida o espaço
 // inteiro dos que herdam (`captureSpace`, os caminhos públicos). A operação é rara (só o administrador a
 // faz), mas cresce com o número de espaços e de páginas: esta é a MEDIÇÃO, que só roda com `MEDICAO=1`
-// (como as do Dados e do Proxy) e imprime a tabela. O `revalidatePath` é substituído por um contador
+// (como as da camada de dados e do Proxy) e imprime a tabela. O `revalidatePath` é substituído por um contador
 // (medido à parte na ADR-030: 2000 chamadas em 58 ms); o que se mede aqui é o banco e o cálculo dos caminhos.
 import "./env";
 import { writeFileSync } from "node:fs";

@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-// O editor com o orçamento da pré-visualização (A-023): em tela estreita, a pré-visualização oculta (aba
+// O editor com o orçamento da pré-visualização: em tela estreita, a pré-visualização oculta (aba
 // "Editar") não renderiza nada nem cria worker; na aba "Pré-visualizar" ou em tela larga, renderiza depois
 // da pausa; o texto hostil vira o aviso, sem travar o campo e sem perder o que foi digitado.
 import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";

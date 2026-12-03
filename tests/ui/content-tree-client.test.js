@@ -152,7 +152,7 @@ describe("falhas comuns", () => {
   });
 });
 
-describe("renameContent (P-028)", () => {
+describe("renameContent", () => {
   it("envia PATCH só com os campos que mudaram, o título aparado e NUNCA version", async () => {
     const fetchImpl = respond({ data: NODE });
     expect(await renameContent("a b", { title: "  AEDS II  ", slug: "aeds-ii" }, fetchImpl)).toEqual({ ok: true });

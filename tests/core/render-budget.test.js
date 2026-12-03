@@ -1,4 +1,4 @@
-// Orçamento de renderização (A-021, ADR-033; RN25; Cap. 5 §5.12): `checkRenderable` valida, em um
+// Orçamento de renderização (ADR-033; RN25; Cap. 5 §5.12): `checkRenderable` valida, em um
 // `worker_threads` encerrado no tempo, que o texto renderiza em 2 s. Aqui: o worker REAL (o pipeline do
 // `MarkdownRenderer`) com um documento comum de 64 KiB (aceito) e entradas hostis (recusadas no orçamento),
 // o laço de eventos sem bloqueio, o worker que dura e é recriado depois do encerramento, a fila (503) e,
@@ -37,7 +37,7 @@ const HOSTILE = {
 };
 
 /**
- * A lista do Arquiteto (R-021), de 64 KiB, que NESTA máquina fica entre 0,9 e 2,9 s: perto do orçamento, a
+ * A lista hostil de 64 KiB, que NESTA máquina fica entre 0,9 e 2,9 s: perto do orçamento, a
  * decisão só pode ser conferida contra o próprio orçamento (recusa quando passa dele, aceita quando não).
  */
 const NEAR_BUDGET = {
@@ -91,7 +91,7 @@ describe("o worker real: o pipeline do MarkdownRenderer", () => {
     expect(check.ms).toBeLessThan(RENDER_BUDGET_MS + 500);
   }, 30_000);
 
-  it.each(Object.entries(NEAR_BUDGET))("a lista do Arquiteto, %s: a decisão é coerente com o orçamento e sai logo depois dele", async (_name, text) => {
+  it.each(Object.entries(NEAR_BUDGET))("a lista hostil, %s: a decisão é coerente com o orçamento e sai logo depois dele", async (_name, text) => {
     await checkRenderable("# aquece");
 
     const check = await checkRenderable(text);
@@ -252,7 +252,7 @@ describe("qualquer falha de RENDERIZAÇÃO é \"complexo demais\"; falha de infr
   });
 });
 
-describe("justiça (A-022): no máximo UMA validação por usuário, em andamento ou na fila", () => {
+describe("justiça: no máximo UMA validação por usuário, em andamento ou na fila", () => {
   /** Um orçamento com o worker de mentira que aceita depois de 150 ms: sem custo real, com tempo para a fila se formar. */
   const slow = () => createRenderBudget({ workerFile: fixture("render-worker-slow-ok.mjs") });
 

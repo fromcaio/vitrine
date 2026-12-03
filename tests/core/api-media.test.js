@@ -1,4 +1,4 @@
-// Envio, troca, remoção e leitura das imagens (A-029; RF35, RF36; RN19, RN29; ADR-034; CT57 a CT59), contra os
+// Envio, troca, remoção e leitura das imagens (RF35, RF36; RN19, RN29; ADR-034; CT57 a CT59), contra os
 // Route Handlers REAIS, com o better-auth e o `sharp` reais sobre o banco temporário: o `multipart`, o 413 antes
 // de decodificar, o 422 `INVALID_IMAGE` sem eco do arquivo, o EXIF que não sai, o id novo a cada troca (a antiga
 // apagada), o 403 do que é de outro dono, a moderação do avatar com o motivo e a notificação, a concorrência
@@ -381,7 +381,7 @@ describe("concorrência (um processamento por usuário, dois no servidor) e taxa
     const busy = await myAvatar.PUT(upload("/api/users/me/avatar", await png(), { cookie: ana.cookie }));
     expect(busy.status).toBe(503);
     expect((await json(busy)).error.code).toBe("BUSY");
-    // O 503 de imagens é esperado sob carga (A-024): uma linha em nível baixo, sem a pilha e sem `console.error`.
+    // O 503 de imagens é esperado sob carga: uma linha em nível baixo, sem a pilha e sem `console.error`.
     expect(errorLog).not.toHaveBeenCalled();
     expect(infoLog.mock.calls).toEqual([[expect.stringContaining("BUSY")]]);
     errorLog.mockRestore();

@@ -1,4 +1,4 @@
-// A IMAGEM do botão do modo de cor, para a pré-visualização da aparência (P-024, item 6; RF31): o mesmo tamanho
+// A IMAGEM do botão do modo de cor, para a pré-visualização da aparência (RF31): o mesmo tamanho
 // e a mesma aparência do `ColorModeToggle`, mas só de apresentação. Não é um botão (não recebe foco nem clique),
 // NÃO lê nem escreve o cookie `vitrine-modo`, NÃO tem efeito e jamais mexe na classe `dark` do <html>: o botão
 // real faz tudo isso e quebraria a página. Fica dentro do `inert` da amostra e leva `aria-hidden`.

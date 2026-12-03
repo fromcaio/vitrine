@@ -112,11 +112,11 @@ function validate(target, values, maxBodyBytes) {
  * @param {string} props.userId identificador do usuário da sessão; só entra na chave do rascunho local
  * @param {HomeRecord} props.initial o registro como `GET` o devolve (`data`): `homeBody`, `homeStatus` e, no
  *   alvo "pagina", `homeShowItems`; no "sistema", `directoryEnabled` e `directoryTitle`
- * @param {string | null} props.publicHref o caminho da página pública: `"/"` ou `"/{handle}"`, que o Core monta
+ * @param {string | null} props.publicHref o caminho da página pública: `"/"` ou `"/{handle}"`, que a camada de aplicação monta
  *   (o componente não conhece o dono); `null` (sem `handle`): sem o link "Ver página pública"
  * @param {{ save: (patch: Record<string, string | boolean>) => Promise<HomeSaveResult> }} [props.client] o envio,
  *   injetável (testes); o padrão usa `fetch` (`saveHome`)
- * @param {number} [props.maxBodyBytes] limite do texto em bytes (RN35), o que o Core lê de `MAX_BODY_BYTES`; o
+ * @param {number} [props.maxBodyBytes] limite do texto em bytes (RN35), o que a camada de aplicação lê de `MAX_BODY_BYTES`; o
  *   padrão é o de `DEFAULT_MAX_BODY_BYTES` (64 KiB)
  * @param {(data: HomeRecord) => void} [props.onSaved] chamado com o registro gravado, depois de um envio bem-sucedido
  */

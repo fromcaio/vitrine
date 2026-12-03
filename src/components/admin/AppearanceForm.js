@@ -1,5 +1,5 @@
 // Formulário da aparência do próprio usuário (RF31, RF18, RF19, RF24, RF35, UC11, UC20, UC21, D-40; M18,
-// M23, A-027, A-028): identidade, logotipo e favicon (envio de imagem), a barra superior, as duas
+// M23): identidade, logotipo e favicon (envio de imagem), a barra superior, as duas
 // paletas, com pré-visualização nos dois modos e aviso de contraste por modo, e, depois, o rodapé de
 // ícones (outro formulário, com gravação própria). A paleta de cada modo é ANULÁVEL (nulo = herda a do sistema): o botão
 // "Usar a aparência do sistema" a anula, a paleta do sistema aparece como referência (`system`, só

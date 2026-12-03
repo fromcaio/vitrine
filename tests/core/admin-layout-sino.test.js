@@ -1,7 +1,7 @@
-// Layout do painel ligado ao sino e ao menu (A-014 Parte 3d, item 3; RF33, RN19, RN21; CT50): o contador
+// Layout do painel ligado ao sino e ao menu (RF33, RN19, RN21; CT50): o contador
 // inicial é o de TODAS as não lidas DO USUÁRIO DA SESSÃO (`countUnread`), o papel e a senha provisória
 // vêm da sessão, `availablePaths` lista só as páginas que existem, e com a senha provisória o sino não é
-// montado (e nem se consulta o contador). Os componentes da UI são os de verdade, renderizados com
+// montado (e nem se consulta o contador). Os componentes da interface são os de verdade, renderizados com
 // react-dom/server sobre o SQLite temporário; só a sessão e a Server Function de sair são substituídas.
 import "./env";
 import fs from "node:fs";
@@ -149,7 +149,7 @@ describe("o menu por papel e as páginas que existem", () => {
     session.user = { ...session.user, role: "admin" };
     const admin = await html();
     expect(admin).not.toContain("em breve");
-    expect(admin).toContain("href=\"/admin/usuarios\""); // só o administrador a vê (a Parte 3e-2)
+    expect(admin).toContain("href=\"/admin/usuarios\""); // só o administrador a vê
     expect(user).not.toContain("href=\"/admin/usuarios\"");
   });
 

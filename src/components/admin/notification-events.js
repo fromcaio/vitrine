@@ -1,4 +1,4 @@
-// Como o sino e a lista de notificações se falam (A-015, etapa 4; RF33): um evento do navegador. O
+// Como o sino e a lista de notificações se falam (RF33): um evento do navegador. O
 // sino fica no cabeçalho do painel (layout) e a lista, na página; são árvores de React separadas,
 // de modo que um contexto exigiria um provedor no layout. O evento é o mais simples: a lista
 // anuncia o `unreadCount` de cada resposta da API, e todo sino da página o adota. Módulo sem React.

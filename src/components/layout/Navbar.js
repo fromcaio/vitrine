@@ -4,10 +4,10 @@
 // apresentação: recebe tudo por props, só com tokens de tema. A cor secundária é a da estrutura,
 // com o texto `on-secondary` do modo; o item corrente se distingue por `aria-current`, negrito e
 // sublinhado grosso (e não só pela cor, WCAG 1.4.1). A linha da marca quebra em tela estreita; a barra de
-// coleções NÃO: é uma só linha, de altura fixa, rolável (`NavbarCollections`, P-026). Não há rolagem horizontal
+// coleções NÃO: é uma só linha, de altura fixa, rolável (`NavbarCollections`). Não há rolagem horizontal
 // da página (RNF06).
 //
-// Um só cabeçalho (P-024, item 4): o bloco do nome e o das coleções têm o mesmo fundo, SEM linha entre
+// Um só cabeçalho: o bloco do nome e o das coleções têm o mesmo fundo, SEM linha entre
 // eles e SEM faixa embaixo; quem separa o cabeçalho do conteúdo é uma sombra (`.vitrine-cabecalho`,
 // globals.css: suave no modo claro, mais forte no noturno). Sem `sticky`.
 import Link from "next/link";
@@ -66,14 +66,14 @@ export function Navbar({
             o resto da barra não se mexem. */}
         {adminLink ? <SessionActions /> : null}
         {/* O botão traz o próprio fundo neutro (bg-background, texto e borda neutros): o contraste dele
-            com qualquer paleta não depende da cor da barra, e o fundo fica só dentro dele (P-024, item 3). */}
+            com qualquer paleta não depende da cor da barra, e o fundo fica só dentro dele. */}
         {modeToggle ? (
           <ColorModeToggle iconPair={modeIconPair} />
         ) : modeTogglePreview ? (
           <ColorModeToggleStatic mode={modeTogglePreview} iconPair={modeIconPair} />
         ) : null}
       </div>
-      {/* Uma só linha, de altura fixa, rolável (P-026): o componente cliente da faixa (setas, arrastar, roda e o
+      {/* Uma só linha, de altura fixa, rolável: o componente cliente da faixa (setas, arrastar, roda e o
           item ativo centralizado) tem os links já no HTML do servidor; a linha da marca acima não muda. */}
       {items.length > 0 ? <NavbarCollections items={items} /> : null}
     </header>

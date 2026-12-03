@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-// P-032 (M26; RF43, RF44; RN37, RN38): a árvore do painel com a linha FIXA "Página inicial" (o próprio usuário: "Editar";
+// M26 (RF43, RF44; RN37, RN38): a árvore do painel com a linha FIXA "Página inicial" (o próprio usuário: "Editar";
 // a moderação: "Despublicar" e "Excluir" com motivo) e o botão "Ver página pública" (só em item publicado com todos os
 // ancestrais publicados; `publicBasePath` nulo = nenhum botão). API simulada.
 import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";

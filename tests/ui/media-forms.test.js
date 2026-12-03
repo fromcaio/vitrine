@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-// O envio de imagens e o rodapé dentro dos formulários (A-028): `AppearanceForm` (a página do usuário),
+// O envio de imagens e o rodapé dentro dos formulários: `AppearanceForm` (a página do usuário),
 // `SiteIdentityForm` e `ConfigurationForm` (o sistema) e o avatar do `ProfileForm`. Cada alvo fala com a
 // API certa (Tabela api-v1); sem as props `media`/`footerLinks`/`avatar`, as seções não aparecem; os
 // campos de URL de logotipo e favicon e as redes fixas já não existem.
@@ -48,7 +48,7 @@ const chooseIn = (/** @type {string} */ legend, /** @type {File} */ chosen) => {
   return group;
 };
 
-/** Campos do formulário com este rótulo: fora da pré-visualização (`inert`), cujo rodapé de exemplo traz links com o nome das redes (P-030). */
+/** Campos do formulário com este rótulo: fora da pré-visualização (`inert`), cujo rodapé de exemplo traz links com o nome das redes. */
 const formControls = (/** @type {string} */ name) => screen.queryAllByLabelText(name).filter((element) => !element.closest("[inert]"));
 
 describe("sem as props de mídia, as seções não aparecem", () => {

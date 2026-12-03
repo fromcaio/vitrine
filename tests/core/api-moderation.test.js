@@ -1,4 +1,4 @@
-// Moderação de conteúdo alheio (A-014 Parte 2, item 1; RF34, RN19, RN26, ADR-027; CT51, parte do
+// Moderação de conteúdo alheio (RF34, RN19, RN26, ADR-027; CT51, parte do
 // servidor): o administrador despublica, edita e exclui o conteúdo de outro dono, com o motivo
 // obrigatório; o dono recebe a notificação `MODERATION`; a `version` da RN18 vale também aqui;
 // reordenar o conteúdo alheio continua 403; e a revalidação cai no espaço do DONO, não no do

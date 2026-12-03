@@ -7,7 +7,7 @@
 // `revalidatePath("/a", "layout")` não invalida nada em um segmento dinâmico, e
 // `revalidatePath("/[handle]", "layout")` e `revalidatePath("/", "layout")` invalidam TODOS os
 // espaços. Por isso este módulo nunca usa o tipo "layout": os caminhos públicos do dono são
-// calculados antes e depois de cada escrita (`getPublicPaths`, do Dados; ver
+// calculados antes e depois de cada escrita (`getPublicPaths`, da camada de dados; ver
 // `src/app/api/_lib/revalidation.js`) e invalidados um a um.
 
 import { revalidatePath } from "next/cache";

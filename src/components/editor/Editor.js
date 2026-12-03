@@ -173,7 +173,7 @@ function ConflictVersion({ heading, values }) {
  * @param {(values: EditorValues, context: { version: string | null, reason?: string }) => Promise<SaveResult>} props.onSubmit
  *   envia a nova versão; `context.version` é a versão em que o texto se baseia (RN18); na moderação,
  *   `context.reason` é o motivo
- * @param {string | null} [props.viewHref] caminho da página PÚBLICA do documento ("/maria/aeds-i/p1/testes"), que o Core monta
+ * @param {string | null} [props.viewHref] caminho da página PÚBLICA do documento ("/maria/aeds-i/p1/testes"), que a camada de aplicação monta
  *   no servidor (handle ativo do dono e os slugs da raiz ao documento) e só entrega com o documento e seus ancestrais
  *   publicados; `null` (padrão) não mostra o link. O link "Ver página pública" abre em nova aba (o texto não salvo
  *   fica) e leva à versão SALVA. Se o estado salvo é rascunho, o lugar do link tem uma dica para publicar
@@ -548,7 +548,7 @@ export function Editor({ userId, contentId, initialValue, version = null, viewHr
   const changedAt =
     versionConflict && !Number.isNaN(Date.parse(versionConflict.server.version)) ? formatDateTime(versionConflict.server.version) : null;
 
-  // "Ver página pública": o link só existe com o `viewHref` do Core e com o estado SALVO publicado (um documento que
+  // "Ver página pública": o link só existe com o `viewHref` da camada de aplicação e com o estado SALVO publicado (um documento que
   // passou a rascunho nesta sessão deixou de ter página); com o estado salvo em rascunho, uma dica toma o lugar dele.
   const publicHref = siteRelative(viewHref);
   const savedAsDraft = baseline.status === "DRAFT";
@@ -700,7 +700,7 @@ export function Editor({ userId, contentId, initialValue, version = null, viewHr
           <section aria-label="Edição" className={`${tab === "edit" ? "flex" : "hidden"} min-w-0 flex-col gap-2 md:flex`}>
             {/* O BLOCO de edição (a barra, o espaço entre eles e o texto) tem a altura do par, a mesma da pré-visualização:
                 a barra pode quebrar em 1, 2 ou 3 linhas e o texto (`flex-1 min-h-0`) fica com o que sobra. As dicas, o erro
-                e o aviso de http:// vêm DEPOIS do bloco e não entram na conta (P-024, item 8). */}
+                e o aviso de http:// vêm DEPOIS do bloco e não entram na conta. */}
             <div className={`${PANE_HEIGHT} flex min-h-0 flex-col gap-2`}>
               <div className="shrink-0">
                 <Toolbar onCommand={runCommand} controls={ids.body} />

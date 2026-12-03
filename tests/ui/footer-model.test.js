@@ -39,9 +39,9 @@ describe("a lista fechada (ADR-035, item 3)", () => {
     expect(MAX_FOOTER_LINKS).toBe(8);
   });
 
-  it("repete a lista do Dados (src/lib/footer-icons.js) quando o módulo já está na árvore", async () => {
+  it("repete a lista de src/lib/footer-icons.js quando o módulo está na árvore", async () => {
     const file = path.resolve(import.meta.dirname, "../../src/lib/footer-icons.js");
-    if (!existsSync(file)) return; // o módulo do Dados entra com o M-039; até lá não há o que comparar
+    if (!existsSync(file)) return; // sem o módulo, não há o que comparar
     const shared = await import(/* @vite-ignore */ file);
     expect([...FOOTER_ICONS]).toEqual([...shared.FOOTER_ICONS]);
     expect(MAX_FOOTER_LINKS).toBe(shared.MAX_FOOTER_LINKS);

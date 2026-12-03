@@ -150,7 +150,7 @@ describe("os ícones do Simple Icons (inline, CC0)", () => {
   });
 });
 
-describe("Footer: leiaute empilhado e em linha (P-024, itens 1 e 2)", () => {
+describe("Footer: leiaute empilhado e em linha", () => {
   const EIGHT = ["github", "orcid", "email", "x", "youtube", "instagram", "linkedin", "mastodon"].map((icon) => ({
     icon,
     url: icon === "email" ? "mailto:maria@exemplo.com" : `https://exemplo.com/${icon}`,
@@ -201,7 +201,7 @@ describe("Footer: leiaute empilhado e em linha (P-024, itens 1 e 2)", () => {
   });
 });
 
-describe("Footer: a cor do cabeçalho (P-029)", () => {
+describe("Footer: a cor do cabeçalho", () => {
   const LINKS_COLOR = [
     { icon: "github", url: "https://github.com/maria" },
     { icon: "email", url: "mailto:maria@exemplo.com" },

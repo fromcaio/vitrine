@@ -2,14 +2,14 @@
 // coleção EXPANDIDA e, à direita dela, a faixa vazia do fundo do conteúdo (cerca de 80% e 20% da largura, o
 // leiaute real do espaço), e o rodapé com ícones de exemplo; tudo desenhado pelos mesmos componentes do espaço
 // público (SpaceLayout, Navbar, Sidebar, Footer) com o `themeStyle` do que está sendo editado. NÃO há conteúdo de
-// exemplo: mudar as cores não muda o conteúdo (P-030).
+// exemplo: mudar as cores não muda o conteúdo.
 //
 // O modo é forçado pela classe `vitrine-modo-claro` ou `vitrine-modo-escuro` (globals.css), seja
 // qual for o da página. Nada nela é interativo: o `inert` tira os links e botões da ordem de
 // tabulação e da árvore de acessibilidade, de modo que a pré-visualização não rouba o foco nem
 // repete os marcos (banner, main, rodapé) da página; o grupo rotulado a identifica. Não conhece o
 // dono: recebe o nome, o logotipo e as variáveis por props. O botão de modo claro/escuro aparece só como
-// IMAGEM (`ColorModeToggleStatic`, P-024 item 6): sem cookie, sem efeito e sem tocar na classe `dark` do <html>.
+// IMAGEM (`ColorModeToggleStatic`): sem cookie, sem efeito e sem tocar na classe `dark` do <html>.
 import { SpaceLayout } from "@/components/layout/SpaceLayout";
 
 const NAV_ITEMS = [

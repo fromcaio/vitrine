@@ -1,7 +1,7 @@
 // RN20: o handle não pode colidir com uma rota estática nem com uma pasta de `public/`. A lista de
 // nomes reservados tem UMA fonte em código (RESERVED_HANDLES, em src/lib/validators.js) e este teste
 // FALHA quando uma pasta nova de `public/` ou uma rota estática nova de `src/app/` nasce com um nome
-// que um handle válido poderia ter e que não está na lista (R-006, decisão 3). Para corrigir: ou o
+// que um handle válido poderia ter e que não está na lista (decisão 3). Para corrigir: ou o
 // nome entra em RESERVED_HANDLES, ou a rota muda de nome.
 import fs from "node:fs";
 import path from "node:path";
@@ -53,7 +53,7 @@ describe("RN20: handles reservados e rotas estáticas", () => {
     expect(collisions).toEqual([]);
   });
 
-  it("a migração do Dados só deriva handle de nomes que a lista do código reserva (pedido do M-012, item 7)", () => {
+  it("a migração só deriva handle de nomes que a lista do código reserva", () => {
     // A migração promove o usuário mais antigo e deriva o handle do e-mail, pulando os nomes do SQL
     // `h NOT IN (...)`: um retrato da lista. Cada nome do retrato precisa estar na fonte única, para que
     // a migração nunca grave um handle que o código recusaria.
@@ -65,7 +65,7 @@ describe("RN20: handles reservados e rotas estáticas", () => {
     expect(snapshot.length).toBeGreaterThanOrEqual(4);
     for (const name of snapshot) expect(RESERVED_HANDLES, `${name} está na migração`).toContain(name);
     // e o contrário, ressalvando o que o GLOB do SQL já recusa: `_next` não casa com [a-z0-9-]
-    // `media` (A-029, as imagens em /media/<id>) nasceu DEPOIS desta migração, que é imutável: não consta do
+    // `media` (as imagens em /media/<id>) nasceu DEPOIS desta migração, que é imutável: não consta do
     // retrato (nenhuma conta antiga tem handle derivado dele, pois a derivação só acontece nesta migração).
     const addedLater = ["media"];
     for (const name of RESERVED_HANDLES) {

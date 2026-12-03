@@ -1,14 +1,14 @@
-// Apoio às páginas do editor (P-012, R-007; CT53): o dono é conferido ANTES de renderizar. O conteúdo
+// Apoio às páginas do editor (CT53): o dono é conferido ANTES de renderizar. O conteúdo
 // de outro dono, o inexistente e o `?pai=` que não seja uma coleção do próprio usuário respondem todos
 // `notFound()`, indistinguíveis (RN19: a página não revela quais identificadores existem). O
 // administrador também só edita o que é seu aqui: a moderação do conteúdo alheio, com o motivo, é da
-// interface de moderação (UI, etapa 5), que envia `reason`. Pasta privada do App Router.
+// interface de moderação, que envia `reason`. Pasta privada do App Router.
 import { notFound } from "next/navigation";
 import { findUserById } from "@/lib/auth";
 import { getContentById, getPublicPaths, getUserByHandle } from "@/lib/db";
 
 /**
- * Documento do próprio usuário, ou `notFound()`. O editor é só para documentos (R-007): uma
+ * Documento do próprio usuário, ou `notFound()`. O editor é só para documentos: uma
  * coleção também responde `notFound()`.
  * @param {string} userId usuário da sessão
  * @param {string} contentId
@@ -52,7 +52,7 @@ export async function publicSpaceBase(ownerId) {
 }
 
 /**
- * Caminho PÚBLICO do documento (`/{handle}/{slugs}`), ou `null` se ele não tem página agora (P-025; RN15, RN23):
+ * Caminho PÚBLICO do documento (`/{handle}/{slugs}`), ou `null` se ele não tem página agora (RN15, RN23):
  * o dono tem `handle` e está ativo (não suspenso) e o documento e TODOS os ancestrais estão PUBLISHED. Reaproveita
  * as regras das páginas públicas (`getUserByHandle`, que trata a suspensão, e `getPublicPaths`, que usa a árvore
  * podada). Devolve só o caminho: nenhum identificador nem dado do dono vai ao cliente. O `ownerId` é o DONO do

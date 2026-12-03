@@ -1,4 +1,4 @@
-// Limite do corpo e orçamento de renderização na gravação, sobre a aplicação de PRODUÇÃO (A-021, ADR-033; RN25;
+// Limite do corpo e orçamento de renderização na gravação, sobre a aplicação de PRODUÇÃO (ADR-033; RN25;
 // CT39 ajustado; CT novo): o worker carrega no `next build` + `next start`; um texto de 64 KiB que o
 // renderizador não processa em 2 s é recusado com 422 `CONTENT_TOO_COMPLEX` (em `POST`, `PATCH`, moderação e
 // `PUT /api/configuration`) SEM gravar nada; o servidor segue respondendo durante a validação (`GET /login` em
@@ -118,7 +118,7 @@ test.describe.serial("limite do corpo e orçamento de renderização", () => {
     expect(response.status()).toBe(200);
   });
 
-  test("no máximo UMA validação por usuário (A-022): seis POSTs hostis simultâneos da mesma conta dão 1 x 422 e 5 x 503 (Retry-After), nada gravado", async () => {
+  test("no máximo UMA validação por usuário: seis POSTs hostis simultâneos da mesma conta dão 1 x 422 e 5 x 503 (Retry-After), nada gravado", async () => {
     test.setTimeout(120_000);
     const before = (await (await ana.get("/api/contents")).json()).data.length;
 
@@ -140,7 +140,7 @@ test.describe.serial("limite do corpo e orçamento de renderização", () => {
     expect((await (await ana.get("/api/contents")).json()).data.length).toBe(before);
   });
 
-  test("um usuário não impede os outros (A-022): com a hostil da Ana em andamento, a gravação normal do Beto é atendida (201), e a da Ana volta depois", async () => {
+  test("um usuário não impede os outros: com a hostil da Ana em andamento, a gravação normal do Beto é atendida (201), e a da Ana volta depois", async () => {
     test.setTimeout(120_000);
 
     const hostile = ana.post("/api/contents", { data: { title: "Hostil", slug: "hostil-2", type: "DOCUMENT", body: HOSTILE } });

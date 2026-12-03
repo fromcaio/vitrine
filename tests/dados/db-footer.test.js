@@ -1,6 +1,6 @@
 // Integração: rodapé por ícones (ADR-035; RF24, RN17 nova) e as listas fechadas de
 // src/lib/footer-icons.js. replaceFooterLinks é o único caminho de escrita: substitui o rodapé inteiro
-// numa transação, com teto de 8, um ícone por dono e `order` renumerada. O formato da URL é do Core.
+// numa transação, com teto de 8, um ícone por dono e `order` renumerada. O formato da URL é da camada de aplicação.
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { DataError, deleteUser, listFooterLinks, prisma, replaceFooterLinks } from "@/lib/db";
 import {
@@ -167,7 +167,7 @@ describe("db.js: rodapé por ícones", () => {
       }
     });
 
-    it("a URL é guardada como veio: o formato (https, mailto) é validado pelo Core, não aqui", async () => {
+    it("a URL é guardada como veio: o formato (https, mailto) é validado pela camada de aplicação, não aqui", async () => {
       const ana = await createUser("ana");
 
       const gravado = await replaceFooterLinks(ana.id, [

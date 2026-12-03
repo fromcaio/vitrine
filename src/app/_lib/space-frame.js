@@ -1,4 +1,4 @@
-// Moldura das páginas do espaço público (RF29, ADR-030): monta o `SpaceLayout` da UI com a aparência do
+// Moldura das páginas do espaço público (RF29, ADR-030): monta o `SpaceLayout` da interface com a aparência do
 // dono (a efetiva: a dele sobre a do sistema), o nome, o logotipo, a barra superior, o rodapé de ícones dele (não herda do sistema, RN17) e as abas das coleções raiz publicadas. É das PÁGINAS, e
 // não do `layout.js`, porque a *sidebar* e a aba corrente dependem do caminho, que um layout não
 // recebe. Pasta privada do App Router: não gera rota.

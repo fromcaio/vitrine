@@ -1,4 +1,4 @@
-// Worker do orçamento de renderização (A-021, ADR-033; Cap. 5 §5.12): roda DENTRO de um `worker_threads`
+// Worker do orçamento de renderização (ADR-033; Cap. 5 §5.12): roda DENTRO de um `worker_threads`
 // iniciado por `render-budget.js`, nunca no processo do servidor. Executa o MESMO pipeline do
 // `MarkdownRenderer`: o processador vem de `render-processor.mjs`, que o monta com as listas de
 // `markdown-pipeline.js` (a única fonte da configuração; nada é copiado aqui): `remark-parse`, os plugins do

@@ -1,4 +1,4 @@
-// O Web Worker da pré-visualização do editor (A-023; ADR-033): roda NO NAVEGADOR, fora da thread principal, o
+// O Web Worker da pré-visualização do editor (ADR-033): roda NO NAVEGADOR, fora da thread principal, o
 // MESMO processador que o servidor usa para validar o texto na gravação (`render-processor.mjs`, montado
 // com as listas de `markdown-pipeline.js`, a fonte única). Não renderiza nada: só mede se o texto
 // processa, para a thread principal decidir se o renderiza. Quem o encerra é `preview-budget.js`, ao

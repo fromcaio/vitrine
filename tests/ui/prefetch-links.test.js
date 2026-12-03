@@ -1,8 +1,8 @@
 // @vitest-environment jsdom
-// `prefetch={false}` nos links que levam ao portal `/` a partir de páginas que NÃO o usam (pendência
-// da M-038): o portal traz a folha do KaTeX, e pré-carregá-la no painel gera o aviso de console
+// `prefetch={false}` nos links que levam ao portal `/` a partir de páginas que NÃO o usam:
+// o portal traz a folha do KaTeX, e pré-carregá-la no painel gera o aviso de console
 // "preloaded CSS not used". O `Link` é trocado por um marcador que CAPTURA as props recebidas; a
-// mutação que remove o `prefetch={false}` sobreviveu no M-038 porque nenhum teste olhava essa prop.
+// mutação que remove o `prefetch={false}` sobrevivia porque nenhum teste olhava essa prop.
 import { cleanup, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 

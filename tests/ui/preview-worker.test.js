@@ -1,4 +1,4 @@
-// O Web Worker REAL da pré-visualização (A-023; ADR-033), carregado em Node com um `self` de mentira: o mesmo
+// O Web Worker REAL da pré-visualização (ADR-033), carregado em Node com um `self` de mentira: o mesmo
 // processador do servidor (`render-processor.mjs`), de verdade, com o texto de verdade. Prova que o worker
 // aprova o texto comum (com matemática, código e tabela), recusa o que estoura a pilha e entrega o protocolo
 // (`ready`, `{ id, ok }`). O comportamento no Chromium (as builds "browser" e o shim) é verificado no navegador.

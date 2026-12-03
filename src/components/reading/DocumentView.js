@@ -1,10 +1,10 @@
 // Invólucro de leitura do documento (RF11, RF12, RF14; M17): título, texto em Markdown pelo
 // MarkdownRenderer e, quando a árvore os dá, os links para o documento anterior e o seguinte.
-// Server Component de apresentação: sem dado do banco nem conhecimento do dono; o Core entrega o
+// Server Component de apresentação: sem dado do banco nem conhecimento do dono; a camada de aplicação entrega o
 // documento já resolvido e os vizinhos (`neighboursOf`). O `<main>` é do SpaceLayout.
 import Link from "next/link";
 // A folha do KaTeX desde o primeiro desenho: um documento com fórmula não pode aparecer sem estilo (o `MarkdownRenderer`
-// não a importa, para a página inicial sem fórmula não pagar por ela; P-032).
+// não a importa, para a página inicial sem fórmula não pagar por ela).
 import "katex/dist/katex.min.css";
 import { MarkdownRenderer } from "@/components/markdown/MarkdownRenderer";
 import { ArrowLeftIcon, ArrowRightIcon } from "@/components/ui/icons";

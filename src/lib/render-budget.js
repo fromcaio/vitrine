@@ -1,4 +1,4 @@
-// Orçamento de renderização na gravação (A-021, ADR-033; RN25; Cap. 5 §5.12): decide, ANTES de gravar,
+// Orçamento de renderização na gravação (ADR-033; RN25; Cap. 5 §5.12): decide, ANTES de gravar,
 // se um texto Markdown do usuário renderiza dentro de um orçamento de tempo. O renderizador (o pipeline do
 // `MarkdownRenderer`) tem custo superlinear em entrada hostil (30 s com 256 KiB de `[a](`; `> ` repetido
 // estoura a pilha), e o servidor é um só processo Node: o texto é validado em um `worker_threads`, que é
@@ -9,7 +9,7 @@
 // - Uma validação por vez, em um worker que DURA entre as chamadas (medido: subir um custa ~1 s de carga
 //   dos módulos, contra ~1 ms de um worker quente) e é recriado depois de um encerramento ou de uma morte.
 //   Até `MAX_WAITING` esperam; com a fila cheia, `RenderBusyError` (503 `BUSY` com `Retry-After`).
-// - JUSTIÇA (A-022): no máximo UMA validação por usuário (em andamento ou na fila). Sem isso, um só usuário,
+// - JUSTIÇA: no máximo UMA validação por usuário (em andamento ou na fila). Sem isso, um só usuário,
 //   com textos hostis (60 escritas por minuto, até 2 s cada), ocuparia o worker e faria as gravações de todos
 //   os outros receberem 503. A segunda do mesmo usuário, antes de a primeira terminar, recebe o mesmo
 //   `RenderBusyError`; o teto por usuário vale ALÉM do global. O usuário é liberado por QUALQUER término
@@ -86,7 +86,7 @@ export function createRenderBudget({
   let running = false;
   /** @type {Job[]} */
   const waiting = [];
-  /** Quem tem uma validação em andamento ou na fila (o teto de UMA por usuário; A-022). */
+  /** Quem tem uma validação em andamento ou na fila (o teto de UMA por usuário). */
   const inFlight = new Set();
   /** @type {ReturnType<typeof setTimeout> | null} */
   let idleTimer = null;

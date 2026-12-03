@@ -1,8 +1,8 @@
 // @vitest-environment jsdom
 // Versão do conteúdo e conflito de versão no editor (RN18; CT53, parte do editor; UC05, fluxo A6):
 // o PATCH envia `version`; no 409 VERSION_CONFLICT o editor mostra o texto do servidor e o do
-// autor e deixa o autor escolher qual enviar, sem perder nenhum. A página do editor ainda não
-// existe (Parte 3 do Core): o fluxo é provado aqui, com o ContentEditor sobre um fetch simulado.
+// autor e deixa o autor escolher qual enviar, sem perder nenhum. O fluxo é provado
+// aqui, com o ContentEditor sobre um fetch simulado.
 import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { ContentEditor } from "@/components/editor/ContentEditor";
@@ -216,7 +216,7 @@ describe("409 VERSION_CONFLICT: o autor vê os dois textos e escolhe (RN18, CT53
   });
 });
 
-describe("mensagens em português dos erros novos da API (R-009)", () => {
+describe("mensagens em português dos erros novos da API", () => {
   it("422 sem version: explica, mantém o texto e o guarda no navegador", async () => {
     stubFetch(jsonResponse(422, { error: { code: "VALIDATION_ERROR", message: "Dados inválidos.", details: [{ field: "version", message: "Informe a versão em que o texto se baseou (campo version)." }] } }));
     await openEditor();

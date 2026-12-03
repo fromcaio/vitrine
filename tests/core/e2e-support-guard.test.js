@@ -1,4 +1,4 @@
-// A segunda salvaguarda de `removeRunDirectory` (R-003, ressalva 1), isolada: `e2eEnvironment()` já recusa
+// A segunda salvaguarda de `removeRunDirectory`, isolada: `e2eEnvironment()` já recusa
 // um diretório que não seja de rodada, mas a função de apagar tem a própria conferência, para que ela
 // continue valendo se o ambiente mudar. Aqui `e2eEnvironment` é substituída por uma que devolve um
 // diretório QUALQUER, e o que está nele precisa sobreviver.

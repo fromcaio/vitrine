@@ -1,6 +1,6 @@
 "use client";
 
-// Formulário de troca de senha (RF28, UC14, RN21; M20, adiantado para a etapa 2 da A-015): a
+// Formulário de troca de senha (RF28, UC14, RN21; M20): a
 // senha atual, a nova e a confirmação, enviadas a POST /api/users/me/password ({ current, next }).
 // A variante `mandatory` é a troca obrigatória do primeiro acesso ou de uma redefinição pelo
 // administrador: explica a senha provisória e, ao terminar, leva ao painel.
@@ -98,7 +98,7 @@ async function interpretFailure(response) {
  * @param {object} props
  * @param {boolean} [props.mandatory] troca obrigatória (senha provisória): texto explicativo e, ao
  *   terminar, vai a `redirectTo`; sem ela, só confirma
- * @param {string} [props.redirectTo] destino depois da troca obrigatória, já validado pelo Core
+ * @param {string} [props.redirectTo] destino depois da troca obrigatória, já validado pela camada de aplicação
  * @param {(url: string) => void} [props.navigate] como ir ao destino; o padrão é a navegação
  *   completa do navegador (só os testes o trocam)
  */

@@ -1,6 +1,6 @@
 "use client";
 
-// Ações de quem está logado na barra das páginas públicas (P-027; ADR-037): [Administração] [sino].
+// Ações de quem está logado na barra das páginas públicas (ADR-037): [Administração] [sino].
 // As páginas públicas são estáticas (ISR) e não sabem quem lê, então a decisão é do navegador:
 //   - sem o cookie-marcador, NADA acontece (nenhuma requisição, nenhum item, nenhum código novo);
 //   - com ele, o MESMO `get-session` do `AdminLink` (`usePublicSession`, uma só chamada) confirma a

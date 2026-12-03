@@ -6,7 +6,7 @@
 // cópias nunca aparecem juntas: a que está oculta sai também da árvore de acessibilidade.
 //
 // O menu: Visão geral, Conteúdo, Página inicial, Aparência, Notificações, Perfil, Trocar a senha e, só para o
-// administrador, Usuários. "Página inicial" (P-032, M26) substitui as Configurações: todos os papéis editam a
+// administrador, Usuários. "Página inicial" (M26) substitui as Configurações: todos os papéis editam a
 // página inicial do próprio espaço, e o administrador também a do sistema. Com a senha PROVISÓRIA (RN21), só "Trocar a senha": é a
 // única página que a conta pode abrir (o "Sair" está na barra superior). Um item cuja página ainda
 // não existe aparece desabilitado, com "em breve": quem monta o painel diz quais existem em
@@ -46,7 +46,7 @@ export const NAV_ITEMS = [
 /** O único item com a senha provisória. */
 const PASSWORD_HREF = "/admin/senha";
 
-/** Páginas que existem hoje (o padrão de `availablePaths`); o Core acrescenta as que for entregando. */
+/** Páginas que existem hoje (o padrão de `availablePaths`); o layout do painel passa a lista de cada papel. */
 export const DEFAULT_AVAILABLE_PATHS = Object.freeze(["/admin", "/admin/senha"]);
 
 const ITEM = "flex items-center gap-2 rounded-md border-l-4 px-3 py-2 text-sm font-medium";

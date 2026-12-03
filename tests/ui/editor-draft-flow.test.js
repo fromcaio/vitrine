@@ -210,7 +210,7 @@ describe("Restaurar ao reabrir (CT20)", () => {
   });
 });
 
-describe("Rascunhos de outros usuários e de outros conteúdos (A-010, nota 10)", () => {
+describe("Rascunhos de outros usuários e de outros conteúdos", () => {
   it("o rascunho de outro usuário, para o mesmo conteúdo, não aparece", () => {
     seed("vitrine:rascunho:u2:c1");
     renderEditor();

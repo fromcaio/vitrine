@@ -1,13 +1,13 @@
 "use client";
 
-// Sino de notificações do cabeçalho do painel (RF33, RNF05; M19, A-027): o contador de não lidas, o
+// Sino de notificações do cabeçalho do painel (RF33, RNF05; M19): o contador de não lidas, o
 // POPOUT com as notificações recentes e a atualização leve. O sino é um botão de divulgação
 // (*disclosure*: `aria-expanded` e `aria-controls`, SEM `aria-modal`): abre um painel NÃO modal, ancorado
 // ao botão, com até 8 notificações (`GET /api/notifications?limit=8`), ler e dispensar em cada uma,
 // "Marcar todas como lidas" e o link "Ver todas" para a página. Esc fecha e devolve o foco ao sino;
 // o clique fora e a saída do foco para fora do painel fecham; Tab não fica preso. Abaixo de 640 px o
 // painel ocupa a largura da tela. O painel é absoluto: abrir ou fechar não desloca nada. A lista é a
-// `NotificationList` em modo compacto (a mesma da página). Recebe o valor inicial por props (o Core o
+// `NotificationList` em modo compacto (a mesma da página). Recebe o valor inicial por props (a camada de aplicação o
 // lê no servidor) e o mantém por três vias:
 //   1. o evento do navegador que a lista emite a cada resposta da API (`notification-events.js`);
 //   2. a volta da janela ao primeiro plano (foco ou aba visível), no máximo uma consulta a cada 10 s;

@@ -3,7 +3,7 @@
 // que a tela sabe mostrar, com mensagens em português (o texto do servidor nunca é repassado e o nome
 // do arquivo nunca sai do navegador). Módulo sem React.
 //
-// O endereço devolvido pelo servidor só vale se for `/media/<id>` (mesma origem; a CSP da v1 mantém
+// O endereço devolvido pelo servidor só vale se for `/media/<id>` (mesma origem; a CSP mantém
 // `https:` no `img-src` por causa do Markdown, mas logotipo, favicon e avatar nunca são URL externa).
 // Nada é guardado no navegador: o arquivo vai direto no corpo e a resposta é só repassada.
 import { isMediaUrl } from "./image-model";

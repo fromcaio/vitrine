@@ -1,4 +1,4 @@
-// Revalidação por espaço nas rotas de aparência, de conta e de conteúdo (A-014 Parte 2, item 3; RN10,
+// Revalidação por espaço nas rotas de aparência, de conta e de conteúdo (RN10,
 // ADR-030; CT44, CT22, CT32 no que é do servidor): caminhos LITERAIS, calculados antes e depois da
 // escrita; a aparência, o handle (antigo e novo) e a suspensão invalidam o espaço inteiro; um autor
 // nunca invalida as páginas de outro; nunca `revalidatePath("/", "layout")`. `revalidatePath` é

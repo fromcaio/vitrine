@@ -1,6 +1,6 @@
 "use client";
 
-// A barra de coleções do cabeçalho do espaço (P-026; RF13, RNF05, RNF06): UMA só linha, de altura fixa, rolável
+// A barra de coleções do cabeçalho do espaço (RF13, RNF05, RNF06): UMA só linha, de altura fixa, rolável
 // na horizontal, na estética do SectionTabs do outro projeto do autor: os itens se ENCOSTAM de ponta a ponta,
 // esticam até a altura da barra, têm cantos retos e a base deles encosta na base do cabeçalho (onde começa a
 // sombra). Os links são <a> dentro de <ul>/<li>, em <nav aria-label="Coleções">: são NAVEGAÇÃO, não abas (sem

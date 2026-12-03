@@ -3,7 +3,7 @@
 // Árvore do conteúdo do painel (RF03, RF06, RF07, RF26; RN02, RN05, RN06, RN07, RN16, RN25; M10): as
 // coleções e os documentos do dono, com o estado de publicação de cada nó (ícone e nome, nunca só a
 // cor), recolher e expandir, publicar e despublicar, subir e descer entre os irmãos, mover para outra
-// coleção, criar coleção, renomear coleção (título e endereço, P-028) e excluir com a contagem do que sai junto. Recebe a árvore já lida pelo Core
+// coleção, criar coleção, renomear coleção (título e endereço) e excluir com a contagem do que sai junto. Recebe a árvore já lida pela camada de aplicação
 // e fala com `/api/contents` por fetch; não lê o banco nem a sessão. O servidor é a autoridade (RF21).
 //
 // Subir e descer são OTIMISTAS: a árvore troca na hora, o lote com todos os irmãos renumerados vai ao
@@ -94,7 +94,7 @@ import {
 
 /** @typedef {import("./content-tree-model").TreeNode} TreeNode */
 
-/** Cota padrão de conteúdos por usuário (RN25); o Core passa a vigente. */
+/** Cota padrão de conteúdos por usuário (RN25); a camada de aplicação passa a vigente. */
 const DEFAULT_MAX_CONTENTS = 500;
 
 const INPUT =
@@ -498,7 +498,7 @@ function HomeRowView({ home, base, moderated, editHref, viewHref, onUnpublish, o
  * @param {{ ownerId: string, ownerName: string }} [props.moderation] liga o modo de moderação: a árvore é de OUTRO usuário (`ownerId`, o de `?ownerId=`); `ownerName` é o nome que o aviso e o diálogo citam
  * @param {{ status: "PUBLISHED" | "DRAFT", hasBody: boolean } | null} [props.homeRow] a linha FIXA "Página inicial" no topo (M26): `null` (padrão) = sem a linha; senão, o estado de publicação e se há texto. Não conta nos limites
  * @param {string} [props.homeEditHref] endereço do editor da página inicial, para o "Editar" da linha na árvore do próprio usuário (padrão `/admin/pagina-inicial`); na moderação não há edição
- * @param {string | null} [props.publicBasePath] prefixo público do espaço ("/maria"), que o Core monta (handle ativo do dono); `null` (padrão) = sem botão "Ver página pública" em lugar nenhum. O botão leva a `contentHref(publicBasePath, slugs)` de cada item publicado com todos os ancestrais publicados, e a `publicBasePath` na linha da página inicial
+ * @param {string | null} [props.publicBasePath] prefixo público do espaço ("/maria"), que a camada de aplicação monta (handle ativo do dono); `null` (padrão) = sem botão "Ver página pública" em lugar nenhum. O botão leva a `contentHref(publicBasePath, slugs)` de cada item publicado com todos os ancestrais publicados, e a `publicBasePath` na linha da página inicial
  */
 export function ContentTree({
   initialTree,
@@ -1070,7 +1070,7 @@ export function ContentTree({
   const renTitleId = `${base}-renomear-titulo`;
   const renSlugId = `${base}-renomear-slug`;
   const renNoticeId = `${base}-renomear-aviso`;
-  // O aviso do que muda no endereço (a UI não conhece o handle: mostra só a cadeia de slugs até a coleção).
+  // O aviso do que muda no endereço (a interface não conhece o handle: mostra só a cadeia de slugs até a coleção).
   const renChain = renamingNode ? slugChain(tree, renamingNode.id) : [];
   const renAddress = (/** @type {string} */ last) => `…/${[...renChain.slice(0, -1), last].join("/")}`;
 

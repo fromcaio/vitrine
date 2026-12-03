@@ -1,7 +1,7 @@
-// Página /admin/aparencia (A-014 Parte 3c, item 1; A-031; RF18, RF31, RN19, RN25, D-40, D-41; CT23, CT24): a
+// Página /admin/aparencia (RF18, RF31, RN19, RN25, D-40, D-41; CT23, CT24): a
 // aparência é a DA SESSÃO (nunca de um identificador da URL), com o seletor `?alvo=` só para o administrador; e
-// os formulários da UI recebem só os campos simples. `/admin/configuracoes` virou um redirecionamento 308 para
-// `/admin/pagina-inicial` (ADR-040, CT79), coberto aqui; a página nova tem o arquivo `admin-pagina-inicial.test.js`. A sessão e os formulários (da UI) são substituídos; o banco é o SQLite temporário.
+// os formulários da interface recebem só os campos simples. `/admin/configuracoes` virou um redirecionamento 308 para
+// `/admin/pagina-inicial` (ADR-040, CT79), coberto aqui; a página nova tem o arquivo `admin-pagina-inicial.test.js`. A sessão e os formulários (da interface) são substituídos; o banco é o SQLite temporário.
 import "./env";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
@@ -136,7 +136,7 @@ describe("/admin/aparencia: o usuário comum", () => {
     expect(system).toMatchObject({ siteName: "Sistema", primaryColor: "#2563eb" });
   });
 
-  it("o AppearanceForm da página recebe o par de ícones do SITE (P-025); o do sistema, não", async () => {
+  it("o AppearanceForm da página recebe o par de ícones do SITE; o do sistema, não", async () => {
     await updateConfiguration({ modeIconPair: "lightbulb" });
     expect(propsOf(await AppearancePage(query()), AppearanceForm).modeIconPair).toBe("lightbulb");
 
@@ -246,7 +246,7 @@ describe("/admin/configuracoes (ADR-040; CT79)", () => {
   });
 });
 
-describe("logotipo, favicon e rodapé nos formulários de aparência (A-029; RF24, RF35)", () => {
+describe("logotipo, favicon e rodapé nos formulários de aparência (RF24, RF35)", () => {
   const picture = (mime, sha) => ({ mime, bytes: Buffer.from("x"), width: 8, height: 8, sha256: sha.repeat(64) });
 
   it("o alvo `pagina` leva a `media` e o rodapé do PRÓPRIO espaço, nunca os do sistema nem os de outro", async () => {

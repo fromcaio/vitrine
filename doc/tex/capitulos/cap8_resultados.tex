@@ -1,15 +1,16 @@
 %% ===================================================================================
-%% Capítulo 8 -- Situação da Verificação, Limitações e Evolução
-%% Tabelas e roteiros a preencher pelo Arquiteto após a execução dos testes do Capítulo 7.
+%% Capítulo 8 -- Resultados, Limitações e Evolução
+%% Situação da verificação (requisitos, métricas e objetivos), avaliação heurística
+%% de usabilidade, limitações conhecidas e roteiro de evolução.
 %% Regra: nunca inventar resultados. Célula sem medição permanece com "---".
 %% ===================================================================================
-\chapter{Situação da Verificação, Limitações e Evolução}\label{cap:resultados}
+\chapter{Resultados, Limitações e Evolução}\label{cap:resultados}
 
-Este capítulo registra a situação da verificação do sistema: a cobertura dos requisitos funcionais (Seção~\ref{sec:res-requisitos}), as metas e medições de qualidade (Seção~\ref{sec:res-metricas}) e o atendimento aos objetivos do produto (Seção~\ref{sec:res-objetivos}). Registra ainda as limitações conhecidas desta versão (Seção~\ref{sec:res-limitacoes}) e o roteiro de evolução (Seção~\ref{sec:trabalhos-futuros}). Os valores só são preenchidos com evidências existentes.
+Este capítulo registra a situação da verificação do sistema: a cobertura dos requisitos funcionais (Seção~\ref{sec:res-requisitos}), as metas e medições de qualidade (Seção~\ref{sec:res-metricas}) e o atendimento aos objetivos (Seção~\ref{sec:res-objetivos}). Apresenta, em seguida, a avaliação heurística de usabilidade (Seção~\ref{sec:res-heuristica}) e registra as limitações conhecidas desta versão (Seção~\ref{sec:res-limitacoes}) e o roteiro de evolução (Seção~\ref{sec:trabalhos-futuros}). Os valores só são preenchidos com evidências existentes.
 
 \section{Cobertura dos Requisitos}\label{sec:res-requisitos}
 
-A Tabela~\ref{tab:res-rf} registra a situação final de cada requisito funcional e a evidência que a sustenta (caso de teste aprovado, captura de tela ou trecho de código). A situação assume um dos valores: \emph{atendido}, \emph{parcial}, \emph{não atendido} ou \emph{adiado}. A situação foi preenchida no fechamento da fase F6 (A-030, 10/10/2026), apenas com evidências existentes.
+A Tabela~\ref{tab:res-rf} registra a situação final de cada requisito funcional e a evidência que a sustenta (caso de teste aprovado, captura de tela ou trecho de código). A situação assume um dos valores: \emph{atendido}, \emph{parcial}, \emph{não atendido} ou \emph{adiado}. A situação foi preenchida sobre a versão final do código, apenas com evidências existentes.
 
 \begin{longtable}{@{}L{1.4cm}L{4.4cm}L{2.4cm}L{5.4cm}@{}}
 \caption{Situação dos requisitos funcionais}\label{tab:res-rf}\\
@@ -68,13 +69,13 @@ RF42 & Página inicial do sistema e do espaço & atendido & CT72 (Vitest); CT73 
 RF43 & Moderar a página inicial & atendido & CT75 (Vitest); CT76 (e2e, Vitest)\\
 RF44 & Ver a página pública & atendido & CT78 (e2e, Vitest)\\
 \end{longtable}
-\fonte{Elaborado pelos autores.}
+\fonte{Elaborado pelo autor.}
 
-\textbf{Método e limites da Tabela~\ref{tab:res-rf}.} A situação \emph{atendido} significa que todos os casos de teste que citam o requisito (coluna ``Requisitos'' da Tabela~\ref{tab:casos-teste}) têm ao menos um teste automatizado que os exercita e que a suíte final passa: Vitest (3923 testes aprovados e 40 ignorados, em Linux), \en{end-to-end} (116 e 1 ignorado) e acessibilidade (57), mais o ensaio HTTP do Arquiteto (496 verificações, também contra a imagem Docker) e as mutações. O vínculo entre o caso e o arquivo de teste é o rótulo \texttt{CTnn} no próprio teste; os doze casos sem rótulo (CT26, CT27, CT30, CT49, CT58, CT60, CT61, CT62, CT65, CT66, CT70 e CT71) foram associados à mão, pelo tema, a arquivos existentes, e quatro requisitos sem caso (RF04, agregador de RF18, RF19 e RF31; RF06; RF13; RF18) têm como evidência os testes que citam o requisito. A tabela \emph{não} mede a qualidade de cada asserção: ela mostra que há prova automática, e não que a prova é completa; as mutações do Arquiteto são a medida disso para os pontos de segurança. Ficam fora, e declarados: a instalação em uma VPS Linux limpa com HTTPS (CT29), a medição em aparelho real, a leitura por leitor de tela e a validação de usabilidade com participantes (RNF04).
+\textbf{Método e limites da Tabela~\ref{tab:res-rf}.} A situação \emph{atendido} significa que todos os casos de teste que citam o requisito (coluna ``Verifica'' da Tabela~\ref{tab:casos-teste}) têm ao menos um teste automatizado que os exercita e que a suíte final passa: Vitest (4353 testes aprovados e 40 ignorados), ponta a ponta (133) e acessibilidade (58 testes, 228 varreduras). O vínculo entre o caso e o arquivo de teste é o rótulo \texttt{CTnn} no próprio teste; os doze casos sem rótulo (CT26, CT27, CT30, CT49, CT58, CT60, CT61, CT62, CT65, CT66, CT70 e CT71) foram associados à mão, pelo tema, a arquivos existentes, e quatro requisitos sem caso (RF04, agregador de RF18, RF19 e RF31; RF06; RF13; RF18) têm como evidência os testes que citam o requisito. A tabela \emph{não} mede a qualidade de cada asserção: ela mostra que há prova automática, e não que a prova é completa. A instalação por imagem (CT29) e a cópia de segurança com restauração (CT30) foram verificadas manualmente, localmente e em uma VPS Linux com HTTPS. Ficam fora, e declarados: a medição em aparelho real e a leitura por leitor de tela.
 
 \section{Métricas de Qualidade}\label{sec:res-metricas}
 
-A Tabela~\ref{tab:res-metricas} confronta as metas dos requisitos não funcionais com as medições obtidas no Capítulo~\ref{cap:testes}.
+A Tabela~\ref{tab:res-metricas} confronta as metas dos requisitos não funcionais com as medições obtidas no Capítulo~\ref{cap:testes} e na avaliação heurística (Seção~\ref{sec:res-heuristica}).
 
 \begin{table}[htb]
 \caption{Metas e medições dos requisitos não funcionais}\label{tab:res-metricas}
@@ -86,74 +87,229 @@ A Tabela~\ref{tab:res-metricas} confronta as metas dos requisitos não funcionai
 RNF02 & LCP real, com rede e CPU estranguladas (critério do requisito, \adr{ADR-039}) & $\leq$ 2,5 s & 0,93 a 1,16 s nas quatro páginas & Sim\\
 RNF02 & LCP no Lighthouse móvel simulado (indicador) & $\leq$ 2,5 s & Espaço 1,72 s; \texttt{/login} 2,37 s; portal 2,49 s; documento 2,68 s & Mediana de 3: não, no documento; sim nas demais (portal e \texttt{/login} com a pior rodada acima de 2,5 s)\\
 RNF02 & Pontuação de desempenho no Lighthouse móvel (indicador) & $\geq$ 90 & 94 a 97 nas quatro páginas & Sim\\
-RNF05 & Pontuação de acessibilidade & $\geq$ 90 e WCAG AA & Lighthouse: 100 nas quatro páginas (móvel e desktop); axe-core: 56 estados, 224 varreduras (WCAG 2.0 e 2.1, A e AA, mais boas práticas), nenhuma violação & Sim (leitura por leitor de tela pendente)\\
-RNF04 & Pontuação SUS média & $\geq$ 68 & Não medida (a validação de usabilidade com participantes não foi realizada) & ---\\
-RNF04 & Taxa de conclusão das tarefas T1 a T6 & $\geq$ 80\% & Não medida (idem) & ---\\
-RNF03 & Vulnerabilidades críticas em dependências & 0 & \texttt{npm audit -{}-omit=dev} (10/10/2026): 0 críticas; 8 alertas, 4 altos (cadeia do Prisma, \adr{ADR-019}) e 4 baixos (\arq{katex}), aceitos & Sim\\
-RNF01 & Comandos da instalação limpa (Apêndice~\ref{ap:implantacao}) & Informativo & 7 passos (\texttt{docker compose build}, \texttt{migrate deploy}, \texttt{db seed}, \texttt{admin:create}, \texttt{up -d}); CT29 em contêiner, com o \texttt{sharp}, em 10/10/2026 & Parcial (VPS limpa pendente)\\
+RNF05 & Pontuação de acessibilidade & $\geq$ 90 e WCAG AA & Lighthouse: 100 nas quatro páginas (móvel e desktop); axe-core: 57 estados, 228 varreduras (WCAG 2.0 e 2.1, A e AA, mais boas práticas), nenhuma violação & Sim (sem leitura por leitor de tela)\\
+RNF04 & Problemas classificados como catástrofe de usabilidade (severidade 4) na avaliação heurística & 0 & 0 (20 problemas; severidade média 2,00) & Sim\\
+RNF04 & Problemas de severidade média $\geq$ 3 com proposta de correção & Todos & 3 de 3 (P09, P10 e P11) & Sim\\
+RNF03 & Vulnerabilidades críticas em dependências & 0 & \texttt{npm audit -{}-omit=dev}: 0 críticas; 8 alertas, 4 altos (cadeia do Prisma, \adr{ADR-019}) e 4 baixos (\arq{katex}), aceitos & Sim\\
+RNF01 & Comandos da instalação limpa (Apêndice~\ref{ap:implantacao}) & Informativo & Baixar o \arq{docker-compose.yml} e o \arq{.env.example}, preencher o \arq{.env} e \texttt{docker compose up -d}; o \en{script} de entrada prepara o banco e cria o administrador; CT29 local e em VPS Linux com HTTPS & Sim\\
 RNF08 & Erros de \en{lint} / Falhas de \en{build} & 0 / 0 & 0 / 0 (\texttt{build} com e sem banco, Windows e Linux) & Sim\\
---- & Casos de teste aprovados / total & Essenciais: 100\% & 70 de 71 com teste automatizado aprovado (Vitest 3923, e2e 116, a11y 57, ensaio HTTP 496); o CT29 foi executado em contêiner & Sim nos essenciais; CT29 parcial\\
+--- & Casos de teste aprovados / total & Essenciais: 100\% & Todos os casos com teste automatizado aprovados (Vitest 4353, ponta a ponta 133, acessibilidade 58); CT29 e CT30 verificados manualmente & Sim\\
 \bottomrule
 \end{tabularx}
-\fonte{Elaborado pelos autores. As linhas do RNF02 são as medições do Arquiteto sobre a \texttt{main} integrada (F6 final, sobre a \texttt{main} com o M-044, 10/10/2026, Capítulo~\ref{cap:testes}); a divergência entre o critério real e o indicador simulado é declarada na \adr{ADR-039} (causas: CSS bloqueante e KaTeX; melhoria no \emph{backlog} da v1.1), e a medição em aparelho real segue pendente. As demais medições serão preenchidas ao término da verificação.}
+\fonte{Elaborado pelo autor. As linhas do RNF02 são as medições sobre a versão final do código (Capítulo~\ref{cap:testes}); a divergência entre o critério real e o indicador simulado é declarada na \adr{ADR-039} (causas: CSS bloqueante e KaTeX; melhoria registrada como trabalho futuro), e a medição em aparelho real não foi feita.}
 \end{table}
 
 \section{Atendimento aos Objetivos}\label{sec:res-objetivos}
 
 \begin{table}[htb]
-\caption{Atendimento aos objetivos do produto}\label{tab:res-objetivos}
+\caption{Atendimento aos objetivos específicos}\label{tab:res-objetivos}
 \small
-\begin{tabularx}{\linewidth}{@{}L{1.3cm}YL{3.6cm}L{2.0cm}@{}}
+\begin{tabularx}{\linewidth}{@{}L{1.3cm}YL{3.6cm}L{2.6cm}@{}}
 \toprule
 \textbf{Objetivo} & \textbf{Resumo} & \textbf{Evidência} & \textbf{Situação}\\
 \midrule
-OE1 & Publicação independente por clonagem e implantação simples (imagem Docker em VPS) & Apêndice~\ref{ap:implantacao}; CT29 & Parcial: o roteiro foi executado em contêiner (duas vezes, a última com o \texttt{sharp}); a VPS limpa com HTTPS está pendente\\
+OE1 & Instalação simplificada (imagem Docker em VPS) & Apêndice~\ref{ap:implantacao}; CT29 & Atendido: instalação a partir da imagem pública, com a preparação automática do banco, validada em uma VPS Linux com HTTPS\\
 OE2 & Editor Markdown com fórmulas e realce de sintaxe & RF08 a RF11; CT15 a CT19 & Atendido (testes automatizados aprovados)\\
-OE3 & Personalização visual sem novo \en{build} & RF19; CT23, CT24 & Atendido (e2e e ensaio HTTP: a mudança de aparência aparece sem novo \en{build})\\
+OE3 & Personalização visual sem novo \en{build} & RF19; CT23, CT24 & Atendido (a mudança de aparência aparece sem novo \en{build}, nos dois modos de cor)\\
 OE4 & Arquitetura de dados portátil (Prisma e SQLite) & Seção~\ref{sec:arq-dados}; CT28, CT30 & Atendido (migração, \en{seed} e cópia de segurança verificados)\\
 OE5 & Autenticação segura (better-auth) & RF01, RF20 a RF22; CT01 a CT06 & Atendido (testes automatizados aprovados)\\
+OE6 & Vários autores, com espaço e aparência próprios, gestão de contas e moderação & RF27 a RF34; CT34 a CT55 & Atendido (testes automatizados aprovados)\\
+OE7 & Avaliação da usabilidade do sistema & \req{RNF04}; Seção~\ref{sec:res-heuristica} & Atendido: avaliação heurística com três avaliadores, sem catástrofes e com correção proposta para os três problemas graves\\
 \bottomrule
 \end{tabularx}
-\fonte{Elaborado pelos autores.}
+\fonte{Elaborado pelo autor.}
 \end{table}
+
+\section{Avaliação Heurística de Usabilidade}\label{sec:res-heuristica}
+
+A usabilidade (\req{RNF04}, OE7) foi examinada por uma avaliação heurística, um método de inspeção em que avaliadores examinam a interface e julgam a sua conformidade com princípios reconhecidos de usabilidade, as heurísticas \cite{nielsen1990heuristic}. O método dispensa a participação de usuários, tem baixo custo e pode ser aplicado a um sistema já em funcionamento. \citeonline{nielsen1990heuristic} observaram que avaliadores isolados encontram apenas parte dos problemas, mas que a união dos resultados de poucos avaliadores, mesmo de apenas três a cinco, encontra a maioria deles. A avaliação adota as dez heurísticas de Nielsen \cite{nielsen1994heuristicas}: H1, visibilidade do estado do sistema; H2, correspondência entre o sistema e o mundo real; H3, controle e liberdade do usuário; H4, consistência e padrões; H5, prevenção de erros; H6, reconhecimento em vez de memorização; H7, flexibilidade e eficiência de uso; H8, estética e design minimalista; H9, ajuda para reconhecer, diagnosticar e recuperar-se de erros; e H10, ajuda e documentação.
+
+\subsection{Protocolo}
+
+\textbf{Avaliadores.} A avaliação contou com três avaliadores, número dentro da faixa recomendada para o método \cite{moran2023heuristica} e coerente com o modelo de \citeonline{nielsen1993model}, segundo o qual cada avaliador adicional encontra uma parcela cada vez menor de problemas ainda não identificados. Nenhum deles participou do desenvolvimento do Vitrine. Os três conhecem os conceitos de usabilidade, mas nenhum atua profissionalmente na área: A1, graduado em engenharia elétrica, engenheiro de \en{software} e mestrando em engenharia bioquímica; A2, graduada em engenharia de minas, docente da UFSJ e também mestranda em engenharia bioquímica; e A3, graduada em ciência da computação, engenheira de \en{software} na área de dados. A diversidade de formação aproxima a avaliação do público do sistema, que não se restringe à computação, e a presença de uma docente permite julgar também a adequação da interface a quem publica material didático.
+
+\textbf{Ambiente e material.} A avaliação usou uma instância do Vitrine instalada conforme o Apêndice~\ref{ap:implantacao}, com dados fictícios: um portal, dois espaços de autores, coleções e documentos com fórmulas, tabelas e código, as contas do administrador e dos dois autores e uma conta de autor nunca acessada, com senha provisória. Como os cenários excluem conteúdo, alteram a aparência e moderam documentos, o banco foi restaurado a partir de uma cópia de segurança antes de cada sessão, para que todos os avaliadores partissem dos mesmos dados. Cada avaliador usou um navegador de computador e repetiu a leitura em um celular ou na emulação de tela pequena do navegador. O material entregue reuniu as heurísticas, a escala de severidade, os cenários de uso, a ficha de registro e um arquivo de texto maior que o limite de tamanho de um documento (64~KiB, por padrão).
+
+\textbf{Cenários de uso.} Os avaliadores percorreram, na ordem, os seis cenários da Tabela~\ref{tab:cenarios-heuristica}, que representam as tarefas típicas do leitor, do autor e do administrador; os cenários orientam a navegação, mas a exploração livre de qualquer outra tela era permitida.
+
+\begin{table}[htb]
+\caption{Cenários de uso da avaliação heurística}\label{tab:cenarios-heuristica}
+\small
+\begin{tabularx}{\linewidth}{@{}L{0.8cm}L{2.2cm}Y@{}}
+\toprule
+\textbf{ID} & \textbf{Papel} & \textbf{Cenário}\\
+\midrule
+C1 & Leitor & Abrir o portal, entrar em um espaço e ler um documento com fórmulas, tabela e código; alternar para o modo escuro; repetir a leitura em tela pequena e, depois, usando apenas o teclado\\
+\addlinespace
+C2 & Autor & Com a conta nova, trocar a senha provisória no primeiro acesso; criar uma coleção e, nela, um documento com uma fórmula; publicá-lo, conferir a página pública e depois passá-lo a rascunho; por fim, colar no documento o texto longo fornecido e tentar enviá-lo\\
+\addlinespace
+C3 & Autor & Mover um documento para outra coleção, reordená-lo, renomear uma coleção e excluir um item\\
+\addlinespace
+C4 & Autor & Escrever a página inicial do espaço; alterar a paleta clara, escolhendo inclusive uma cor de contraste insuficiente; enviar um logotipo e acrescentar dois links ao rodapé\\
+\addlinespace
+C5 & Administrador & Criar a conta de um autor; suspender e reativar uma conta; despublicar o documento de um autor, informando o motivo\\
+\addlinespace
+C6 & Autor & Com a conta do autor moderado, consultar a notificação da moderação feita em C5 e marcá-la como lida\\
+\bottomrule
+\end{tabularx}
+\fonte{Elaborado pelo autor.}
+\end{table}
+
+\textbf{Procedimento.} A avaliação seguiu cinco etapas, baseadas nas recomendações de \citeonline{moran2023heuristica} e de \citeonline{nielsen1994severidade}: (1) \emph{instrução}, de cerca de 15 minutos, com o objetivo da avaliação, o propósito do Vitrine, as heurísticas, a escala e a ficha, sem demonstração do uso do sistema, e a diferença entre um problema de usabilidade e a falta de uma funcionalidade; (2) \emph{inspeção individual}, de uma a duas horas, em que cada avaliador percorreu os cenários duas vezes (a primeira para conhecer o sistema, a segunda para examinar cada tela à luz das heurísticas) e registrou cada problema com a heurística violada e uma evidência, sem comunicação com os demais; (3) \emph{consolidação}, em que os registros de funcionalidades ausentes foram separados como sugestões e os que descreviam o mesmo problema foram agrupados em uma lista única, com uma heurística principal por problema; (4) \emph{classificação de severidade}, em que cada avaliador atribuiu, de forma independente, uma nota a cada problema da lista consolidada, e a severidade final é a média das três notas; e (5) \emph{análise} por heurística, por área do sistema e por severidade, com uma proposta de correção para os mais graves.
+
+\textbf{Escala de severidade.} A severidade combina a frequência, o impacto e a persistência do problema \cite{nielsen1994severidade}, na escala: 0, não é um problema; 1, problema estético, a corrigir só se houver tempo; 2, problema menor, de prioridade baixa; 3, problema grave, de prioridade alta; e 4, catástrofe de usabilidade, de correção imprescindível antes da entrega. Na distribuição por severidade, cada problema entra na faixa da parte inteira da sua média (2,67 pertence à faixa 2), de modo que a faixa 3 reúne exatamente os problemas com média igual ou superior a 3. O critério adotado é que todo problema dessa faixa receba uma proposta de correção e seja priorizado nos próximos ciclos de desenvolvimento; as correções não foram implementadas no escopo deste trabalho, e os demais problemas ficam registrados como melhorias, ordenados pela severidade.
+
+\subsection{Resultados}
+
+As sessões foram realizadas entre 9 e 13 de novembro de 2026, uma para cada avaliador. A inspeção individual durou 1~h 42~min (A1), 1~h 50~min (A2) e 1~h 20~min (A3), em média 1~h 37~min, e a classificação de severidade, de 20 a 25~min.
+
+As fichas reuniram 30 registros: 9 de A1, 12 de A2 e 9 de A3. Dois deles não descreviam um problema de usabilidade, e sim uma funcionalidade ausente (a busca textual e o envio de imagens para os documentos), e foram anotados à parte; as duas já constam entre as limitações do sistema (Seção~\ref{sec:res-limitacoes}). Dos 28 registros restantes, 8 descreviam um problema também registrado por outro avaliador, e a consolidação resultou em \textbf{20 problemas distintos} (Tabela~\ref{tab:problemas-heuristica}). A leitura usando apenas o teclado (C1) e a tentativa de enviar o texto longo (C2) não geraram registros.
+
+\begingroup\small
+\begin{longtable}{@{}L{0.8cm}L{8.6cm}L{1.6cm}L{1.8cm}L{1.1cm}@{}}
+\caption{Problemas de usabilidade encontrados, por área do sistema}\label{tab:problemas-heuristica}\\
+\toprule
+\textbf{ID} & \textbf{Problema} & \textbf{Heurística} & \textbf{Avaliadores} & \textbf{Média}\\
+\midrule
+\endfirsthead
+\toprule
+\textbf{ID} & \textbf{Problema} & \textbf{Heurística} & \textbf{Avaliadores} & \textbf{Média}\\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+\multicolumn{5}{@{}l}{\textbf{Leitura e acesso (C1 e C2)}}\\
+P01 & Tabelas e fórmulas largas exigem rolagem horizontal em tela pequena, e o conteúdo fica cortado & H1 & A2 & 1,67\\
+P02 & O site não tem um botão de entrada, e é preciso conhecer o endereço \arq{/login} para chegar ao painel & H6 & A2 & 1,00\\
+P03 & O sistema aceita gravar uma paleta de contraste insuficiente, e o cabeçalho do espaço fica quase ilegível para o leitor & H5 & A1, A3 & 2,33\\
+P04 & A mensagem de erro do \en{login} não indica se o erro está no e-mail ou na senha & H9 & A1 & 0,33\\
+\addlinespace
+\multicolumn{5}{@{}l}{\textbf{Gestão do conteúdo (C3)}}\\
+P05 & Cada item da árvore exibe até nove botões, repetidos em todas as linhas, o que dificulta localizar o item e a ação desejada & H8 & A1, A2, A3 & 2,67\\
+P06 & Os documentos não têm um botão ``Editar'', que aparece apenas no item ``Página inicial''; o editor é aberto clicando no título do documento & H4 (H6) & A1, A2 & 2,67\\
+P07 & O mesmo ícone de lápis representa ``Despublicar'', ``Renomear'' e o ``Editar'' do item ``Página inicial'' & H4 & A3 & 1,33\\
+P08 & ``Subir'' e ``Descer'' movem o item uma posição por vez, e levá-lo ao fim da lista exige muitos cliques & H7 & A1 & 1,67\\
+P09 & A exclusão não pode ser desfeita: não há lixeira, e excluir uma coleção apaga toda a sua subárvore após uma única confirmação & H3 (H5) & A2, A3 & 3,33\\
+\addlinespace
+\multicolumn{5}{@{}l}{\textbf{Editor (C2)}}\\
+P10 & O documento novo é criado como publicado, e a primeira gravação no servidor expõe ao público um texto ainda incompleto & H5 & A2, A3 & 3,33\\
+P11 & ``Salvar localmente'' parece gravar o documento no sistema, mas o texto fica apenas no navegador & H2 & A1, A2 & 3,00\\
+P12 & ``Passar para rascunho'' parece mudar o estado na hora, mas a mudança só vale ao enviar a nova versão & H1 & A3 & 2,00\\
+P13 & Os ícones da barra de ferramentas não têm rótulo visível, e os de fórmula em linha e em bloco são quase iguais & H6 & A3 & 1,67\\
+P14 & Uma fórmula inválida aparece em vermelho na pré-visualização, sem indicação do erro nem de como corrigi-lo & H9 & A2 & 2,33\\
+P15 & O termo \en{slug} é técnico, e o campo mostra só o último trecho do endereço, sem a URL completa & H2 & A2 & 1,33\\
+P16 & Não há ajuda sobre Markdown e fórmulas no painel, além de uma linha de dica abaixo do editor & H10 & A2 & 2,33\\
+\addlinespace
+\multicolumn{5}{@{}l}{\textbf{Aparência e notificações (C4 e C6)}}\\
+P17 & O aviso de contraste usa linguagem técnica (razão de 3,69:1, WCAG) e não sugere uma cor que atenda ao mínimo & H9 (H2) & A1, A2 & 2,33\\
+P18 & A diferença entre ``Marcar como lida'' e ``Dispensar'' não é clara & H2 & A3 & 1,67\\
+\addlinespace
+\multicolumn{5}{@{}l}{\textbf{Gestão de usuários (C5)}}\\
+P19 & A senha provisória é exibida uma única vez, e fechar a janela antes de copiá-la obriga a redefini-la & H5 & A1 & 2,33\\
+P20 & O botão ``Novo usuário'' é vermelho, cor associada a ações destrutivas (a cor vem da paleta primária escolhida pelo administrador) & H4 & A3 & 0,67\\
+\end{longtable}
+\endgroup
+\fonte{Elaborado pelo autor. Quando há mais de uma heurística, a principal vem primeiro, e as demais aparecem entre parênteses.}
+
+\textbf{Distribuição por heurística e por severidade.} Todas as heurísticas foram violadas ao menos uma vez (Tabela~\ref{tab:heuristicas-faixas}). As mais frequentes foram H2, H4, H5 e H9, com três problemas cada, seguidas de H1 e H6, com dois. \textbf{Nenhum problema foi classificado como catástrofe de usabilidade}: três ficaram na faixa 3, oito na faixa 2, sete na faixa 1 e dois na faixa 0. A severidade média do conjunto foi de 2,00. Por área, o editor concentrou sete problemas, com média de 2,29, e a gestão do conteúdo, cinco, com média de 2,33; juntas, as duas áreas reúnem 12 dos 20 problemas e os três da faixa 3. A leitura e o acesso somaram quatro problemas, com média de 1,33; a aparência e as notificações, dois, com média de 2,00; e a gestão de usuários, dois, com média de 1,50. As notas dos três avaliadores coincidiram em 2 problemas e diferiram em no máximo um ponto em outros 17; a única divergência de dois pontos ocorreu em P02 (notas 0, 2 e 1).
+
+\begin{table}[htb]
+\caption{Problemas por heurística e por faixa de severidade}\label{tab:heuristicas-faixas}
+\small
+\begin{tabularx}{\linewidth}{@{}Yccccccc@{}}
+\toprule
+ & \multicolumn{5}{c}{\textbf{Faixa de severidade}} & & \\
+\cmidrule(lr){2-6}
+\textbf{Heurística} & \textbf{0} & \textbf{1} & \textbf{2} & \textbf{3} & \textbf{4} & \textbf{Total} & \textbf{Média}\\
+\midrule
+H1 -- Visibilidade do estado do sistema & -- & 1 & 1 & -- & -- & 2 & 1,83\\
+H2 -- Correspondência com o mundo real & -- & 2 & -- & 1 & -- & 3 & 2,00\\
+H3 -- Controle e liberdade do usuário & -- & -- & -- & 1 & -- & 1 & 3,33\\
+H4 -- Consistência e padrões & 1 & 1 & 1 & -- & -- & 3 & 1,56\\
+H5 -- Prevenção de erros & -- & -- & 2 & 1 & -- & 3 & 2,67\\
+H6 -- Reconhecimento em vez de memorização & -- & 2 & -- & -- & -- & 2 & 1,33\\
+H7 -- Flexibilidade e eficiência de uso & -- & 1 & -- & -- & -- & 1 & 1,67\\
+H8 -- Estética e design minimalista & -- & -- & 1 & -- & -- & 1 & 2,67\\
+H9 -- Recuperação de erros & 1 & -- & 2 & -- & -- & 3 & 1,67\\
+H10 -- Ajuda e documentação & -- & -- & 1 & -- & -- & 1 & 2,33\\
+\midrule
+\textbf{Total} & 2 & 7 & 8 & 3 & -- & 20 & 2,00\\
+\bottomrule
+\end{tabularx}
+\fonte{Elaborado pelo autor.}
+\end{table}
+
+\textbf{Problemas graves.} Três problemas atingiram severidade média igual ou superior a 3 (Tabela~\ref{tab:graves-heuristica}). Todos estão nas tarefas centrais de publicação (o editor e a gestão do conteúdo) e envolvem a perda de conteúdo ou a sua exposição antes da hora. Nenhum deles foi encontrado pelos três avaliadores: A1 encontrou um, A3 encontrou dois, e apenas A2 encontrou os três.
+
+\begin{table}[htb]
+\caption{Problemas de severidade média igual ou superior a 3 e correções propostas}\label{tab:graves-heuristica}
+\small
+\begin{tabularx}{\linewidth}{@{}L{0.8cm}L{3.6cm}L{1.2cm}L{1.0cm}Y@{}}
+\toprule
+\textbf{ID} & \textbf{Problema} & \textbf{Notas} & \textbf{Média} & \textbf{Correção proposta}\\
+\midrule
+P09 & Exclusão sem lixeira, que apaga toda a subárvore de uma coleção (H3) & 3, 3, 4 & 3,33 & Substituir a exclusão definitiva por uma lixeira, da qual o item possa ser restaurado durante um prazo, e informar na confirmação quantos documentos e coleções serão removidos\\
+\addlinespace
+P10 & Documento novo criado como publicado (H5) & 3, 4, 3 & 3,33 & Criar o documento como rascunho e separar as ações ``Salvar rascunho'' e ``Publicar'', para que gravar no servidor não implique publicar\\
+\addlinespace
+P11 & ``Salvar localmente'' confundido com a gravação no servidor (H2) & 3, 3, 3 & 3,00 & Com a gravação de rascunhos no servidor (P10), tornar automática a cópia no navegador e identificá-la como tal, por exemplo, ``Cópia guardada neste navegador''\\
+\bottomrule
+\end{tabularx}
+\fonte{Elaborado pelo autor. As notas são de A1, A2 e A3, nessa ordem.}
+\end{table}
+
+\textbf{Contribuição de cada avaliador.} Cada avaliador encontrou entre 40\% e 55\% dos problemas (A1, 8 problemas, 40\%; A2, 11, 55\%; A3, 9, 45\%), e 13 dos 20 (65\%) foram encontrados por um único avaliador (3 de A1, 5 de A2 e 5 de A3); apenas P05, o excesso de botões na árvore de conteúdo, foi encontrado pelos três. A severidade média atribuída por avaliador aos 20 problemas foi de 1,90 (A1), 2,10 (A2) e 2,00 (A3). Como a lista consolidada não contém necessariamente todos os problemas da interface, essas proporções são um limite superior da parcela que cada avaliador encontrou.
+
+\subsection{Discussão}
+
+Quatro heurísticas (H2, H4, H5 e H9) reuniram três problemas cada, mas com severidades bem diferentes. Em H4, os problemas são, em geral, inconsistências de ícones (P07) e de cores (P20), de correção simples; a exceção é P06, a falta de um botão ``Editar'' nos documentos, que dificulta justamente a primeira tarefa de quem publica. H5 (média de 2,67) e H3 (um único problema, com média de 3,33) reúnem os problemas em que a interface permite perder conteúdo (P09) ou expô-lo sem intenção (P03 e P10). A severidade acompanhou, portanto, mais a consequência do problema do que a facilidade de notá-lo: P05, o único encontrado pelos três avaliadores, ficou abaixo dos três problemas graves.
+
+A concentração dos problemas no editor e na gestão do conteúdo era esperada, pois são as telas com mais ações e as mais usadas por quem publica. Na leitura, os problemas se limitaram à largura de tabelas e fórmulas em tela pequena (P01) e à paleta de contraste insuficiente escolhida para um espaço (P03), e nenhum foi grave. Esse resultado é coerente com a verificação automatizada (Seção~\ref{sec:testes-nf}), que não registrou violações de acessibilidade, e ao mesmo tempo mostra o seu limite: os dois problemas graves do editor (P10 e P11), assim como P12, decorrem de comportamentos que funcionam como especificado (o estado padrão \texttt{PUBLISHED}, da RN16, e as duas formas de gravação do editor), mas que os avaliadores julgaram confusos. Os testes automatizados verificam se o sistema faz o que foi especificado; a avaliação heurística mostrou que parte do que foi especificado não é clara para quem o usa.
+
+Três problemas de severidade baixa refletem decisões de projeto. A mensagem genérica do \en{login} (P04) evita revelar quais contas existem \cite{owasptop10} e foi mantida. A falta de um botão de entrada (P02) mantém o site limpo para o leitor, mas obriga quem publica a conhecer o endereço do painel; um link discreto no rodapé conciliaria os dois interesses. Em P20, a cor do botão não é fixa: as ações principais do painel assumem a cor primária da paleta do sistema, definida pelo administrador, e a personalização pode contrariar convenções de cor, o que reforça a proposta de temas pré-definidos (Seção~\ref{sec:trabalhos-futuros}).
+
+Os perfis se complementaram. A2, docente e única do grupo sem atuação em desenvolvimento de \en{software}, encontrou o maior número de problemas, entre eles os três graves e os três do editor que pressupõem familiaridade com a computação: a sintaxe das fórmulas (P14), o termo \en{slug} (P15) e o próprio Markdown (P16), justamente as barreiras que o Vitrine pretende reduzir para quem publica fora da computação. A3 concentrou-se na consistência visual e de vocabulário (P07, P18 e P20), e A1 trouxe problemas de eficiência e de administração, como a reordenação item a item (P08) e a senha provisória exibida uma única vez (P19). O fato de 13 dos 20 problemas terem sido encontrados por um único avaliador, e de nenhum problema grave ter sido encontrado pelos três, confirma a observação de \citeonline{nielsen1990heuristic} sobre o valor de reunir vários avaliadores. Observou-se também que, em 12 dos 13 problemas encontrados por um único avaliador, quem o encontrou atribuiu nota maior que a média dos outros dois, o que justifica o uso da média das três notas.
+
+\textbf{Ameaças à validade.} (i) \emph{Número e perfil dos avaliadores:} três avaliadores sem prática profissional em usabilidade tendem a encontrar uma parcela menor dos problemas, e é provável que a lista consolidada subestime o número real de problemas, em especial os mais sutis. (ii) \emph{Dados da instância:} com poucos documentos e apenas dois espaços, problemas que dependem do volume de conteúdo (árvores extensas, um diretório com muitos espaços, a proximidade do limite de conteúdos) não puderam ser observados, e alguns dos encontrados, como P05 e P08, tendem a se agravar em árvores maiores. (iii) \emph{Roteiro:} os cenários orientam a navegação, e telas fora deles, como o perfil e a edição do portal, receberam menos atenção. (iv) \emph{Natureza do método:} a severidade é um julgamento, e não uma medida, e a avaliação não envolveu usuários reais, de modo que não mede o tempo de execução das tarefas, a taxa de sucesso nem a satisfação. Um teste de usabilidade com pessoas que publicam e leem conteúdo complementaria esta avaliação.
 
 \section{Limitações Conhecidas}\label{sec:res-limitacoes}
 
-São limitações conhecidas desta versão: ausência de histórico de versões do conteúdo, que se limita ao estado de rascunho ou publicado (\decisao{D-15}); ausência de busca textual e de envio de imagens \emph{dentro dos documentos} (o envio vale só para o logotipo, o \emph{favicon} e o avatar, \adr{ADR-034}; as imagens externas do Markdown seguem permitidas pela CSP, risco aceito); papéis limitados a \texttt{admin} e \texttt{user} (\adr{ADR-023}); implantação restrita a ambientes com disco persistente, como uma VPS com Docker, sem suporte a plataformas \emph{serverless} (\decisao{D-04}); e o alcance da validação de usabilidade, que envolve poucos participantes e um contexto específico de uso (docentes e pesquisadores). A modelagem da interface partiu de protótipos de baixa fidelidade \cite{reis2026ic}.
+São limitações conhecidas desta versão: ausência de histórico de versões do conteúdo, que se limita ao estado de rascunho ou publicado (\decisao{D-15}); ausência de busca textual e de envio de imagens \emph{dentro dos documentos} (o envio vale só para o logotipo, o \emph{favicon} e o avatar, \adr{ADR-034}; as imagens externas do Markdown seguem permitidas pela CSP, risco aceito); papéis limitados a \texttt{admin} e \texttt{user} (\adr{ADR-023}); implantação restrita a ambientes com disco persistente e uma única instância, como uma VPS com Docker, sem suporte a plataformas \emph{serverless}, cujo sistema de arquivos é efêmero (\decisao{D-04}); e os problemas de usabilidade registrados na avaliação heurística, cujas correções não foram implementadas no escopo deste trabalho (Seção~\ref{sec:res-heuristica}). A modelagem da interface partiu de protótipos de baixa fidelidade \cite{reis2026ic}.
 
 Há ainda limitações de segurança e de operação aceitas conscientemente:
 
 \begin{itemize}
-  \item \textbf{Alertas do \texttt{npm audit}.} Mantém-se o Prisma 7 e ignoram-se quatro alertas de severidade alta nas dependências transitivas \arq{mysql2} e \arq{deepmerge-ts}, porque a correção automática rebaixaria o Prisma para a versão 6 (Seção~\ref{sec:arq-npm-audit}, \adr{ADR-019}); os pacotes não são exercidos pelo Vitrine, mas continuam na imagem de produção. Desde 04/10/2026 aceitam-se também cinco alertas do \arq{braces}, restritos à cadeia do ESLint (\adr{ADR-032}; \texttt{npm ls braces -{}-omit=dev} vazio);
-  \item \textbf{Ferramentas de desenvolvimento (risco R18, impacto baixo).} Três avisos da instalação, sem efeito sobre o produto: o \arq{prebuild-install} 7.1.3, que o \arq{better-sqlite3} usa para baixar o binário, está descontinuado; o \arq{eslint} 9.39.5 não tem mais suporte; e o \arq{jsdom} 30, dos testes de interação, exige o Node.js 22.22.2, 24.15 ou superior, enquanto a VM de nuvem do Arquiteto tem o 22.22.0 (o \texttt{npm ci} só avisa \texttt{EBADENGINE}, e os 947 testes passam). O Node 24 da imagem e do desenvolvimento os atende; a atualização do \arq{eslint} e a do \arq{better-sqlite3} são acompanhadas a cada entrega;
+  \item \textbf{Alertas do \texttt{npm audit}.} Mantém-se o Prisma 7 e ignoram-se quatro alertas de severidade alta nas dependências transitivas \arq{mysql2} e \arq{deepmerge-ts}, porque a correção automática rebaixaria o Prisma para a versão 6 (Seção~\ref{sec:arq-npm-audit}, \adr{ADR-019}); os pacotes não são exercidos pelo Vitrine, mas continuam na imagem de produção. Aceitam-se também os alertas do \arq{braces}, restritos à cadeia do ESLint (\adr{ADR-032}; \texttt{npm ls braces -{}-omit=dev} vazio), e os de severidade baixa do \arq{katex}, cuja atualização depende do \texttt{rehype-katex};
+  \item \textbf{Ferramentas de desenvolvimento (risco R15, impacto baixo).} Três avisos da instalação, sem efeito sobre o produto: o \arq{prebuild-install} 7.1.3, que o \arq{better-sqlite3} usa para baixar o binário, está descontinuado; o \arq{eslint} 9.39.5 não tem mais suporte; e o \arq{jsdom} 30, dos testes de interação, exige o Node.js 22.22.2, 24.15 ou superior (em versões anteriores, o \texttt{npm ci} só avisa \texttt{EBADENGINE}). O Node 24 da imagem e do desenvolvimento os atende; a atualização do \arq{eslint} e a do \arq{better-sqlite3} são acompanhadas a cada entrega;
   \item \textbf{Limitação de tentativas em memória.} Os contadores do better-auth ficam na memória de um único processo; isso é coerente com a instância única (\adr{ADR-011}), mas zera a cada reinício e depende de o \en{proxy} definir o cabeçalho \texttt{x-forwarded-for};
-  \item \textbf{Sem envio de e-mail.} Desde o M16 há os papéis \texttt{admin} e \texttt{user}, e o comando \texttt{admin:reset-password} redefine a senha de qualquer conta (o \texttt{admin:create} nunca altera a senha de um administrador existente, mas recupera o acesso quando não resta administrador ativo); como não há e-mail, a senha provisória é repassada pelo administrador por um canal próprio e exibida uma única vez, e a exclusão de usuário com conteúdo exige escolher entre transferir e apagar;
-  \item \textbf{Painel sem rodapé no \texttt{/login} e no painel.} O rodapé por ícones aparece no portal e nos espaços; no \texttt{/login} e no painel ele é \emph{backlog} da v1.1;
-  \item \textbf{Registro do 503 \texttt{BUSY} e custo no navegador.} O registro do 503 não traz a rota (v1.1), e um documento denso em fórmulas custa tempo na \emph{thread} principal do navegador, sem limite pelo peso do DOM (v1.1, Seção~\ref{sec:arq-seguranca});
-  \item \textbf{Paleta padrão e contraste (resolvido no esquema pelo M-012).} A \adr{ADR-031} fixou a nova paleta padrão clara, sem avisos, e o merge M-012 a aplicou ao esquema, ao \en{seed} e, onde ainda valiam os padrões antigos, às instalações existentes. Restam os valores de reserva do \arq{globals.css}, que a UI atualiza no M18. Com a paleta padrão \emph{anterior} da RN08, a cor primária (3,68:1) e a de destaque (2,15:1) ficam abaixo dos mínimos do par de contraste (4,5:1 e 3:1; Seção~\ref{sec:arq-contraste}), de modo que o primeiro salvamento da configuração devolve dois avisos. O texto sobre a primária atende ao nível AA por \texttt{readableTextOn} (\adr{ADR-020}), mas texto na cor primária sobre a página (links) não atenderia com essa paleta; trocar a paleta padrão é uma decisão do Engenheiro Chefe e exigiria rever a RN08 e criar uma migração;
-  \item \textbf{Tema nas páginas estáticas.} O \en{build} não consulta o banco (\adr{ADR-021}): a página inicial do \en{scaffold} e a de erro 404 saem dele com os padrões do CSS e assumem a paleta do banco só na primeira revalidação, o que, como se mediu em contêiner, se repete a cada \emph{recriação} do contêiner (\texttt{down} e \texttt{up -d}, ou uma nova imagem), e não em um \texttt{restart}. É comportamento por projeto (\en{by design}); o passo manual de salvar a configuração do site consta do Apêndice~\ref{ap:implantacao} (Seção~\ref{sec:arq-tema-estatico}). Para essas páginas o efeito é visual; as páginas públicas (M07) nascerão sob demanda;
+  \item \textbf{Sem envio de e-mail.} O comando \texttt{admin:reset-password} redefine a senha de qualquer conta (o \texttt{admin:create} nunca altera a senha de um administrador existente, mas recupera o acesso quando não resta administrador ativo); como não há e-mail, a senha provisória é repassada pelo administrador por um canal próprio e exibida uma única vez, e a exclusão de usuário com conteúdo exige escolher entre transferir e apagar;
+  \item \textbf{Sem rodapé no \texttt{/login} e no painel.} O rodapé por ícones aparece no portal e nos espaços;
+  \item \textbf{Registro do 503 \texttt{BUSY} e custo no navegador.} O registro do 503 é uma linha informativa que não traz a rota, porque a função que a produz não a recebe; e um documento denso em fórmulas custa tempo na \emph{thread} principal do navegador, sem limite pelo peso do DOM gerado (Seção~\ref{sec:arq-seguranca});
+  \item \textbf{Tema nas páginas estáticas.} O \en{build} não consulta o banco (\adr{ADR-021}): as páginas geradas no \en{build}, como a de erro 404, saem dele com os padrões do CSS e assumem a paleta do banco só na primeira revalidação, o que se repete a cada \emph{recriação} do contêiner (\texttt{down} e \texttt{up -d}, ou uma nova imagem), e não em um \texttt{restart}. É comportamento por projeto (Seção~\ref{sec:arq-tema-estatico});
   \item \textbf{CSP com \texttt{'unsafe-inline'}.} A política de segurança de conteúdo não usa \en{nonce}, para manter a ISR, e admite \en{scripts} inline (os de hidratação do Next.js) e atributos de estilo (o tema e o KaTeX): barra \en{scripts} de outras origens e \texttt{eval}, mas não um \en{script} inline injetado, de modo que a defesa contra XSS continua dependendo de não haver HTML bruto (\adr{ADR-022}; Seção~\ref{sec:arq-csp});
-  \item \textbf{Links internos por caminho.} O \arq{MarkdownRenderer} não reescreve links (Seção~\ref{sec:arq-markdown}): o autor escreve caminhos relativos ou iniciados em \texttt{/\{handle\}/\ldots}, e renomear um \en{slug} quebra os links que o citam, pois não há redirecionamento nesta versão;
-  \item \textbf{Desempenho: dois critérios que divergem (RNF02, \adr{ADR-039}).} O LCP real, com rede e CPU estranguladas, é de 0,93 a 1,16 s e cumpre o requisito; o indicador do Lighthouse móvel simulado dá, pela mediana de três rodadas, 2,68 s no documento com matemática (\emph{não conforme}, acima dos 2,5 s, por causa do CSS bloqueante e do KaTeX; melhoria no \emph{backlog} da v1.1) e é \emph{conforme} no espaço (1,72 s), no portal (2,49 s) e no \texttt{/login} (2,37 s), \emph{com a ressalva} de que a pior rodada do portal (2,55 s) e a do \texttt{/login} (2,51 s) passam de 2,5 s e de que o \texttt{/login} deu 2,58 s em 09/10; a variação entre rodadas (de 0,5 a 0,8 s) é maior que a margem e é o limite da medição. A medição em aparelho real e a leitura por leitor de tela seguem pendentes;
-  \item \textbf{Janela de milissegundos no cache (RN15).} Depois de uma escrita aceita, a requisição imediatamente seguinte pode, por milissegundos (33 a 249 ms medidos, em 3 de 5 execuções do ensaio), ainda trazer a versão anterior; a partir da seguinte vale a nova. A causa não foi isolada (Seção~\ref{sec:arq-isr});
-  \item \textbf{Registro do 503 \texttt{BUSY} sem a rota.} A linha informativa não traz a rota, porque a função que a produz não a recebe; incluí-la fica para a v1.1;
-  \item \textbf{Validação em ambiente-alvo.} A instalação foi executada em contêiner, no Docker Desktop, e não em uma VPS Linux limpa, com HTTPS e \en{proxy} reverso: a permissão do volume, o \en{cookie} \texttt{Secure}, o HSTS e o \texttt{x-forwarded-for} do \en{proxy} seguem sem ensaio (CT29; Apêndice~\ref{ap:implantacao}). O CT29 foi repetido em 10/10/2026 com o \texttt{sharp} (ensaio HTTP de 496 verificações e o envio de imagens no navegador, contra o contêiner, sem violação de CSP). A imagem tem 2,15~GB e a construção exige 6~GB livres.
+  \item \textbf{Links internos por caminho.} O \arq{MarkdownRenderer} não reescreve links (Seção~\ref{sec:arq-markdown}): o autor escreve caminhos relativos ou iniciados em \texttt{/\{handle\}/\ldots}, e renomear um \en{slug} quebra os links que o citam, pois não há redirecionamento;
+  \item \textbf{Desempenho: dois critérios que divergem (RNF02, \adr{ADR-039}).} O LCP real, com rede e CPU estranguladas, é de 0,93 a 1,16~s e cumpre o requisito; o indicador do Lighthouse móvel simulado dá, pela mediana de três rodadas, 2,68~s no documento com matemática (\emph{não conforme}, por causa do CSS bloqueante e do KaTeX) e é \emph{conforme} no espaço (1,72~s), no portal (2,49~s) e no \texttt{/login} (2,37~s), \emph{com a ressalva} de que a pior rodada do portal (2,55~s) e a do \texttt{/login} (2,51~s) passam de 2,5~s; a variação entre rodadas (de 0,5 a 0,8~s) é maior que a margem e é o limite da medição. A medição em aparelho real e a leitura por leitor de tela não foram feitas;
+  \item \textbf{Janela de milissegundos no cache (RN15).} Depois de uma escrita aceita, a requisição imediatamente seguinte pode, por milissegundos (de 33 a 249~ms medidos), ainda trazer a versão anterior; a partir da seguinte vale a nova. A causa não foi isolada (Seção~\ref{sec:arq-isr});
+  \item \textbf{Recursos da imagem.} A imagem tem cerca de 2,2~GB, e a construção local exige cerca de 6~GB livres; a instalação a partir da imagem pública dispensa a construção.
 \end{itemize}
 
 \section{Roteiro de Evolução}\label{sec:trabalhos-futuros}
 
-Do relatório de IC \cite{reis2026ic} permanecem como propostas de continuidade:
+As primeiras propostas de continuidade decorrem da avaliação heurística (Seção~\ref{sec:res-heuristica}) e aparecem na ordem de prioridade definida pelos critérios de análise, isto é, pela severidade dos problemas que resolvem, indicados entre parênteses:
 
 \begin{itemize}
-  \item produzir documentação técnica detalhada e tutoriais em vídeo que demonstrem o processo de clonagem do repositório e de implantação --- considerando que a implantação suportada é a imagem Docker em uma VPS com volume para o SQLite (\decisao{D-04}, \adr{ADR-011}) e que plataformas \emph{serverless} exigiriam um banco remoto compatível;
-  \item lançar o site oficial do projeto, denominado Vitrine, que servirá como repositório central para tutoriais, documentação e instâncias de demonstração;
-  \item explorar a integração com repositórios de dados abertos para a citação automática de publicações;
-  \item expandir a biblioteca de componentes visuais, permitindo maior customização da interface;
-  \item implementar a renderização nativa de gráficos de funções de uma variável (gráficos 2D).
+  \item criar os documentos como rascunho e separar as ações ``Salvar rascunho'' e ``Publicar'', com a cópia no navegador feita de forma automática, para que gravar um texto no servidor não implique publicá-lo e para que essa cópia não seja confundida com a gravação no sistema (P10, P11 e P12); a mudança altera a regra do estado padrão (RN16) e exige atualizar a especificação e os testes;
+  \item acrescentar a lixeira e o histórico de versões, dois recursos complementares para desfazer erros, que podem compartilhar a mesma estrutura de dados, pois ambos dependem de guardar os estados anteriores do conteúdo em vez de descartá-los: a lixeira resolve o problema mais grave da avaliação, em que a exclusão de uma coleção apaga definitivamente toda a sua subárvore (P09), e o histórico responde a uma das limitações desta versão; a lixeira afeta o modelo de dados, a unicidade dos \en{slugs} entre irmãos e a invalidação do cache;
+  \item redesenhar a árvore de conteúdo, com um botão ``Editar'' em cada documento, as ações menos usadas agrupadas em um menu de cada item e um ícone próprio para cada ação (P05, P06 e P07), e acrescentar rótulos visíveis aos ícones semelhantes da barra de ferramentas do editor (P13);
+  \item tornar as mensagens de erro mais úteis, indicando na pré-visualização qual é o erro de uma fórmula inválida (P14) e reescrevendo o aviso de contraste em linguagem simples, com a sugestão de uma cor que atenda ao mínimo (P17);
+  \item oferecer ajuda dentro do próprio painel, com exemplos de Markdown, de fórmulas e de tabelas (P16), e produzir tutoriais, inclusive em vídeo, e um site oficial do projeto com documentação e instâncias de demonstração \cite{reis2026ic};
+  \item oferecer temas pré-definidos, com contraste adequado nos dois modos de cor, o que evita tanto o cabeçalho quase ilegível de uma paleta mal escolhida (P03) quanto o uso de cores que contrariam convenções (P20);
+  \item resolver os problemas de menor severidade, registrados como melhorias, por exemplo permitindo reordenar os itens arrastando-os (P08), exibindo o endereço completo abaixo do campo do \en{slug} (P15) e oferecendo um botão para copiar a senha provisória antes que ela deixe de ser exibida (P19);
+  \item realizar um teste de usabilidade com pessoas que publicam e leem conteúdo e repetir a avaliação heurística depois das correções, de preferência com avaliadores especialistas, para medir o tempo de execução das tarefas, a taxa de sucesso e a satisfação.
 \end{itemize}
 
-Da consolidação do monólito surgem novas linhas de evolução: histórico de versões do conteúdo, além do estado de rascunho ou publicado já adotado (\decisao{D-15}); envio de imagens de conteúdo, com a CSP sem \texttt{https:} no \texttt{img-src} (\emph{backlog} da v1.1, \adr{ADR-034}); busca textual no conteúdo; redução do CSS bloqueante e do peso do KaTeX, para o indicador simulado do RNF02 (\adr{ADR-039}); atualização do KaTeX junto do \texttt{rehype-katex}; limite pelo peso do DOM gerado; a rota no registro do 503 \texttt{BUSY}; rodapé no \texttt{/login} e no painel; internacionalização (\req{RNF12}); exportação e importação do conteúdo em Markdown, para reforçar a soberania dos dados; temas pré-definidos; endurecimento da CSP, retirando o \texttt{'unsafe-inline'} de \texttt{script-src} quando o Subresource Integrity do Next.js deixar de ser experimental (\adr{ADR-022}); e suporte a plataformas \emph{serverless} por meio de um banco remoto compatível, como libSQL/Turso (\adr{ADR-014}).
+Além das melhorias de usabilidade, propõem-se as seguintes evoluções do sistema: a busca textual e o envio de imagens para os documentos, com a CSP sem \texttt{https:} no \texttt{img-src} (\adr{ADR-034}); a exportação e a importação do conteúdo em Markdown, para reforçar a soberania dos dados; a integração com repositórios de dados abertos para a citação automática de publicações \cite{reis2026ic}; a renderização nativa de gráficos de funções de uma variável; a internacionalização da interface (\req{RNF12}); o suporte a plataformas \emph{serverless} por meio de um banco remoto compatível com o SQLite, como libSQL/Turso (\adr{ADR-014}); e, no plano técnico, a redução do CSS bloqueante e do peso do KaTeX, para o indicador simulado do RNF02 (\adr{ADR-039}), a atualização do KaTeX junto do \texttt{rehype-katex}, um limite pelo peso do DOM gerado, a rota no registro do 503 \texttt{BUSY}, o rodapé no \texttt{/login} e no painel e o endurecimento da CSP, retirando o \texttt{'unsafe-inline'} de \texttt{script-src} quando o Subresource Integrity do Next.js deixar de ser experimental (\adr{ADR-022}).
 
 \section{Síntese do Capítulo}
 
-O capítulo estrutura o registro da situação da verificação --- cobertura de requisitos, metas de qualidade e atendimento aos objetivos do produto ---, lista as limitações conhecidas e o roteiro de evolução. Os valores foram preenchidos no fechamento da fase F6 (A-030, 10/10/2026), só com evidências existentes: os requisitos funcionais estão atendidos pelos casos de teste automatizados; entre as metas de qualidade, o RNF02 está cumprido no critério com rede e CPU estranguladas e não conforme, pelo indicador simulado, no documento com matemática (\adr{ADR-039}); e a instalação em uma VPS com HTTPS, a medição em aparelho real, a leitura por leitor de tela e a validação de usabilidade seguem pendentes.
+O capítulo registrou a situação da verificação, só com evidências existentes: os requisitos funcionais estão atendidos pelos casos de teste automatizados (4353 testes do Vitest, 133 de ponta a ponta e 58 de acessibilidade); entre as metas de qualidade, o RNF02 está cumprido no critério com rede e CPU estranguladas e não conforme, pelo indicador simulado, no documento com matemática (\adr{ADR-039}); a instalação por imagem foi validada em uma VPS Linux com HTTPS; e os sete objetivos específicos foram atendidos. A avaliação heurística, com três avaliadores, encontrou 20 problemas de usabilidade, nenhum catastrófico, e três graves, concentrados no editor e na gestão do conteúdo, cujas correções propostas abrem o roteiro de evolução, ao lado das limitações conhecidas desta versão.

@@ -1,9 +1,9 @@
 // Layout do espaço público (RF29, RNF05, RNF06; M17): o envoltório `.vitrine-tema` com a aparência
 // do dono, o atalho "Pular para o conteúdo", a barra superior (banner), a sidebar da coleção
 // corrente (navegação), a área principal (main) e o rodapé (contentinfo). Server Component de
-// apresentação: não lê o banco nem conhece o dono; o Core entrega tudo por props.
+// apresentação: não lê o banco nem conhece o dono; a camada de aplicação entrega tudo por props.
 //
-// O `themeStyle` (as variáveis das duas paletas, que o Core monta com `textColorsOf`) vai ao
+// O `themeStyle` (as variáveis das duas paletas, que a camada de aplicação monta com `textColorsOf`) vai ao
 // atributo `style` do MESMO elemento da classe `vitrine-tema`: as regras do §5.9 resolvem
 // `var(--vitrine-light-*)` ali, onde as variáveis existem. Passa por `safeThemeStyle` antes: só as
 // dez variáveis conhecidas, só com valor #RRGGBB.
@@ -41,7 +41,7 @@ const PREVIEW_MAIN = "w-1/5 shrink-0 outline-none";
  *   imagem do botão de modo, no modo da amostra (`Navbar`)
  * @param {string} [props.mainId] id do `<main>`, alvo do atalho; só a pré-visualização o troca, para
  *   não repetir o id da página
- * @param {boolean} [props.preview] amostra da pré-visualização da aparência (P-030): o corpo vira DUAS colunas lado a
+ * @param {boolean} [props.preview] amostra da pré-visualização da aparência: o corpo vira DUAS colunas lado a
  *   lado em qualquer largura (a sidebar expandida, com cerca de 80%, e à direita uma faixa VAZIA, de cerca de 20%,
  *   que mostra só o fundo do conteúdo), em vez de empilhar abaixo de `md`; sem a prop é o leiaute real
  * @param {import("react").ReactNode} [props.children] a página (a amostra não tem conteúdo)

@@ -10,7 +10,7 @@ import { listFooterLinks, listPublicSpaces } from "@/lib/db";
 import { buildThemeStyle, getSiteConfiguration, mediaUrlOf, siteNameOf } from "../_lib/site";
 
 /**
- * Rede de segurança do ISR do portal: 60 s (R-016). O portal sai do `next build` com os padrões (o build
+ * Rede de segurança do ISR do portal: 60 s. O portal sai do `next build` com os padrões (o build
  * não consulta o banco, ADR-021); em uma instância recriada com o volume de dados, a primeira visita
  * depois de 60 s o regenera com o texto e o diretório. As escritas continuam revalidando por
  * `revalidatePath("/")` (ADR-030).

@@ -1,8 +1,8 @@
-// Rodapé por ícones (A-029, RF24, RN17; ADR-035; Cap. 5 §5.10, `tab:api-v1`): o GET e o PUT do rodapé de um dono,
+// Rodapé por ícones (RF24, RN17; ADR-035; Cap. 5 §5.10, `tab:api-v1`): o GET e o PUT do rodapé de um dono,
 // que as duas rotas (`/api/footer-links`, do próprio espaço, e `/api/configuration/footer-links`, do sistema) usam
 // com a mesma forma. O PUT recebe o rodapé INTEIRO (`{ links: [{ icon, url }] }`, na ordem do vetor), valida o lote
 // por Zod (ícone da lista fechada, sem repetir, `https://` ou `mailto:` no `email`, teto de 8; 422
-// `VALIDATION_ERROR` com um `details` por item, `field` como `links[2].url`) e o entrega ao Dados, que o grava
+// `VALIDATION_ERROR` com um `details` por item, `field` como `links[2].url`) e o entrega à camada de dados, que o grava
 // numa transação. A pasta `_lib` é privada: não gera rota.
 import { listFooterLinks, replaceFooterLinks } from "@/lib/db";
 import { footerLinksSchema } from "@/lib/validators";

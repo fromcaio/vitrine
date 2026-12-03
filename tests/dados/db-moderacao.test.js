@@ -1,4 +1,4 @@
-// Integração: moderação transacional e leitura de notificação em src/lib/db.js (A-017; RN18, RN26,
+// Integração: moderação transacional e leitura de notificação em src/lib/db.js (RN18, RN26,
 // RF34; CT50, CT51). `updateContent` e `deleteContent` gravam a notificação ao dono na MESMA transação
 // da escrita; `getNotification` e o cursor de `listNotifications` respeitam o dono.
 import { beforeEach, describe, expect, it } from "vitest";

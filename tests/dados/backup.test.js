@@ -1,4 +1,4 @@
-// Cópia de segurança do SQLite (A-019; RNF10): src/lib/backup.js e `npm run db:backup`
+// Cópia de segurança do SQLite (RNF10): src/lib/backup.js e `npm run db:backup`
 // (scripts/backup-db.js). Bancos temporários em os.tmpdir(), fora do repositório, em WAL, com as
 // migrações reais (cópia do banco-modelo). Cobre a cópia consistente com um escritor ativo em outro
 // processo, a verificação (que pega banco ruim e apaga a cópia), a recusa de sobrescrita e de destinos
@@ -35,7 +35,7 @@ function pngChunk(type, data) {
 
 /**
  * Um PNG de verdade (assinatura, IHDR, IDAT comprimido, IEND, CRC corretos), RGB, com um degradê:
- * nada de bytes quaisquer. Não depende do `sharp` (o reencode é do Core).
+ * nada de bytes quaisquer. Não depende do `sharp` (o reencode é da camada de aplicação).
  * @param {number} size lado em pixels
  */
 function realPng(size) {
@@ -595,7 +595,7 @@ describe("db:backup: cópia de segurança consistente e verificada (RNF10)", () 
     }, 120_000);
   });
 
-  describe("as imagens do épico v1 entram na cópia e voltam na restauração (ADR-034; RNF10)", () => {
+  describe("as imagens entram na cópia e voltam na restauração (ADR-034; RNF10)", () => {
     /** As imagens do cenário: um avatar PNG de verdade, um logo WebP de verdade e uma grande (páginas de estouro). */
     const images = [
       { id: "img-avatar", kind: "avatar", mime: "image/png", bytes: realPng(96), ownerId: "base-0" },

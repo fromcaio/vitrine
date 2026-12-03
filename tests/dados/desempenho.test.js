@@ -1,11 +1,11 @@
-// Medição de desempenho e planos de consulta das leituras que as páginas públicas usarão (A-018;
-// RN15, RN25, RN28; RNF de desempenho). Semeia 50 usuários com 500 conteúdos cada (25 000 linhas, o
+// Medição de desempenho e planos de consulta das leituras que as páginas públicas usarão (RN15,
+// RN25, RN28; RNF de desempenho). Semeia 50 usuários com 500 conteúdos cada (25 000 linhas, o
 // teto da RN25), mede a mediana, o p95 e o pior caso de 200 chamadas de cada função de leitura e
 // confere, com EXPLAIN QUERY PLAN, que as consultas usam os índices do Apêndice A. Não altera
 // funções nem schema: só mede. Os tetos são generosos (instabilidade entre máquinas); os números
 // reais saem no console, em tabela.
 //
-// Épico v1 (A-026): a massa inclui 50 avatares (24 KiB cada, o tamanho de uma saída de 256x256 em
+// A massa inclui 50 avatares (24 KiB cada, o tamanho de uma saída de 256x256 em
 // WebP), medem-se `listPublicSpaces` (que devolve o `avatarImageId`, nunca os bytes), `getImage` (a leitura
 // de `/media/<id>`) e `getEffectiveAppearance`, e o relato traz o tamanho do banco com as imagens.
 //
@@ -37,7 +37,7 @@ const WARMUP = 20;
 const CALLS = 200;
 /** Teto do p95 de cada função, em ms (generoso: o alvo real é bem menor). */
 const P95_CEILING_MS = 250;
-/** Acima disto, no pior caso, a medição pede um [RFC] (A-018, item 5). */
+/** Acima disto, o pior caso sai marcado no relatório da medição. */
 const WORST_ALERT_MS = 50;
 /** Usuários 45 a 47: nenhuma raiz publicada. O 48 está suspenso. */
 const NO_PUBLISHED_ROOT = [45, 46, 47];
@@ -173,7 +173,7 @@ function scanProblems(/** @type {string[]} */ plan, strictUser = false) {
   return plan.filter((line) => new RegExp(`^SCAN (main\\.)?(${tables})\\b(?!.*USING)`).test(line));
 }
 
-(ENABLED ? describe : describe.skip)("desempenho das leituras públicas (A-018; MEDICAO=1)", () => {
+(ENABLED ? describe : describe.skip)("desempenho das leituras públicas (MEDICAO=1)", () => {
   /** @type {ReturnType<typeof buildLayout>} */
   let layout;
   /** @type {number} */

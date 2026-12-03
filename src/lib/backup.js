@@ -1,4 +1,4 @@
-// Cópia de segurança consistente e verificada do SQLite (A-019; RNF10, Apêndice D). Usada por
+// Cópia de segurança consistente e verificada do SQLite (RNF10, Apêndice D). Usada por
 // `npm run db:backup` (scripts/backup-db.js); a restauração é um roteiro do Apêndice D, não código.
 //
 // Como copia: `VACUUM INTO` sobre uma conexão SOMENTE LEITURA do banco. No modo WAL a leitura

@@ -1,6 +1,6 @@
-// O módulo do pipeline do Markdown, em ambiente `node` (sem jsdom, sem React, sem CSS): é o que o
-// Core carrega em um `worker_threads` para validar, na gravação, que o texto renderiza dentro do
-// orçamento de tempo (ADR-033; A-021). A fonte é única: o MarkdownRenderer importa daqui.
+// O módulo do pipeline do Markdown, em ambiente `node` (sem jsdom, sem React, sem CSS): é o que a
+// camada de aplicação carrega em um `worker_threads` para validar, na gravação, que o texto renderiza dentro do
+// orçamento de tempo (ADR-033). A fonte é única: o MarkdownRenderer importa daqui.
 import fs from "node:fs";
 import path from "node:path";
 import { describe, expect, it } from "vitest";

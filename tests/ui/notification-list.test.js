@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-// Lista de notificações (RF33, RN26, RNF05, RNF06; CT50, parte da UI): gravidade com ícone e texto,
+// Lista de notificações (RF33, RN26, RNF05, RNF06; CT50, parte da interface): gravidade com ícone e texto,
 // o texto do servidor sempre escapado, filtro de não lidas, marcar como lida, dispensar, marcar
 // todas, "carregar mais" pelo cursor, o 422 do cursor, o 404 e as mensagens de 401, 403, 429. A API
 // é um fetch simulado; o navegador de verdade fica para o ensaio sobre o build de produção.

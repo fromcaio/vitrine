@@ -192,7 +192,7 @@ const THEME_VARIABLE = /^--vitrine-(light|dark)-(primary|secondary|accent|on-pri
 /**
  * Filtra o objeto de variáveis que vai ao atributo `style` do envoltório `.vitrine-tema`: só as dez
  * variáveis das duas paletas, e só com valor `#RRGGBB`. É a última defesa contra a injeção de CSS
- * pelo atributo (o Core já valida o dado na gravação e na leitura): qualquer outra chave ou valor é
+ * pelo atributo (a camada de aplicação já valida o dado na gravação e na leitura): qualquer outra chave ou valor é
  * descartado.
  * @param {Record<string, unknown> | null | undefined} style
  * @returns {Record<string, string> | undefined} `undefined` se nada sobrar (o atributo é omitido)
@@ -219,7 +219,7 @@ export const DEFAULT_PALETTES = Object.freeze({
 /**
  * As dez variáveis do envoltório `.vitrine-tema` (`--vitrine-light-*` e `--vitrine-dark-*`) para um
  * registro com as duas paletas, com o texto sobre a primária e a secundária de cada modo calculado
- * por `textColorsOf`. É o que o Core faz no layout do espaço; a pré-visualização dos formulários de
+ * por `textColorsOf`. É o que a camada de aplicação faz no layout do espaço; a pré-visualização dos formulários de
  * aparência a repete com o que está sendo editado (sem dono). As cores devem estar em #RRGGBB.
  * @param {Partial<Record<PaletteField, string>>} palette
  * @returns {Record<string, string>}

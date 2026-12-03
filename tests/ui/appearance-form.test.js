@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 // Formulários de aparência e de configuração do site (RF18, RF19, RF24, RF30, RF31, RN09, RN17,
-// RN25, RN27, RN28; CT23, CT24, CT48; A-015 etapa 3): campos, avisos de contraste por modo (locais
+// RN25, RN27, RN28; CT23, CT24, CT48): campos, avisos de contraste por modo (locais
 // e do servidor), restaurar os padrões, envio parcial, pré-visualização nos dois modos e as
 // mensagens de 401, 403, 422, 429. A API é um fetch simulado; o navegador de verdade fica para o
 // ensaio sobre o build de produção.
@@ -67,7 +67,7 @@ const saveButton = () => /** @type {HTMLButtonElement} */ (screen.getByRole("but
 const submit = () => fireEvent.click(saveButton());
 const previewOf = (/** @type {"claro" | "noturno"} */ mode) => screen.getByRole("group", { name: `Pré-visualização do modo ${mode}` });
 
-/** Campos do formulário com este rótulo: fora da pré-visualização (`inert`), cujo rodapé de exemplo traz links com o nome das redes (P-030). */
+/** Campos do formulário com este rótulo: fora da pré-visualização (`inert`), cujo rodapé de exemplo traz links com o nome das redes. */
 const formControls = (/** @type {string} */ name) => screen.queryAllByLabelText(name).filter((element) => !element.closest("[inert]"));
 
 describe("estrutura e acessibilidade", () => {

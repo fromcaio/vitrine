@@ -1,4 +1,4 @@
-// Alvo do rewrite do Proxy (A-014 Parte 3b, item 4; CT45): a página dinâmica que responde `notFound()`.
+// Alvo do rewrite do Proxy (CT45): a página dinâmica que responde `notFound()`.
 // É dinâmica de propósito (nada em cache por URL inexistente), e o seu segmento começa por sublinhado,
 // que nenhum handle nem slug tem.
 import { describe, expect, it, vi } from "vitest";

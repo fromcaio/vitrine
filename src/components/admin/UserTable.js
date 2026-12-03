@@ -5,7 +5,7 @@
 // cada linha: editar, redefinir a senha, suspender (motivo obrigatório e prazo opcional), reativar,
 // excluir (com a escolha de transferir ou apagar o conteúdo), "Remover avatar" (motivo obrigatório; RF36) e
 // "Ver o conteúdo". Recebe a primeira
-// página já lida pelo Core e fala com `/api/users` por fetch; não lê o banco nem a sessão.
+// página já lida pela camada de aplicação e fala com `/api/users` por fetch; não lê o banco nem a sessão.
 //
 // Regras que a tela respeita (o servidor decide, RF21; se ela errar, o 403 ou o 409 chega e a mensagem
 // aparece no diálogo, que continua aberto): a PRÓPRIA conta não se suspende nem se exclui; o ÚLTIMO

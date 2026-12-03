@@ -1,5 +1,5 @@
 // Notificações do próprio usuário (RF33, RN26, ADR-026; CT50): a página usa `requireSession` e monta o
-// `NotificationList` da UI com a PRIMEIRA página já lida no servidor (`firstNotificationsPage`, a forma
+// `NotificationList` da interface com a PRIMEIRA página já lida no servidor (`firstNotificationsPage`, a forma
 // pública da API). Só lê o id da SESSÃO: nunca um identificador da URL, então não há como ver as de outro
 // usuário (nem o administrador vê as alheias; RN19). As ações (ler, dispensar, marcar todas, carregar mais)
 // são chamadas ao `/api/notifications`, feitas pelo próprio componente.

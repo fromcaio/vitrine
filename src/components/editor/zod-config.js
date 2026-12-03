@@ -5,7 +5,7 @@
 // nem acontece, e a validação dá o mesmo resultado, só que sem o atalho compilado.
 //
 // É um módulo à parte porque PRECISA ser avaliado antes de qualquer esquema ser criado, e o
-// `validators.js` (do Core) cria os dele ao ser importado: `schema.js` o importa em primeiro lugar.
+// `validators.js` (da camada de aplicação) cria os dele ao ser importado: `schema.js` o importa em primeiro lugar.
 // A configuração vale para o Zod do pacote do navegador; o do servidor não é afetado.
 import * as z from "zod";
 

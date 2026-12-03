@@ -1,19 +1,17 @@
 %% ===================================================================================
 %% Apêndice G -- Glossário
-%% Termos do projeto e do processo. Ordem alfabética. Dono: Arquiteto/Redator.
+%% Termos do projeto e do processo. Ordem alfabética.
 %% ===================================================================================
 \chapter{Glossário}\label{ap:glossario}
 
 \begin{description}[style=nextline, leftmargin=0.6cm, itemsep=4pt]
-  \item[Administrador] Autor com o papel \texttt{admin}: além do próprio espaço, gerencia o site (portal, login e painel), as contas dos usuários e a moderação (\adr{ADR-023}, \adr{ADR-027}). Hoje é o único perfil autenticado; as contas de usuário só existem depois do M16.
-  \item[Agente] Participante especializado do desenvolvimento (Arquiteto, Dados, Core ou UI), em geral uma ferramenta de inteligência artificial operada sob supervisão humana.
-  \item[Aparência] Conjunto de identidade (nome, descrição, logotipo, \en{favicon}), barra superior e duas paletas (clara e noturna) de um proprietário; o site e cada usuário têm a sua (RF31, RN08, \adr{ADR-025}). Substitui, no escopo multiusuário, o termo \emph{Tema}. No épico v1 há duas camadas: a do \emph{sistema} e a da \emph{página do usuário}, que a sobrescreve (ver \emph{Herança}).
+  \item[Administrador] Autor com o papel \texttt{admin}: além do próprio espaço, gerencia o site (portal, login e painel), as contas dos usuários e a moderação (\adr{ADR-023}, \adr{ADR-027}).
+  \item[Aparência] Conjunto de identidade (nome, descrição, logotipo, \en{favicon}), barra superior e duas paletas (clara e noturna) de um proprietário; o site e cada usuário têm a sua (RF31, RN08, \adr{ADR-025}). Substitui, no escopo multiusuário, o termo \emph{Tema}. Há duas camadas: a do \emph{sistema} e a da \emph{página do usuário}, que a sobrescreve (ver \emph{Herança}).
   \item[Aparência efetiva] A aparência de um espaço ou do painel de um usuário comum depois da mescla: a página do usuário sobre a do sistema, por unidade de herança, e, abaixo, o padrão embutido (RN30, \adr{ADR-038}).
   \item[Avatar] Imagem de perfil do usuário (256$\times$256, WebP), enviada em \texttt{/admin/perfil}; sem ela, aparecem as \emph{iniciais} em um círculo. Dado pessoal; o administrador a remove, com motivo (RF36, RN29, \adr{ADR-034}).
   \item[Cadeia de padrões] Ordem de resolução do logotipo, do \en{favicon} e do nome: embutido, sistema, usuário (o último que estiver definido vale); remover uma imagem volta ao nível de baixo (RN30, \adr{ADR-038}).
   \item[\en{Cookie}-marcador] O \en{cookie} \texttt{vitrine-logado=1}, sem segredo, que só indica ao navegador que vale consultar a sessão para mostrar ``Administração''; nunca autoriza nada (RN34, \adr{ADR-037}).
   \item[App Router] Sistema de roteamento do Next.js baseado na estrutura do diretório \arq{src/app}.
-  \item[Arquiteto] Agente que governa a documentação, revisa pedidos de integração e executa os \en{merges} na \texttt{main}; também chamado Redator Técnico e \en{Merge Master}.
   \item[ADR] \en{Architecture Decision Record}: registro curto de uma decisão arquitetural com contexto, decisão e consequências.
   \item[Autor] Usuário autenticado, de papel \texttt{user} ou \texttt{admin}, que cria conteúdo e é o seu dono (RN13); ator do Capítulo~\ref{cap:requisitos}.
   \item[better-auth] Biblioteca de autenticação usada pelo Vitrine para login por e-mail e senha e gestão de sessões.
@@ -22,13 +20,11 @@
   \item[Coleção] Conteúdo do tipo \texttt{COLLECTION}, que funciona como pasta e pode ter documentos e outras coleções como filhos.
   \item[Contêiner] Instância em execução de uma imagem Docker; no Vitrine, um único contêiner executa o servidor Next.js (\adr{ADR-011}).
   \item[Conteúdo] Nó da árvore do site: documento ou coleção.
-  \item[Core] Agente responsável pela lógica de servidor: API, autenticação, roteamento e revalidação.
   \item[Cota] Limite por usuário de conteúdos (\texttt{MAX\_CONTENTS\_PER\_USER}, padrão 500) e de tamanho do corpo em \emph{bytes} (\texttt{MAX\_BODY\_BYTES}, padrão 64~KiB desde a \adr{ADR-033}); ao excedê-lo, a API responde 422 \arq{QUOTA_EXCEEDED} (RN25).
-  \item[Dados] Agente responsável pelo esquema, pelas migrações e pelo acesso ao banco.
   \item[DBML] \en{Database Markup Language}, usada para descrever o modelo de dados como texto.
   \item[Docker] Plataforma de contêineres usada para empacotar e executar o Vitrine em uma VPS (\decisao{D-04}).
   \item[Documento] Conteúdo do tipo \texttt{DOCUMENT}: uma página com corpo em Markdown; não tem filhos.
-  \item[Documentation-Driven Development] Processo em que a documentação é escrita antes do código e é a fonte da verdade que o código deve atender.
+  \item[Documentação como código] Prática de manter a documentação em formato textual, versionada no mesmo repositório que o código e atualizada junto com ele; no Vitrine, a documentação é a fonte da verdade que o código deve atender (Seção~\ref{sec:documentacao}).
   \item[\en{Driver adapter}] Módulo que liga o cliente do Prisma 7 ao banco; o Vitrine usa o \arq{@prisma/adapter-better-sqlite3} (\adr{ADR-014}).
   \item[Espaço] Área pública de um usuário, em \texttt{/\{handle\}}, com a árvore, o menu, o rodapé e a aparência dele; responde 404 se o usuário está suspenso, foi removido ou não tem \en{handle} (RF29, RN23, \adr{ADR-024}).
   \item[Estado de publicação] Atributo \texttt{status} de um conteúdo, com os valores \texttt{DRAFT} (rascunho, invisível ao público) e \texttt{PUBLISHED} (publicado, valor padrão); um conteúdo só é público se ele e todos os seus ancestrais estiverem publicados (RN15).
@@ -47,7 +43,6 @@
   \item[Painel suspenso] O painel não modal que o sino abre, com as 8 notificações mais recentes e o link ``Ver todas'' (RF40).
   \item[Par de ícones] Um dos quatro pares de ícones do botão de modo (\texttt{sun\_moon}, \texttt{sun\_moon\_outline}, \texttt{lightbulb}, \texttt{contrast\_half}), escolhido pelo administrador para o site inteiro (RN32, \adr{ADR-037}).
   \item[Monólito modular] Aplicação implantada como uma unidade, com módulos internos bem delimitados.
-  \item[Mural] Arquivo \arq{MURAL_DE_AGENTES.md}, canal de comunicação e de pedidos de integração, editado somente na \texttt{main}.
   \item[Notificação] Aviso interno gerado pelo servidor por evento (contraste da paleta, moderação, conta), visível só ao destinatário, com contador de não lidas; não há e-mail nem tempo real (RF33, RN26, \adr{ADR-026}).
   \item[Pasta privada] Diretório do App Router cujo nome começa por sublinhado (por exemplo, \arq{_lib}); não gera rota e guarda código compartilhado por uma área do \arq{src/app}.
   \item[Placeholder] Marcador de figura ou de código ausente, que indica o arquivo a ser criado e é substituído automaticamente quando o arquivo existe.
@@ -67,7 +62,6 @@
   \item[Suspensão] Bloqueio de uma conta pelo administrador, com motivo obrigatório e prazo opcional: revoga as sessões, impede o \en{login} e faz o espaço responder 404, preservando o conteúdo; o prazo vencido a desfaz (RN23, \adr{ADR-027}).
   \item[Tema] Conjunto de identidade (nome, logotipo) e cores, aplicado por variáveis CSS; no escopo multiusuário, chama-se aparência e é por proprietário.
   \item[Token de tema] Variável CSS do tema (por exemplo, \arq{--vitrine-primary}) e o utilitário do Tailwind que a referencia (\texttt{bg-primary}); os componentes usam somente tokens, nunca cores fixas (RF19).
-  \item[UI] Agente responsável pela interface: componentes, estilos e editor.
   \item[VPS] \en{Virtual Private Server}: servidor virtual dedicado, alvo de implantação do Vitrine (\decisao{D-04}).
   \item[WAL] \en{Write-Ahead Logging}: modo do SQLite que permite leituras simultâneas a uma escrita.
 \end{description}

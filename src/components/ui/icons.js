@@ -352,7 +352,7 @@ export function ContactCardIcon(props) {
   );
 }
 
-// Notificações e menu do painel (A-015, etapa 4): o sino, a gravidade (informação, aviso, crítico)
+// Notificações e menu do painel: o sino, a gravidade (informação, aviso, crítico)
 // e os ícones das seções. Sempre acompanham um texto visível.
 
 /** @param {{ className?: string }} props */
@@ -444,7 +444,7 @@ export function KeyIcon(props) {
   );
 }
 
-// Árvore do conteúdo (A-015, etapa 5a): tipo do nó e ações de cada linha. Sempre acompanham um
+// Árvore do conteúdo: tipo do nó e ações de cada linha. Sempre acompanham um
 // texto visível ou um nome acessível no botão que os contém.
 
 /** Subir entre os irmãos. @param {{ className?: string }} props */

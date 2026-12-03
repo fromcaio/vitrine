@@ -1,4 +1,4 @@
-// O worker valida o pipeline COMPLETO do renderizador (A-022, item 5; ADR-033): as mutações do Arquiteto que
+// O worker valida o pipeline COMPLETO do renderizador (ADR-033): as mutações que
 // tiravam do worker os plugins do remark ou do rehype não derrubavam nenhum teste, porque as entradas hostis
 // eram caras "em qualquer pipeline" e a recusa dependia da máquina. Aqui a prova não depende dela:
 //  1. ESTRUTURA: o processador do worker (`createProcessor`) é, junta por junta, o `remark-parse`, os plugins do

@@ -1,4 +1,4 @@
-// Rotas de notificações (A-014 Parte 2, item 2; RF33, RN19, RN26, ADR-026; CT50, parte do servidor):
+// Rotas de notificações (RF33, RN19, RN26, ADR-026; CT50, parte do servidor):
 // cada usuário, inclusive o administrador, vê, marca e dispensa SÓ as suas; a de outro usuário
 // responde 404; o texto sai em português, montado a partir de `type` e `data`. better-auth real
 // sobre o banco temporário.

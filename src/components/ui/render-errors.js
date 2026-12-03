@@ -1,4 +1,4 @@
-// Mensagens das duas recusas novas da gravação de texto (ADR-033; A-021): o texto que o
+// Mensagens das duas recusas novas da gravação de texto (ADR-033): o texto que o
 // *pipeline* de renderização não processa a tempo (422 `CONTENT_TOO_COMPLEX`) e a fila de validação
 // cheia (503 `BUSY`, com `Retry-After`). Em português, num só lugar, para o editor e o formulário do
 // portal dizerem a mesma coisa. Módulo sem React.

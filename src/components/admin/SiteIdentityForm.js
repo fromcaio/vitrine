@@ -1,8 +1,8 @@
-// Identidade visual do SISTEMA (D-41; RF18, RF19, RF24, RF35, M18, M23, A-027, A-028): nome, descrição,
+// Identidade visual do SISTEMA (D-41; RF18, RF19, RF24, RF35, M18, M23): nome, descrição,
 // logotipo e favicon (envio de imagem), a barra superior (`showLogo`, `showName`), o par de ícones do
 // botão de modo e as duas paletas, com pré-visualização nos dois modos, e, depois, o rodapé do site
-// (outro formulário, com gravação própria). É o alvo "sistema" de `/admin/aparencia` (só o administrador; a
-// página é do Core). Envia `PUT /api/configuration`. O texto do portal e o diretório são do
+// (outro formulário, com gravação própria). É o alvo "sistema" de `/admin/aparencia` (só o administrador).
+// Envia `PUT /api/configuration`. O texto do portal e o diretório são do
 // `PortalSettingsForm`. Invólucro do `SiteAppearanceForm`, que o compartilha com o `AppearanceForm`.
 import { FooterLinksSection } from "./FooterLinksSection";
 import { SiteAppearanceForm } from "./SiteAppearanceForm";

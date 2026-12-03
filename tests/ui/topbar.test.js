@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-// Barra superior (A-027, item 10 do épico v1; D-34, ADR-037): `showLogo` e `showName` na Navbar, no
+// Barra superior (D-34, ADR-037): `showLogo` e `showName` na Navbar, no
 // cabeçalho do painel e no cartão do login (as três combinações, o logo ANTES do nome, o logo
 // embutido `DefaultLogo` quando não há imagem); o nome do site no painel leva a `/`; o botão de modo
 // entra no painel; o título do diretório (D-38).

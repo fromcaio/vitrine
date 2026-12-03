@@ -3,8 +3,7 @@
 %% ===================================================================================
 %% Este arquivo é a RAIZ do documento. Ele é a "Fonte da Verdade" textual do projeto:
 %% a especificação (requisitos, arquitetura, modelo de dados, API) vive aqui e nos
-%% diagramas de doc/diagrams/src/. Quem edita: o agente Arquiteto / Redator Técnico.
-%% Fluxo completo: ver CLAUDE.md, ARQUITETO.md e DESENVOLVEDORES.md na raiz do repo.
+%% diagramas de doc/diagrams/src/. É mantido pelo autor junto com o código.
 %%
 %% Base: classe abntex2 (layout, sumário e apêndices). Compilação:  latexmk -pdf main.tex
 %%   (ou `bash doc/tex/build-isolado.sh`). NÃO é necessário -shell-escape.
@@ -38,7 +37,7 @@
 
 \usepackage[num]{abntex2cite} % Citações numéricas
 
-% Macros do projeto: figuras com placeholder, pendências por agente, selos de status.
+% Macros do projeto: figuras com placeholder, pendências, selos de status.
 % Troque [rascunho] por [final] na versão de entrega: pendências somem e figura ausente vira erro.
 \usepackage[rascunho]{vitrine}
 
@@ -60,7 +59,7 @@
     \vspace{0.4cm}
     {\large Plataforma de publicação de conteúdo científico e didático\par}
     \vfill
-    {\large Engenheiro Chefe: \imprimirautor\par}
+    {\large Autor: \imprimirautor\par}
     \vspace{0.3cm}
     {\large Licença de código: MIT\par}
     \vspace{0.3cm}
@@ -79,7 +78,7 @@
     pdfauthor={\@author},
     pdfsubject={Especificação de requisitos, arquitetura e verificação do Vitrine},
     pdfcreator={LaTeX com abnTeX2},
-    pdfkeywords={CMS; Next.js; SQLite; Markdown; Documentation-Driven Development; arquitetura de software},
+    pdfkeywords={CMS; Next.js; SQLite; Markdown; documentação como código; arquitetura de software},
     colorlinks=true,
     linkcolor=hyperlinkblue,
     citecolor=hyperlinkblue,

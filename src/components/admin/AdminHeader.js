@@ -1,5 +1,5 @@
 // Barra superior do painel (M10, M19): a marca do site (logo e/ou nome, D-34), que leva ao site
-// (`/`), o sino de notificações (se o Core o liga), o botão de modo claro/escuro (ADR-036), o usuário
+// (`/`), o sino de notificações (se a camada de aplicação o liga), o botão de modo claro/escuro (ADR-036), o usuário
 // autenticado e o encerramento da sessão (RF20; o botão também apaga os rascunhos locais do editor e o
 // cookie-marcador, em SignOutForm). A cor secundária é a da estrutura, com o texto `on-secondary` do
 // modo (Cap. 5 §5.9). Em telas estreitas, o nome e o e-mail descem para uma segunda linha (RNF06).
@@ -19,7 +19,7 @@ import { SignOutForm } from "./SignOutForm";
  * @param {boolean} [props.modeToggle] mostra o botão de modo claro/escuro (padrão)
  * @param {{ name: string, email: string }} props.user usuário da sessão, já validada no servidor
  * @param {() => Promise<void>} props.signOutAction Server Function que encerra a sessão
- * @param {import("react").ReactNode} [props.notificationBell] o sino (`NotificationBell`), que o Core
+ * @param {import("react").ReactNode} [props.notificationBell] o sino (`NotificationBell`), que a camada de aplicação
  *   monta com o contador lido no servidor; sem ele, a barra não tem o sino
  */
 export function AdminHeader({
@@ -42,7 +42,7 @@ export function AdminHeader({
         <span className="shrink-0 text-sm">Painel</span>
       </Link>
       {notificationBell}
-      {/* O botão traz o próprio fundo neutro, como na barra do espaço (P-024, item 3). */}
+      {/* O botão traz o próprio fundo neutro, como na barra do espaço. */}
       {modeToggle ? <ColorModeToggle iconPair={modeIconPair} /> : null}
       <div className="order-last w-full min-w-0 text-sm sm:order-none sm:w-auto sm:max-w-xs sm:text-right">
         <p className="truncate font-medium">{user.name}</p>

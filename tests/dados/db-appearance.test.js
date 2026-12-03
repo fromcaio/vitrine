@@ -1,4 +1,4 @@
-// Integração: aparência por dono e configuração do site em src/lib/db.js (M15, épico v1; RN08, RN17,
+// Integração: aparência por dono e configuração do site em src/lib/db.js (M15, M21; RN08, RN17,
 // RN27; ADR-025, ADR-028, ADR-031, ADR-038). Nulo na aparência = herda o site: a leitura de quem não
 // tem linha devolve nulos sem escrever, e a aparência efetiva mescla o usuário sobre o site.
 import { beforeEach, describe, expect, it } from "vitest";
@@ -162,7 +162,7 @@ describe("db.js: aparência por dono", () => {
       expect([limpa.primaryColor, limpa.secondaryColor, limpa.accentColor]).toEqual([null, null, null]);
     });
 
-    it("ignora chaves desconhecidas, as do portal e as removidas pelo épico", async () => {
+    it("ignora chaves desconhecidas, as do portal e as que saíram do esquema", async () => {
       const ana = await createUser("ana");
 
       const linha = await updateAppearance(

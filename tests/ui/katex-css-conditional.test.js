@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-// P-032 (RNF02): a folha do KaTeX só vai a quem tem fórmula. O MarkdownRenderer não a importa; o MathStyles (Componente
+// RNF02: a folha do KaTeX só vai a quem tem fórmula. O MarkdownRenderer não a importa; o MathStyles (Componente
 // Cliente) a pede depois da hidratação, e só quando o texto tem fórmula; a leitura de documentos e a pré-visualização
 // do editor a importam por conta própria (para a matemática nunca aparecer sem estilo ali).
 import fs from "node:fs";

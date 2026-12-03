@@ -3,18 +3,18 @@
 // Figura: fig:er-vitrine (doc/tex/capitulos/cap5_arquitetura.tex, Apêndice A)
 //
 // Espelha prisma/schema.prisma (Prisma 7 + SQLite + better-auth).
-// REGRA: se o agente Dados alterar prisma/schema.prisma, o Arquiteto atualiza
-// este arquivo e o Apêndice A (dicionário de dados) ao integrar o merge.
+// REGRA: toda alteração em prisma/schema.prisma é acompanhada da atualização
+// deste arquivo e do Apêndice A (dicionário de dados).
 //
 // Base histórica: doc/ref/er.dbml (Relatório de IC: users, contents, configurations).
 // Diferenças: (1) tabelas de autenticação do better-auth (user, session, account,
 // verification) no lugar da tabela "users" genérica do Auth.js; (2) nomes de coluna
 // em camelCase, exatamente como os campos do Prisma (o relatório de IC usava snake_case).
-// Atualizado após o merge M-001 (2026-09-30), decisões do Engenheiro Chefe:
+// Primeira versão (decisões iniciais):
 //   - D-15: enum ContentStatus (DRAFT | PUBLISHED, padrão PUBLISHED) em contents.status;
-//   - D-19: seis links sociais opcionais do rodapé em configurations;
+//   - D-19: seis links sociais opcionais do rodapé em configurations (substituídos depois);
 //   - D-01: o nome oficial do projeto é "Vitrine".
-// MODELO MULTIUSUÁRIO (ADR-023 a ADR-028 e ADR-031; módulo M15, integrado no merge M-012, 2026-10-04):
+// MODELO MULTIUSUÁRIO (ADR-023 a ADR-028 e ADR-031; módulo M15):
 //   - user ganha role, banned, banReason, banExpires, handle e mustChangePassword;
 //   - session ganha impersonatedBy (plugin admin, sem uso);
 //   - contents: dono único por árvore (FK composta), índice parcial da raiz por dono;
@@ -22,7 +22,7 @@
 //   - tabelas novas: appearances (uma por usuário) e notifications;
 //   - padrões das cores: ADR-031 (clara) e Cap. 5 §5.9 (noturna).
 // Espelha prisma/schema.prisma e a migração 20261004120000_multiusuario.
-// ÉPICO V1 (INTEGRADO; A-025, A-026, ADR-034, ADR-035 e ADR-038; merge M-039, 08/10/2026): este arquivo
+// IMAGENS, RODAPÉ E APARÊNCIA (ADR-034, ADR-035 e ADR-038): este arquivo
 // espelha o prisma/schema.prisma e a migração 20261008120000_epico_v1_midia_rodape.
 //   - tabelas novas: images (BLOB reencodado) e footer_links (rodapé por ícones);
 //   - user ganha avatarImageId; configurations e appearances trocam logoUrl/faviconUrl por
@@ -52,7 +52,7 @@ Table user {
   banExpires timestamp [note: 'Fim da suspensão; vencido, a conta volta sozinha']
   handle varchar [unique, note: 'Identificador público do espaço (RN20); nulo até o administrador defini-lo']
   mustChangePassword boolean [not null, default: false, note: 'Troca de senha obrigatória (RN21)']
-  avatarImageId varchar [unique, note: 'Avatar (D-37, épico v1); SetNull; sai com a conta']
+  avatarImageId varchar [unique, note: 'Avatar (D-37); SetNull; sai com a conta']
   createdAt timestamp [not null, default: `now()`]
   updatedAt timestamp [not null, note: '@updatedAt']
 }
@@ -150,7 +150,7 @@ Table configurations {
   homeBody text [note: 'Texto do portal, em Markdown']
   directoryEnabled boolean [not null, default: true, note: 'Liga o diretório de espaços']
 
-  // Mídia e barra superior (épico v1; D-30, D-34): substituem logoUrl e faviconUrl.
+  // Mídia e barra superior (D-30, D-34): substituem logoUrl e faviconUrl.
   // Nulo = padrão embutido (logo genérico, favicon neutro, ADR-038).
   logoImageId varchar [note: 'Logo do site; SetNull']
   faviconImageId varchar [note: 'Favicon do site; SetNull']
@@ -162,7 +162,7 @@ Table configurations {
   directoryTitle varchar [not null, default: 'Espaços', note: '1 a 40 caracteres']
 
   // Os seis links sociais do rodapé (RF24, D-19) foram REMOVIDOS: viram linhas de
-  // footer_links (ownerId nulo), pela migração do épico v1 (ADR-035).
+  // footer_links (ownerId nulo), pela migração de imagens e rodapé (ADR-035).
 
   updatedAt timestamp [not null]
 }
@@ -262,7 +262,7 @@ Table notifications {
 // ////////////////////////////////////////////////////////
 // RELAÇÕES (como em prisma/schema.prisma; migração 20261001034824_init)
 // Cascata em session, account e no auto-relacionamento de contents;
-// Restrict no autor do conteúdo (M-002, RNF10).
+// Restrict no autor do conteúdo (RNF10).
 // ////////////////////////////////////////////////////////
 Ref: session.userId > user.id [delete: cascade]
 Ref: account.userId > user.id [delete: cascade]

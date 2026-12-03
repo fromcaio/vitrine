@@ -1,10 +1,10 @@
 // Revalidação por espaço nas rotas (RN10, ADR-030; Cap. 5 §5.7.2): junta as consultas de dados
-// (`getPublicPaths`, do Dados) às regras de `src/lib/revalidate.js`. O fluxo de toda escrita é o
+// (`getPublicPaths`, da camada de dados) às regras de `src/lib/revalidate.js`. O fluxo de toda escrita é o
 // mesmo: `captureSpace` ANTES (os caminhos que existem agora), a escrita, e uma das funções
 // `revalidate*` DEPOIS (que captura os caminhos novos e invalida a união). Renomear ou mover deixa em
 // cache o HTML antigo, por isso os caminhos de antes também contam.
 //
-// Evento estrutural = ESPAÇO INTEIRO do dono (A-014 3a, item 1; ADR-030): a `sidebar` de cada página
+// Evento estrutural = ESPAÇO INTEIRO do dono (ADR-030): a `sidebar` de cada página
 // lista a árvore inteira e a coleção redireciona ao primeiro documento publicado (RN14), então toda
 // página do espaço muda. Só o corpo invalida só a página do documento.
 //

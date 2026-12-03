@@ -1,5 +1,5 @@
 // Apoio ao painel para as notificações (RF33, RN19, RN26, ADR-026): a primeira página da lista, lida no
-// servidor com a MESMA forma de `GET /api/notifications` (o `NotificationList` da UI recebe o corpo da
+// servidor com a MESMA forma de `GET /api/notifications` (o `NotificationList` da interface recebe o corpo da
 // resposta em `initial`). Pasta privada do App Router: não gera rota.
 import { countUnread, listNotifications } from "@/lib/db";
 import { publicNotification } from "../../api/_lib/notifications";

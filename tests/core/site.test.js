@@ -1,8 +1,8 @@
-// src/app/_lib/site.js (M11, parte do Core): leitura tolerante da configuração, variáveis CSS
+// src/app/_lib/site.js (M11, parte da camada de aplicação): leitura tolerante da configuração, variáveis CSS
 // do tema e nome e descrição do site. Usa o SQLite temporário do setup; não lê o .env.
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-// A função real do Dados continua em uso; o espião só permite contar as chamadas e simular falha.
+// A função real da camada de dados continua em uso; o espião só permite contar as chamadas e simular falha.
 vi.mock("@/lib/db", async (importOriginal) => {
   const actual = await importOriginal();
   return { ...actual, getConfiguration: vi.fn(actual.getConfiguration) };
@@ -136,7 +136,7 @@ describe("siteMetadata", () => {
   });
 });
 
-describe("mediaUrlOf: só um identificador com a forma de um id entra na URL de /media (A-029, P-020)", () => {
+describe("mediaUrlOf: só um identificador com a forma de um id entra na URL de /media", () => {
   it.each(["abc123", "A", "a-b_C-9", "x".repeat(64), "0123456789"])("%s: /media/<id>", (id) => {
     expect(mediaUrlOf(id)).toBe(`/media/${id}`);
   });
@@ -164,7 +164,7 @@ describe("mediaUrlOf: só um identificador com a forma de um id entra na URL de 
   });
 });
 
-describe("faviconMetadata e o favicon enviado em siteMetadata (A-029)", () => {
+describe("faviconMetadata e o favicon enviado em siteMetadata", () => {
   it("com a imagem: o icons PNG 64x64 em /media/<id>; sem imagem ou com id inválido: nada (vale o favicon.ico de reserva)", () => {
     expect(faviconMetadata("abc123")).toEqual({ icons: { icon: [{ url: "/media/abc123", type: "image/png", sizes: "64x64" }] } });
     expect(siteMetadata({ faviconImageId: "abc123" }).icons).toEqual({ icon: [{ url: "/media/abc123", type: "image/png", sizes: "64x64" }] });

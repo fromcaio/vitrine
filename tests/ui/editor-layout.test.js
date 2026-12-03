@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-// P-024, item 8: o bloco de edição (a barra de ferramentas, o espaço entre ela e o texto, e o texto) e a
+// O bloco de edição (a barra de ferramentas, o espaço entre ela e o texto, e o texto) e a
 // pré-visualização têm EXATAMENTE a mesma altura. O que o jsdom consegue afirmar é o leiaute: a mesma classe de
 // altura nos dois lados, o texto com `flex-1 min-h-0` (ocupa o que a barra deixa, qualquer que seja a altura
 // dela), sem `resize-y` (desfaria a igualdade), e as dicas, o erro e o aviso de http:// FORA do bloco. As alturas

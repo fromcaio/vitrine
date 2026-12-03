@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-// Sino de notificações (RF33, RNF05; CT50, parte da UI): rótulo acessível com o contador, anúncio do
+// Sino de notificações (RF33, RNF05; CT50, parte da interface): rótulo acessível com o contador, anúncio do
 // aumento em aria-live, e a atualização leve (evento da lista, volta do foco, consulta periódica que
 // para com a aba oculta). O relógio é simulado; a API é um fetch simulado.
 import { act, cleanup, render, screen } from "@testing-library/react";

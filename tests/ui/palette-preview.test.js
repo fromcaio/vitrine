@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-// A pré-visualização da aparência (RF18, RF19, RF24, RF29; P-030): o cabeçalho, a sidebar da coleção EXPANDIDA
+// A pré-visualização da aparência (RF18, RF19, RF24, RF29): o cabeçalho, a sidebar da coleção EXPANDIDA
 // (cerca de 80% da largura), a faixa vazia do fundo do conteúdo (cerca de 20%) e o rodapé com ícones de exemplo,
 // tudo dentro de um `inert`; sem conteúdo de exemplo (o bloco de título, parágrafo e botão saiu). A sidebar da
 // amostra é a REAL (`Sidebar` com `preview`): os estilos vêm da mesma fonte.

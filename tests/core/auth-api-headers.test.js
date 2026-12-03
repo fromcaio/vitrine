@@ -1,4 +1,4 @@
-// Critério de aceite da A-014: "nenhuma rota chama auth.api.* sem headers" (ADR-029, item 1). Chamado
+// Critério de aceite: "nenhuma rota chama auth.api.* sem headers" (ADR-029, item 1). Chamado
 // sem `headers`, o `auth.api.*` do better-auth NÃO verifica a sessão nem a permissão: é a porta de
 // serviço do servidor. Só o bootstrap (`admin:create`, `admin:reset-password`) o faz, e por isso usa o
 // adaptador interno em src/lib/auth.js. Este teste lê o código-fonte e falha se uma chamada de
@@ -38,7 +38,7 @@ export function authApiCalls(source) {
   return calls;
 }
 
-describe("auth.api.* sempre com os headers do pedido (A-014, critério de aceite)", () => {
+describe("auth.api.* sempre com os headers do pedido (critério de aceite)", () => {
   const files = sourceFiles(path.join(projectRoot, "src")).filter((file) => !file.includes(`${path.sep}components${path.sep}`));
 
   it("o leitor de chamadas acha o que procura (controle do próprio teste)", () => {

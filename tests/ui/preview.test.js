@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-// A pré-visualização com orçamento (A-023; ADR-033): oculta não renderiza, visível renderiza depois de uma
+// A pré-visualização com orçamento (ADR-033): oculta não renderiza, visível renderiza depois de uma
 // pausa, o texto hostil nunca chega ao renderizador, e o texto comum renderiza. Worker de mentira e relógio
 // simulado; o MarkdownRenderer é trocado por um que mostra o texto que recebeu e conta as renderizações.
 import { act, cleanup, render, screen } from "@testing-library/react";

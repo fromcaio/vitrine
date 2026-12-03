@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 // Botão "Sair" do painel (RF20) e seletor de estado de publicação (RF26): o primeiro apaga os
-// rascunhos locais do editor ao sair (A-010, nota 10); o segundo é reutilizado pela árvore (M10).
+// rascunhos locais do editor ao sair; o segundo é reutilizado pela árvore (M10).
 import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";

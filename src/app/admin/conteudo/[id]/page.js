@@ -1,4 +1,4 @@
-// Página de edição de um documento (P-012, R-007; RN18, RN19; CT19, CT20, CT53): monta o editor da UI com
+// Página de edição de um documento (RN18, RN19; CT19, CT20, CT53): monta o editor da interface com
 // o conteúdo do servidor. O dono é conferido ANTES de renderizar (outro dono, inexistente ou coleção:
 // 404), e a página entrega ao editor a `version` (o `updatedAt` do que foi aberto), com a qual o
 // `PATCH` detecta a edição concorrente (409 `VERSION_CONFLICT`).

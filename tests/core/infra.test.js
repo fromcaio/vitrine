@@ -139,11 +139,11 @@ describe("next.config.mjs", () => {
     expect(nextConfig).not.toHaveProperty("output");
   });
 
-  it("desliga o otimizador /_next/image (o projeto não usa next/image; RNF03, P-023)", () => {
+  it("desliga o otimizador /_next/image (o projeto não usa next/image; RNF03)", () => {
     expect(nextConfig.images).toEqual({ unoptimized: true });
   });
 
-  it("não deixa o next dev criar o AGENTS.md (o CLAUDE.md é mantido à mão; P-022)", () => {
+  it("não deixa o next dev criar arquivos de instruções para assistentes de código", () => {
     expect(nextConfig.agentRules).toBe(false);
   });
 });

@@ -1,6 +1,6 @@
 "use client";
 
-// Estado e envio dos formulários de aparência e de configuração (RF18, RF31, D-40, D-41; M18, A-027):
+// Estado e envio dos formulários de aparência e de configuração (RF18, RF31, D-40, D-41; M18):
 // o que o `SiteAppearanceForm` (aparência do usuário e identidade do sistema) e o `PortalSettingsForm`
 // (portal) têm em comum. O rascunho, os erros por campo, o aviso antes de sair com alterações, o envio
 // PARCIAL por `fetch` (`PUT /api/appearance` ou `PUT /api/configuration`; envelope `{ data, warnings }`,
@@ -9,7 +9,7 @@
 //
 // Por que o `router.refresh()`: o layout do painel PERSISTE entre as navegações do cliente (e traz a
 // cor do SISTEMA, ADR-030); sem ele, a paleta salva só aparece no painel depois de recarregar a
-// página (defeito do item 6, medido em A-027). Em qualquer erro, o rascunho fica na tela. A validação
+// página. Em qualquer erro, o rascunho fica na tela. A validação
 // do servidor é a autoridade (RF21): a daqui só avisa antes.
 import { useRouter } from "next/navigation";
 import { useEffect, useId, useState } from "react";

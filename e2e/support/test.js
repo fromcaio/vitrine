@@ -4,7 +4,7 @@
 //
 // A guarda cobre a fixture `page` E os contextos de navegador que o spec abre por conta própria (sessões de
 // donos diferentes, duas abas): quem precisa de um contexto novo o cria com `newGuardedContext(browser, ...)`,
-// nunca com `browser.newContext(...)` (A-021, item 5; R-022), e as violações dele entram na mesma lista.
+// nunca com `browser.newContext(...)`, e as violações dele entram na mesma lista.
 import { expect, test as base } from "@playwright/test";
 
 /** Mensagens de console do Chromium sobre a CSP começam assim ("Refused to ..."/"Content Security Policy..."). */

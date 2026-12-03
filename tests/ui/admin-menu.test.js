@@ -29,7 +29,7 @@ describe("menuFor: o menu por papel e por senha provisória", () => {
     expect(labels(menuFor({ role: "user" }))).toEqual(["Visão geral", "Conteúdo", "Página inicial", "Aparência", "Notificações", "Perfil", "Trocar a senha"]);
   });
 
-  it("o administrador acrescenta só Usuários, ao fim (P-032: Configurações virou a Página inicial, de todos os papéis)", () => {
+  it("o administrador acrescenta só Usuários, ao fim (Configurações virou a Página inicial, de todos os papéis)", () => {
     expect(labels(menuFor({ role: "admin" }))).toEqual([
       "Visão geral", "Conteúdo", "Página inicial", "Aparência", "Notificações", "Perfil", "Trocar a senha", "Usuários",
     ]);
@@ -48,7 +48,7 @@ describe("menuFor: o menu por papel e por senha provisória", () => {
     expect(menuFor({ mustChangePassword: true })[0].href).toBe("/admin/senha");
   });
 
-  it("Usuários é só do administrador; a Página inicial é de todos os papéis (P-032)", () => {
+  it("Usuários é só do administrador; a Página inicial é de todos os papéis", () => {
     expect(NAV_ITEMS.filter((item) => item.adminOnly).map((item) => item.href)).toEqual(["/admin/usuarios"]);
     expect(NAV_ITEMS.find((item) => item.href === "/admin/pagina-inicial")).toMatchObject({ label: "Página inicial" });
     expect(NAV_ITEMS.find((item) => item.href === "/admin/pagina-inicial")?.adminOnly).toBeUndefined();
@@ -97,7 +97,7 @@ describe("AdminSidebar", () => {
     expect(DEFAULT_AVAILABLE_PATHS).toEqual(["/admin", "/admin/senha"]);
   });
 
-  it("availablePaths liga os itens que o Core já entregou", () => {
+  it("availablePaths liga só os itens da lista", () => {
     render(<AdminSidebar role="admin" availablePaths={["/admin", "/admin/aparencia", "/admin/notificacoes", "/admin/pagina-inicial"]} />);
     const side = navs()[1];
     for (const [name, href] of [["Aparência", "/admin/aparencia"], ["Notificações", "/admin/notificacoes"], ["Página inicial", "/admin/pagina-inicial"]]) {
@@ -155,7 +155,7 @@ describe("AdminShell", () => {
     expect(screen.getByRole("link", { name: "Pular para o conteúdo" }).getAttribute("href")).toBe("#conteudo-principal");
   });
 
-  it("o sino fica na barra superior quando o Core o passa", () => {
+  it("o sino fica na barra superior quando a camada de aplicação o passa", () => {
     shell();
     expect(within(screen.getByRole("banner")).getByTestId("sino")).toBeTruthy();
   });

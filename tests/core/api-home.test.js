@@ -1,4 +1,4 @@
-// A página inicial editável na API (P-033; M26, ADR-040; RF42, RF43, RN35, RN36, RN37; CT72, CT74, CT75):
+// A página inicial editável na API (M26, ADR-040; RF42, RF43, RN35, RN36, RN37; CT72, CT74, CT75):
 // `GET` e `PUT /api/home` (o dono, de qualquer papel), `homeStatus` em `PUT /api/configuration` (o sistema) e a
 // moderação em `/api/users/:id/home` (`PATCH` despublica, `DELETE` apaga o texto; motivo, notificação na mesma
 // transação, 403 sobre a própria página, 404, 405). better-auth real sobre o banco temporário; o worker de

@@ -1,4 +1,4 @@
-// Aparência, configuração e portal pela interface, sobre a aplicação de PRODUÇÃO (A-014 Parte 3c, itens 1 e
+// Aparência, configuração e portal pela interface, sobre a aplicação de PRODUÇÃO (itens 1 e
 // 2; RF18, RF31, RN19, RN25; CT23, CT24, CT44): o dono salva a aparência dele (aviso por modo, a
 // notificação CONTRAST, o espaço dele regenerado sem tocar o de outro dono); o administrador salva a
 // configuração e o portal regenera (o texto do portal agora é de /admin/pagina-inicial, ADR-040); o usuário comum
@@ -142,7 +142,7 @@ test.describe.serial("aparência, configuração e portal", () => {
     }
   });
 
-  test("R-016: o portal tem a rede de segurança de 60 s (a regeneração sem PUT depois do prazo)", async ({ request }) => {
+  test("o portal tem a rede de segurança de 60 s (a regeneração sem PUT depois do prazo)", async ({ request }) => {
     const response = await request.get("/");
 
     expect(response.status()).toBe(200);

@@ -1,4 +1,4 @@
-// Cópia de segurança consistente e verificada do banco SQLite (RNF10; A-019). Funciona com o
+// Cópia de segurança consistente e verificada do banco SQLite (RNF10). Funciona com o
 // servidor no ar (o banco roda em WAL): lê o banco SOMENTE para leitura e gera a cópia com
 // `VACUUM INTO`, que enxerga um instantâneo coerente (ver src/lib/backup.js).
 //

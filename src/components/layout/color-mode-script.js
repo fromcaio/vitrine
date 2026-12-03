@@ -1,6 +1,6 @@
 // Modo de cor do leitor (RF32, RN27, ADR-036; Cap. 5 §5.9, Código do script do modo): o cookie
 // `vitrine-modo` e o script inline do <head>, que aplica a classe .dark ao <html> antes da primeira
-// pintura. Módulo sem React nem DOM: o layout raiz (Core) importa o script e o injeta; o seletor
+// pintura. Módulo sem React nem DOM: o layout raiz importa o script e o injeta; o seletor
 // (ColorModeToggle) importa o nome do cookie e as funções de leitura e de escrita.
 //
 // Só há dois modos, claro e escuro (D-33): sem "automático". A primeira visita, sem cookie, é CLARA.

@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-// O link do login nos avisos de 401 (A-015, etapa 4, acertos): os três formulários usam o <Link> do
+// O link do login nos avisos de 401 (acertos): os três formulários usam o <Link> do
 // Next, e não um <a href="/login"> (a regra no-html-link-for-pages). O <Link> faz a navegação do
 // cliente: a página muda e o componente é desmontado, o que descarta o estado (as senhas digitadas).
 // Aqui o `next/link` é trocado por um marcador, para provar QUEM renderiza o link; a navegação de

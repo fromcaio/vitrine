@@ -1,4 +1,4 @@
-// Contraste dos componentes novos da A-028 (RNF05; WCAG 1.4.3 e 1.4.11) nos DOIS modos, medido sobre os
+// Contraste das cores dos componentes (RNF05; WCAG 1.4.3 e 1.4.11) nos DOIS modos, medido sobre os
 // tokens reais de `globals.css`: texto de 4,5:1 e bordas e controles de 3:1. As pares são as que os
 // componentes usam (as classes `bg-*`, `text-*` e `border-*` do Tailwind mapeiam para os tokens).
 import { readFileSync } from "node:fs";

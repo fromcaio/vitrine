@@ -1,11 +1,11 @@
 "use client";
 
 // Pré-visualização do editor (M09; RF08, CT19): usa o MESMO MarkdownRenderer da página pública,
-// de modo que o autor vê o que o leitor verá. O componente é carregado sob demanda (A-010, nota
+// de modo que o autor vê o que o leitor verá. O componente é carregado sob demanda (nota
 // 14): ele traz o processador de Markdown, o KaTeX e o realce de código, cerca de 172 kB
 // comprimidos, e só esta página precisa deles; o resto do editor fica interativo antes.
 //
-// ORÇAMENTO (A-023; ADR-033): um texto hostil congelaria a aba do próprio autor, então a pré-visualização
+// ORÇAMENTO (ADR-033): um texto hostil congelaria a aba do próprio autor, então a pré-visualização
 // (1) não renderiza nada enquanto está OCULTA, (2) só renderiza depois de uma PAUSA na digitação e (3) só
 // renderiza o texto que um worker, fora da thread principal, processou dentro de um orçamento curto
 // (`usePreviewBudget`). O que estoura o orçamento mostra "A pré-visualização não está disponível: o texto é
@@ -37,7 +37,7 @@ const MarkdownRenderer = dynamic(
  */
 export function Preview({ markdown, visible = true, pending = false, className = "", createWorker, delayMs, budgetMs, headingOffset = 0 }) {
   const budget = usePreviewBudget({ markdown, visible, createWorker, delayMs, budgetMs });
-  // A folha do KaTeX (o `MarkdownRenderer` não a importa, P-032): pedida assim que o texto parece ter fórmula, durante a
+  // A folha do KaTeX (o `MarkdownRenderer` não a importa): pedida assim que o texto parece ter fórmula, durante a
   // pausa e a checagem do orçamento, antes de o renderizador montar, para a matemática quase nunca aparecer sem estilo.
   // O `MarkdownRenderer` também a pede (`MathStyles`); o navegador carrega a folha uma só vez.
   const mathLikely = markdown.includes("$") || markdown.includes("math");

@@ -1,5 +1,5 @@
-// Custo do Proxy dos espaços públicos (A-014 Parte 3b, item 4; Cap. 5 §5.7: "o Core mede o custo de o
-// Proxy consultar também o documento, e reporta"; CT45). FORA do `npm test` por padrão: só roda com
+// Custo do Proxy dos espaços públicos (o custo de o Proxy consultar também o
+// documento, Cap. 5 e Cap. 7; CT45). FORA do `npm test` por padrão: só roda com
 // `MEDICAO=1` (`MEDICAO=1 npx vitest run tests/core/proxy-custo.test.js`; `MEDICAO_RELATORIO=<arquivo>`
 // grava a tabela). Semeia 50 usuários e, para o medido, 500 conteúdos (o teto da RN25) em 5 níveis, e
 // mede, em milissegundos, a chamada do Proxy em quatro situações:

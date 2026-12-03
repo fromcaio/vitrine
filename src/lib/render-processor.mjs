@@ -1,4 +1,4 @@
-// O processador do orçamento de renderização (A-021, A-022; ADR-033): monta, a partir das listas de
+// O processador do orçamento de renderização (ADR-033): monta, a partir das listas de
 // `markdown-pipeline.js` (a ÚNICA fonte da configuração do `MarkdownRenderer`), o mesmo pipeline que o
 // renderizador roda: `remark-parse`, os plugins do remark, `remark-rehype` com as opções, os plugins do rehype.
 // Fica em um módulo próprio, e não dentro do worker, para um teste poder conferir a montagem sem depender do

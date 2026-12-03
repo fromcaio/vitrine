@@ -25,7 +25,7 @@ describe("identificação", () => {
     expect(document.querySelector("strong b")).toBeNull();
   });
 
-  it("só com o usuário (como o Core ainda passa): mostra a identificação e os atalhos, sem números", () => {
+  it("só com o usuário: mostra a identificação e os atalhos, sem números", () => {
     render(<AdminOverview user={USER} />);
     expect(screen.queryByText("Seu espaço em números")).toBeNull();
     expect(screen.getByRole("heading", { name: "Atalhos" })).toBeTruthy();

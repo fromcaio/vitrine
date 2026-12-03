@@ -1,8 +1,8 @@
-// Logotipo embutido PROVISÓRIO do Vitrine (§11.1 do épico v1; ADR-037): o que aparece na barra do
+// Logotipo embutido do Vitrine (ADR-037 e ADR-038): o que aparece na barra do
 // site, do espaço e do painel quando ninguém enviou um logo. SVG em linha, sem arquivo e sem upload,
 // que usa só `currentColor` (o texto da barra, nos dois modos e com qualquer paleta, mantém o
 // contraste que o texto do nome já tem). É um desenho genérico (uma vitrine com uma peça em
-// exposição): o Engenheiro Chefe o trocará por um definitivo. Sempre existe um logo.
+// exposição). Sempre existe um logo.
 
 /**
  * @param {object} props

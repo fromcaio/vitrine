@@ -543,7 +543,7 @@ describe("POST/DELETE /api/users/:id/ban: suspensão (CT41; RN23)", () => {
     expect((await row(ana.id)).banned).toBe(false);
   });
 
-  it("ninguém suspende a si mesmo: 403 FORBIDDEN (R-009)", async () => {
+  it("ninguém suspende a si mesmo: 403 FORBIDDEN", async () => {
     const response = await ban(admin.userId, { reason: "x" });
 
     expect(response.status).toBe(403);
@@ -598,7 +598,7 @@ describe("POST/DELETE /api/users/:id/ban: suspensão (CT41; RN23)", () => {
 });
 
 describe("DELETE /api/users/:id: exclusão atômica (CT42; RN24)", () => {
-  it("sem conteúdo, exclui a conta e responde 200 com { id, content, roots, renamed } (R-009)", async () => {
+  it("sem conteúdo, exclui a conta e responde 200 com { id, content, roots, renamed }", async () => {
     const response = await remove(ana.id);
 
     expect(response.status).toBe(200);
@@ -676,7 +676,7 @@ describe("DELETE /api/users/:id: exclusão atômica (CT42; RN24)", () => {
     expect(await prisma.content.count({ where: { authorId: ana.id } })).toBe(1);
   });
 
-  it("ninguém exclui a si mesmo: 403 FORBIDDEN, e a conta continua (R-009)", async () => {
+  it("ninguém exclui a si mesmo: 403 FORBIDDEN, e a conta continua", async () => {
     const response = await remove(admin.userId);
 
     expect(response.status).toBe(403);

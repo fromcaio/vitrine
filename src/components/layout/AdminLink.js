@@ -1,6 +1,6 @@
 "use client";
 
-// Link "Administração" das páginas públicas (portal, espaço, documento; ADR-037, §6.2 do épico): só
+// Link "Administração" das páginas públicas (portal, espaço, documento; ADR-037): só
 // aparece para quem está logado. As páginas públicas são estáticas (ISR) e não sabem quem lê, então
 // a decisão é do navegador, depois da hidratação:
 //   1. sem o cookie-marcador `vitrine-logado=1`, NADA acontece: nenhuma requisição, nenhum item

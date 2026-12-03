@@ -1,4 +1,4 @@
-// Registros que as páginas de aparência e de configuração entregam aos formulários da UI (RF18, RF31):
+// Registros que as páginas de aparência e de configuração entregam aos formulários da interface (RF18, RF31):
 // só os campos simples que o formulário usa, nunca o registro inteiro do banco (datas, `ownerId`,
 // `persisted`...): o que vai a um Componente Cliente atravessa a rede, e o formulário ignora o resto.
 // Pasta privada do App Router: não gera rota.
@@ -63,7 +63,7 @@ export const configurationInitial = (record) => pick(record, [...SHARED_FIELDS, 
 export const systemReference = (record) => pick(record, SYSTEM_REFERENCE_FIELDS);
 
 /**
- * A prop `media` dos formulários de aparência (A-029): o logotipo e o favicon como `/media/<id>` (a UI exibe a
+ * A prop `media` dos formulários de aparência: o logotipo e o favicon como `/media/<id>` (a interface exibe a
  * imagem atual e o envio), ou `null` quando não há imagem própria.
  * @param {Record<string, unknown>} record `getAppearance(user.id)` ou `getConfiguration()`
  */

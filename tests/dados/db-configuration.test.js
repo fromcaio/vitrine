@@ -1,4 +1,4 @@
-// Integração: registro único de configuração (RN08, RF23) e os campos do épico v1 (D-34, D-35, D-38).
+// Integração: registro único de configuração (RN08, RF23) e os campos novos (D-34, D-35, D-38).
 // Os links do rodapé não vivem mais aqui: são linhas de footer_links (ADR-035; db-footer.test.js).
 import { beforeEach, describe, expect, it } from "vitest";
 import { CONFIGURATION_ID, DataError, getConfiguration, prisma, updateConfiguration } from "@/lib/db";
@@ -33,7 +33,7 @@ describe("db.js: configuração", () => {
     });
   });
 
-  it("os campos removidos pelo épico v1 (URLs de logo e favicon e os seis links sociais) não existem mais", async () => {
+  it("os campos removidos (URLs de logo e favicon e os seis links sociais) não existem mais", async () => {
     const configuration = /** @type {Record<string, unknown>} */ (/** @type {unknown} */ (await getConfiguration()));
 
     for (const campo of ["logoUrl", "faviconUrl", "discordUrl", "githubUrl", "youtubeUrl", "instagramUrl", "linkedinUrl", "twitchUrl"]) {

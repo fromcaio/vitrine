@@ -31,7 +31,7 @@ export function createUser(name = "autor") {
 
 /**
  * Conteúdo de uma imagem fictícia (não é uma imagem decodificável: a camada de dados não decodifica
- * nada; o Core entrega o que o `sharp` reencodou). Os bytes variam com o rótulo e incluem os valores
+ * nada; a camada de aplicação entrega o que o `sharp` reencodou). Os bytes variam com o rótulo e incluem os valores
  * 0x00 e 0xFF, para que a ida e a volta do BLOB sejam conferidas byte a byte.
  * @param {string} [label]
  * @param {{ mime?: string, size?: number }} [options]
@@ -93,7 +93,7 @@ export function failTransactionAt(model, method, { after = 0 } = {}) {
 
 /**
  * Conta as imagens e as referências não nulas a elas (avatar, logo e favicon do site e das
- * aparências). A invariante do épico v1: NÃO HÁ IMAGEM ÓRFÃ, isto é, as duas contagens são iguais.
+ * aparências). A invariante: NÃO HÁ IMAGEM ÓRFÃ, isto é, as duas contagens são iguais.
  */
 export async function imageAccounting() {
   const [images, avatars, siteLogos, siteFavicons, pageLogos, pageFavicons] = await Promise.all([
@@ -117,7 +117,7 @@ export function rawContent(data) {
 }
 
 /**
- * Índices e restrições que o banco migrado precisa ter, por nome (A-013; Apêndice A, Tabela de
+ * Índices e restrições que o banco migrado precisa ter, por nome (Apêndice A, Tabela de
  * índices do modelo-alvo). O índice parcial da raiz por dono é SQL escrito à mão que o Prisma não
  * enxerga e que uma migração que redefine "contents" descarta sem avisar (risco R16): este é o teste
  * que o detecta.
@@ -143,8 +143,8 @@ export const REQUIRED_INDEXES = {
 };
 
 /**
- * Os índices acrescentados pelo épico v1 (migração `epico_v1_midia_rodape`; Apêndice A, Tabela de
- * índices do épico v1). O parcial de `footer_links` cobre o rodapé do SITE (dono nulo), que o
+ * Os índices acrescentados pela migração `epico_v1_midia_rodape` (Apêndice A, Tabela de
+ * índices do incremento de imagens, rodapé e navegação). O parcial de `footer_links` cobre o rodapé do SITE (dono nulo), que o
  * `@@unique([ownerId, icon])` não cobre: no SQLite, NULL é distinto de NULL.
  * @type {IndexSpecs}
  */

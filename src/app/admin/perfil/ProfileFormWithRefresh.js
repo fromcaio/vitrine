@@ -1,6 +1,6 @@
 "use client";
 
-// Envoltório Cliente do `ProfileForm` da UI (RF28): o `onSaved` é uma função, e uma página de Servidor não
+// Envoltório Cliente do `ProfileForm` da interface (RF28): o `onSaved` é uma função, e uma página de Servidor não
 // passa funções a um Componente Cliente. Depois de gravar o nome, `router.refresh()` busca de novo a página
 // no servidor, e o nome no cabeçalho do painel (o layout) se atualiza sem recarregar.
 import { useRouter } from "next/navigation";

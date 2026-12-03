@@ -1,40 +1,30 @@
 %% ===================================================================================
 %% Apêndice D -- Guia de Implantação e Operação
-%% Reconciliado após a decisão D-04 (ADR-011): imagem Docker em VPS tradicional, com volume
-%% persistente para o SQLite.
-%% Atualizado após o merge M-004 e o RFC P-002 (ADR-018): o administrador inicial é criado
-%% por `npm run admin:create` (ADMIN_EMAIL e ADMIN_PASSWORD), não pelo seed.
-%% Atualizado após o merge M-008 (M13): o Dockerfile, o docker-compose.yml e o .dockerignore
-%% existem e são incluídos aqui direto do repositório (\vitrinecodigo); o roteiro foi executado
-%% em contêiner (Docker Desktop) pelo Core e pelo Arquiteto. Falta o CT29 em uma VPS Linux
-%% limpa, com HTTPS (a cargo do Engenheiro Chefe). Novos: espaço em disco, medidas de referência,
-%% HSTS no proxy e o efeito de recriar o contêiner sobre as páginas estáticas (por projeto).
+%% Imagem Docker pública (ghcr.io/fromcaio/vitrine) em VPS tradicional, com volume persistente
+%% para o SQLite (decisão D-04, ADR-011). O Dockerfile, o docker-compose.yml, o .dockerignore e
+%% o ponto de entrada são incluídos direto do repositório (\vitrinecodigo).
 %% ===================================================================================
 \chapter{Guia de Implantação e Operação}\label{ap:implantacao}
 
-Este apêndice descreve como instalar, executar, atualizar e proteger uma instância do Vitrine. Destina-se ao Implantador (Seção~\ref{sec:atores}). O alvo de implantação é a \textbf{imagem Docker em uma VPS (\en{Virtual Private Server}) tradicional, com volume persistente para o arquivo SQLite} (decisão \decisao{D-04}, registrada na \adr{ADR-011}); plataformas \emph{serverless} não são suportadas nesta versão. Os comandos foram redigidos a partir da especificação e da documentação das ferramentas \cite{dockerdocs} e \textbf{executados em contêiner} na verificação do módulo M13 (merge M-008), pelo Core e, de forma independente, pelo Arquiteto, no Docker Desktop (WSL2): construção da imagem, migrações, \en{seed}, criação do administrador, subida do serviço, verificações por HTTP e persistência após recriar o contêiner. O que ainda não foi validado é a instalação em uma \textbf{VPS Linux limpa}, com HTTPS e \en{proxy} reverso (caso de teste CT29 no ambiente-alvo).
+Este apêndice descreve como instalar, executar, atualizar e proteger uma instância do Vitrine. Destina-se ao Implantador (Seção~\ref{sec:atores}). O alvo de implantação é a \textbf{imagem Docker em uma VPS (\en{Virtual Private Server}) tradicional, com volume persistente para o arquivo SQLite} (decisão \decisao{D-04}, registrada na \adr{ADR-011}); plataformas \emph{serverless} não são suportadas nesta versão. A imagem é pública, publicada no GitHub Container Registry em \texttt{ghcr.io/fromcaio/vitrine}, de modo que a instalação não exige obter o código nem compilá-lo \cite{dockerdocs}.
 
-\vitrinependencia{Arquiteto}{Registrar o resultado da instalação em uma VPS Linux limpa, com HTTPS (caso CT29 no ambiente-alvo, a cargo do Engenheiro Chefe), e corrigir este guia conforme ele: o \texttt{chown 1000:1000} do diretório \arq{data/} em um \en{bind mount} Linux, o \en{cookie} \texttt{Secure}, o \texttt{x-forwarded-for} único do Caddy e do Nginx (Seção~\ref{sec:proxy}, trechos ainda não ensaiados) e o HSTS enviado pelo \en{proxy}.}
-
-\textbf{Verificação em Linux sem contorno (04/10/2026).} Com a rede do ambiente de verificação liberada para \texttt{deb.debian.org}, o Arquiteto construiu a imagem com o \arq{Dockerfile} do repositório e a base \texttt{node:24-bookworm-slim} (141~s, 1,95~GB; o \texttt{apt} do \en{proxy} do ambiente precisou de \texttt{https} e do CA dele, ajuste feito só na base de verificação), aplicou \texttt{prisma migrate deploy}, \texttt{prisma db seed} e \texttt{npm run admin:create} em contêineres descartáveis, subiu o contêiner (porta só em \texttt{127.0.0.1}, usuário \texttt{node}, \texttt{HTTP 200} em \arq{/login} com a CSP e os demais cabeçalhos, 404 em uma rota inexistente) e confirmou o \en{login} do administrador, inclusive depois de recriar o contêiner com o mesmo volume. Segue pendente só a instalação em uma VPS Linux limpa, com HTTPS (CT29).
-
-\textbf{Repetição com a imagem atual (06/10/2026, depois do M-036).} A imagem foi reconstruída do \texttt{HEAD} da \texttt{main} (cerca de 15~min sem cache, 2,05~GB) e o ensaio HTTP completo do Arquiteto (233 verificações) foi executado contra o contêiner: 233 aprovadas. O \emph{worker} de renderização (\arq{src/lib/render-worker.mjs}) está na imagem, que copia o repositório inteiro e executa \texttt{next start} na raiz; o contêiner usou cerca de 355~MB de memória em repouso, e o banco do volume sobreviveu a \texttt{down} e \texttt{up -d}.
+O roteiro deste apêndice foi executado localmente, com o Docker Desktop, e em uma \textbf{VPS Linux com HTTPS}, atrás do servidor Caddy como \en{proxy} reverso (caso de teste CT29, Capítulo~\ref{cap:testes}): obtenção da imagem, preparação automática do banco e criação do administrador ao iniciar o contêiner, respostas HTTP esperadas, cabeçalhos de segurança, processo sem privilégios, persistência depois de recriar o contêiner e cópia de segurança com restauração (CT30).
 
 \section{Pré-requisitos}
 
 \begin{itemize}
-  \item uma \textbf{VPS Linux} com \textbf{Docker Engine} e o plugin \textbf{Docker Compose} (comando \texttt{docker compose}), com acesso por SSH;
+  \item uma \textbf{VPS Linux} com \textbf{Docker Engine} e o plugin \textbf{Docker Compose} (comando \texttt{docker compose}), com acesso por SSH; para conhecer o sistema antes de publicá-lo, a mesma instalação funciona em um computador pessoal com o Docker Desktop;
   \item um \textbf{nome de domínio} apontando para o endereço da VPS e as portas 80 e 443 liberadas, para o \en{proxy} reverso com HTTPS;
   \item \textbf{disco persistente} no servidor, em sistema de arquivos \textbf{local} (não de rede), para o diretório do volume que guarda o banco;
-  \item \textbf{espaço em disco}: pelo menos \textbf{6~GB livres} no disco em que o Docker guarda as imagens (em geral, \arq{/var/lib/docker}) para \emph{construir} a imagem. Na construção de referência, o cache do \en{build} (as camadas do \texttt{apt}, do \texttt{npm ci} e da compilação do Next.js e do Prisma) ocupou 3,7~GB e a imagem, 1,9~GB, cerca de 5,6~GB no total (Seção~\ref{sec:impl-medidas}); sem espaço, a construção falha com \texttt{no space left on device} (ou \texttt{read-only file system}, em alguns ambientes) e o serviço do Docker pode deixar de responder;
-  \item acesso ao repositório Git do projeto e, para as cópias de segurança, a CLI \texttt{sqlite3} no servidor.
+  \item \textbf{espaço em disco}: cerca de \textbf{2,2~GB} para a imagem publicada. Quem preferir \emph{construir} a imagem a partir do código (Seção~\ref{sec:impl-construcao}) precisa de pelo menos \textbf{6~GB livres} no disco em que o Docker guarda as imagens (em geral, \arq{/var/lib/docker}): o cache do \en{build} (as camadas do \texttt{apt}, do \texttt{npm ci} e da compilação do Next.js e do Prisma) ocupa cerca de 3,7~GB, além da imagem; sem espaço, a construção falha com \texttt{no space left on device} (ou \texttt{read-only file system}, em alguns ambientes) e o serviço do Docker pode deixar de responder;
+  \item acesso à internet a partir do servidor, para baixar a imagem e os dois arquivos da instalação.
 \end{itemize}
 
-Depois da construção, \texttt{docker builder prune} libera o cache (cerca de 3,7~GB), ao custo de uma próxima construção mais lenta; depois de uma atualização, \texttt{docker image prune} remove as imagens antigas. O espaço do banco e o das cópias de segurança são à parte: o arquivo SQLite cresce com o conteúdo, e as cópias devem ficar fora da VPS (Seção~\ref{sec:backup}).
+Depois de uma atualização, \texttt{docker image prune} remove as imagens antigas; depois de uma construção local, \texttt{docker builder prune} libera o cache, ao custo de uma próxima construção mais lenta. O espaço do banco e o das cópias de segurança são à parte: o arquivo SQLite cresce com o conteúdo e com as imagens enviadas, e as cópias devem ficar fora da VPS (Seção~\ref{sec:backup}).
 
 \section{Arquitetura da Implantação}
 
-A Figura~\ref{fig:impl-implantacao} (Capítulo~\ref{cap:arquitetura}) resume a topologia: um \en{proxy} reverso com TLS recebe as conexões públicas e encaminha ao contêiner \texttt{vitrine}, que executa \texttt{next start} com \textbf{uma única instância} (Seção~\ref{sec:arq-isr}); o arquivo \arq{vitrine.db} (com os arquivos auxiliares do modo WAL) reside em um volume do servidor montado no contêiner em \arq{/data}; os segredos ficam em um arquivo \arq{.env} fora da imagem e fora do Git.
+A Figura~\ref{fig:impl-implantacao} (Capítulo~\ref{cap:arquitetura}) resume a topologia: um \en{proxy} reverso com TLS recebe as conexões públicas e encaminha ao contêiner \texttt{vitrine}, que executa \texttt{next start} com \textbf{uma única instância} (Seção~\ref{sec:arq-isr}); o arquivo \arq{vitrine.db} (com os arquivos auxiliares do modo WAL) reside no diretório \arq{data/} do servidor, montado no contêiner em \arq{/data}; os segredos ficam em um arquivo \arq{.env} fora da imagem e fora do Git. A imagem é construída e publicada por um fluxo do GitHub Actions (\arq{.github/workflows/imagem-docker.yml}) a cada envio à \texttt{main} (etiquetas \texttt{latest} e \texttt{sha-<commit>}) e a cada versão marcada \texttt{vX.Y.Z} (etiquetas \texttt{X.Y.Z} e \texttt{X.Y}).
 
 \section{Variáveis de Ambiente}
 
@@ -45,123 +35,98 @@ A Figura~\ref{fig:impl-implantacao} (Capítulo~\ref{cap:arquitetura}) resume a t
 \toprule
 \textbf{Variável} & \textbf{Obrigatória} & \textbf{Descrição}\\
 \midrule
-\arq{DATABASE_URL} & Sim & Localização do arquivo SQLite, no formato \texttt{file:CAMINHO}. No contêiner, deve apontar para o volume com caminho absoluto: \arq{file:/data/vitrine.db}\\
+\arq{BETTER_AUTH_SECRET} & Sim & Segredo que assina os \en{cookies} de sessão; longo e aleatório (32 ou mais caracteres; por exemplo, \texttt{openssl rand -base64 32}). Sem ele, as rotas de autenticação e de API respondem 500. Não entra no \en{build} da imagem\\
 \addlinespace
-\arq{BETTER_AUTH_SECRET} & Sim, na execução & Segredo que assina os \en{cookies} de sessão; longo e aleatório (32 ou mais caracteres; por exemplo, \texttt{openssl rand -base64 32}). Sem ele, as rotas de autenticação e de API respondem 500. Não deve ser definido no \en{build} da imagem\\
+\arq{BETTER_AUTH_URL} & Sim & URL pública base do site, sem barra final (por exemplo, \arq{https://meusite.exemplo}, ou \arq{http://localhost:3000} em um computador pessoal). Em \texttt{https}, o \en{cookie} de sessão ganha \texttt{Secure}; também é uma das origens aceitas nas mutações da API\\
 \addlinespace
-\arq{BETTER_AUTH_URL} & Sim, na execução & URL pública base do site, sem barra final (por exemplo, \arq{https://meusite.exemplo}). Em \texttt{https}, o \en{cookie} de sessão ganha \texttt{Secure}; também é uma das origens aceitas nas mutações da API\\
+\arq{ADMIN_EMAIL} & Na instalação & E-mail do administrador inicial, criado pelo ponto de entrada quando o contêiner inicia; também identifica a conta no \texttt{admin:reset-password}\\
 \addlinespace
-\arq{ADMIN_EMAIL} & Só para \texttt{admin:create} & E-mail do administrador inicial; lido somente pelo comando \texttt{npm run admin:create}\\
-\addlinespace
-\arq{ADMIN_PASSWORD} & Só para \texttt{admin:create} & Senha do administrador inicial (8 a 128 caracteres). \textbf{Remova do \arq{.env} depois de criar o administrador}: com \texttt{env\_file}, o valor ficaria no ambiente do contêiner em execução\\
+\arq{ADMIN_PASSWORD} & Na instalação & Senha do administrador inicial (8 a 128 caracteres). \textbf{Remova do \arq{.env} depois de criar o administrador}: com \texttt{env\_file}, o valor ficaria no ambiente do contêiner em execução. Sem ela, o ponto de entrada não tenta criar o administrador\\
 \addlinespace
 \arq{ADMIN_NAME} & Não & Nome de exibição do administrador; o padrão é \texttt{Administrador}\\
 \addlinespace
-\arq{ADMIN_HANDLE} & Não & \en{Handle} do administrador inicial (RN20), lido só pelo \texttt{admin:create}; sem ele, o administrador não tem espaço público até ter um \en{handle}\\
+\arq{ADMIN_HANDLE} & Não & \en{Handle} do administrador inicial (RN20); sem ele, o administrador não tem espaço público até ter um \en{handle}. Nomes de rotas do sistema, como \texttt{admin}, \texttt{api} e \texttt{login}, não podem ser usados\\
 \addlinespace
 \arq{MAX_CONTENTS_PER_USER} & Não & Máximo de conteúdos por usuário, em qualquer estado; padrão 500 (RN25)\\
 \addlinespace
-\arq{MAX_BODY_BYTES} & Não & Tamanho máximo do corpo de um conteúdo, em \emph{bytes} UTF-8; padrão 65536 (64~KiB; era 262144 até a \adr{ADR-033}, que o reduziu porque a renderização de um texto grande custa segundos no único processo do servidor); um corpo muito acima é recusado com 413 antes de ser lido (RN25), e o que não renderiza em 2~s, com 422 \arq{CONTENT_TOO_COMPLEX}. A validação roda em um \texttt{worker\_threads} (\arq{src/lib/render-worker.mjs}, carregado a partir da raiz do projeto: a imagem copia o repositório inteiro e executa \texttt{next start} na raiz, de modo que o arquivo existe; a conferência sobre \texttt{docker compose build} é parte do CT29), com teto de 512~MB de memória, que entra na conta do dimensionamento da máquina; o primeiro salvamento depois da partida paga cerca de 0,85~s\\
+\arq{MAX_BODY_BYTES} & Não & Tamanho máximo do corpo de um conteúdo, em \emph{bytes} UTF-8; padrão 65536 (64~KiB; \adr{ADR-033}, porque a renderização de um texto grande custa segundos no único processo do servidor). Um corpo muito acima é recusado com 413 antes de ser lido (RN25), e o que não renderiza em 2~s, com 422 \arq{CONTENT_TOO_COMPLEX}. A validação roda em um \texttt{worker\_threads} (\arq{src/lib/render-worker.mjs}), com teto de 512~MB de memória, que entra na conta do dimensionamento da máquina; o primeiro salvamento depois da partida paga cerca de 0,85~s\\
 \addlinespace
 \arq{BACKUP_DIR} & Não & Só para \texttt{npm run db:backup}: o diretório onde gravar as cópias do banco (o argumento do comando tem precedência); sem argumento e sem a variável, o comando recusa (Seção~\ref{sec:backup})\\
 \addlinespace
-\arq{NODE_ENV} & Sim & Deve ser \texttt{production} na execução em produção (definida na imagem)\\
+\arq{DATABASE_URL} & Definida no \en{compose} & Localização do arquivo SQLite, no formato \texttt{file:CAMINHO}. O \arq{docker-compose.yml} já a define com o caminho absoluto dentro do volume, \arq{file:/data/vitrine.db}\\
+\addlinespace
+\arq{NODE_ENV} & Definida na imagem & \texttt{production}\\
 \addlinespace
 \arq{PORT} & Não & Porta do servidor Next.js; o padrão é 3000\\
 \bottomrule
 \end{tabularx}
-\fonte{Elaborado pelos autores. Os nomes das variáveis do better-auth foram confirmados na versão 1.7.6 (merge M-004): a biblioteca as lê sozinha. O \arq{.env.example} traz somente os nomes.}
+\fonte{Elaborado pelo autor. As variáveis do better-auth são lidas pela própria biblioteca. O \arq{.env.example} traz somente os nomes.}
 \end{table}
-
-\textbf{Redefinição de senha (M16).} Para recuperar uma conta, defina \arq{ADMIN_EMAIL} (a conta) e \arq{ADMIN_PASSWORD} (a nova senha, de 8 a 128 caracteres) e execute \texttt{docker compose run -{}-rm vitrine npm run admin:reset-password}: a senha é trocada, todas as sessões da conta são revogadas, a conta passa a exigir a troca no próximo acesso (RN21) e o usuário recebe a notificação de senha redefinida. Remova \arq{ADMIN_PASSWORD} do \arq{.env} depois.
 
 \section{Instalação}
 
-O Código~\ref{lst:instalacao} mostra o roteiro, executado em contêiner na verificação do módulo M13. Na primeira execução, a imagem é construída e as migrações, a configuração padrão e o administrador inicial são aplicados com contêineres descartáveis, antes de subir o serviço. O administrador \textbf{não} é criado pelo \en{seed}: o \texttt{prisma db seed} garante apenas a configuração padrão (RF23), e o comando \texttt{npm run admin:create} cria o administrador (RF22) a partir de \arq{ADMIN_EMAIL} e \arq{ADMIN_PASSWORD}, que \textbf{precisam estar definidas no ambiente da instalação} (\adr{ADR-018}).
+A instalação precisa apenas de dois arquivos em um diretório do servidor: o \arq{docker-compose.yml}, que descreve o serviço, e o \arq{.env}, copiado do modelo \arq{.env.example}. O Código~\ref{lst:instalacao} mostra o roteiro completo.
 
-\begin{lstlisting}[language=VSh, caption={Roteiro de instalação em VPS com Docker}, label={lst:instalacao}]
-# 1. Obter o código
-git clone <url-do-repositorio> vitrine && cd vitrine
+\begin{lstlisting}[language=VSh, caption={Roteiro de instalação com a imagem pública}, label={lst:instalacao}]
+# 1. Criar o diretório da instalação e baixar os dois arquivos
+mkdir vitrine && cd vitrine
+URL=https://raw.githubusercontent.com/fromcaio/vitrine/main
+curl -fsSLO $URL/docker-compose.yml
+curl -fsSL -o .env $URL/.env.example
 
-# 2. Configurar o ambiente (.env nunca é versionado) e criar o diretório do volume
-cp .env.example .env              # preencher BETTER_AUTH_SECRET, BETTER_AUTH_URL,
-                                  # ADMIN_EMAIL e ADMIN_PASSWORD (esta, só até o passo 5)
-mkdir -p data && sudo chown 1000:1000 data   # usuário "node" do contêiner
+# 2. Preencher as variáveis do .env (Tabela de variáveis de ambiente)
+nano .env
 
-# 3. Construir a imagem (alguns minutos; exige 6 GB livres, ver Pré-requisitos)
-docker compose build
-
-# 4. Aplicar as migrações e a configuração padrão (uma vez)
-docker compose run --rm vitrine npx prisma migrate deploy
-docker compose run --rm vitrine npx prisma db seed   # só a configuração padrão (RF23)
-
-# 5. Criar o administrador inicial (uma vez; idempotente)
-docker compose run --rm vitrine npm run admin:create # lê ADMIN_EMAIL e ADMIN_PASSWORD
-#    depois, apague ADMIN_PASSWORD do .env
-
-# 6. Subir o serviço
+# 3. Baixar a imagem e iniciar o serviço
 docker compose up -d
+docker compose logs vitrine          # migrações, configuração padrão e administrador
 
-# 7. Conferir (a porta só é acessível pelo próprio servidor)
-curl -sI http://127.0.0.1:3000/login | head -n 1     # HTTP/1.1 200 OK
+# 4. Conferir (a porta só é acessível pelo próprio servidor)
+curl -sI http://127.0.0.1:3000/login | head -n 1   # HTTP/1.1 200 OK
+
+# 5. Apagar ADMIN_PASSWORD do .env e recriar o contêiner sem ela
+docker compose up -d --force-recreate
 \end{lstlisting}
 
-O \texttt{admin:create} é idempotente: se o administrador já existe com o mesmo e-mail, nada é alterado (nem a senha) e a saída é 0; se já existe um usuário com outro e-mail, recusa-se a criar um segundo (com o M16, integrado no merge M-013, o comando cria o administrador com o papel \texttt{admin} e o \arq{ADMIN_HANDLE} opcional, e recupera o acesso quando não resta nenhum ativo, RN22; a recusa de um segundo usuário de outro e-mail deixou de existir) e sai com código 1; se faltar variável ou a senha tiver menos de 8 caracteres, explica o problema e sai com código 1, sem imprimir a senha. Prefira definir \arq{ADMIN_PASSWORD} no \arq{.env} (removendo-a depois) a passá-la com a opção \texttt{-e} na linha de comando, que fica no histórico do \en{shell}.
+\textbf{Preparação automática do banco.} Ao iniciar o servidor, o ponto de entrada da imagem (\arq{scripts/docker-entrypoint.sh}, Código~\ref{lst:entrypoint}) aplica as migrações (\texttt{prisma migrate deploy}), grava a configuração padrão do site (\texttt{prisma db seed}, RF23) e, se \arq{ADMIN_EMAIL} e \arq{ADMIN_PASSWORD} estiverem definidas, cria o administrador inicial (\texttt{admin:create}, RF22). O administrador \textbf{não} é criado pelo \en{seed}, que só garante a configuração padrão (\adr{ADR-018}). As três etapas são idempotentes (repeti-las não altera o que já existe) e, por isso, rodam a cada início; numa atualização, as migrações da versão nova são aplicadas sozinhas. O contêiner começa como \texttt{root} só para ajustar o dono de \arq{/data} e, em seguida, volta a se executar como o usuário sem privilégios \texttt{node} (UID 1000), de modo que quem instala não precisa de \texttt{chown} no servidor. Uma falha na criação do administrador fica no registro (\texttt{docker compose logs vitrine}) e não impede o servidor de subir. Outros comandos, como \texttt{docker compose run -{}-rm vitrine npm run db:backup}, rodam sem a preparação.
+
+\textbf{O \texttt{admin:create}.} Se o administrador já existe com o mesmo e-mail, nada é alterado (nem a senha), e a saída informa ``já existe; nada foi alterado''. Se não resta nenhum administrador ativo, o comando recupera o acesso, promovendo ou reativando a conta do e-mail informado (RN22). Se já existe um administrador ativo com outro e-mail, ou se o \arq{ADMIN_HANDLE} é inválido ou já pertence a outra conta, o comando recusa sem alterar nada e sai com código 1; se faltar variável ou a senha tiver menos de 8 caracteres, explica o problema, também sem imprimir a senha. Novas contas são criadas pelo administrador, no painel. Prefira definir \arq{ADMIN_PASSWORD} no \arq{.env} (removendo-a depois) a passá-la com a opção \texttt{-e} na linha de comando, que fica no histórico do \en{shell}.
+
+\textbf{Redefinição de senha.} Para recuperar uma conta, defina \arq{ADMIN_EMAIL} (a conta) e \arq{ADMIN_PASSWORD} (a nova senha, de 8 a 128 caracteres) no \arq{.env} e execute \texttt{docker compose run -{}-rm vitrine npm run admin:reset-password}: a senha é trocada, todas as sessões da conta são revogadas, a conta passa a exigir a troca no próximo acesso (RN21) e o usuário recebe a notificação de senha redefinida. Remova \arq{ADMIN_PASSWORD} do \arq{.env} depois.
+
+Deve haver \textbf{uma única instância} do serviço (Seção~\ref{sec:arq-isr}): não use réplicas nem \texttt{docker compose up -{}-scale}, pois o cache das páginas, a escrita no SQLite e a contagem das tentativas de \en{login} pertencem ao processo.
 
 \subsection{Arquivos de Implantação}\label{sec:impl-arquivos}
 
-O Código~\ref{lst:dockerfile}, o Código~\ref{lst:compose} e o Código~\ref{lst:dockerignore} reproduzem, direto do repositório, os arquivos do módulo M13 (merge M-008); em caso de divergência, vale o arquivo do repositório. O \arq{.dockerignore} é essencial: sem ele, o comando \texttt{COPY . .} levaria o \arq{.env}, o banco em \arq{data/} e o \arq{node_modules} do hospedeiro para dentro da imagem. Desde o merge M-010, ele também deixa de fora os testes de ponta a ponta, que rodam no hospedeiro (\arq{e2e/}, \arq{playwright.config.js} e os artefatos \arq{test-results/}, \arq{playwright-report/} e \arq{blob-report/}); o Arquiteto conferiu que o contexto de construção ficou idêntico ao anterior e que, sem essas linhas, entrariam 11 arquivos a mais. As três dependências do Playwright, ao contrário, entram na imagem com as demais de desenvolvimento (cerca de 18~MiB). Os pontos de atenção são:
+O Código~\ref{lst:dockerfile}, o Código~\ref{lst:compose}, o Código~\ref{lst:dockerignore} e o Código~\ref{lst:entrypoint} reproduzem, direto do repositório, os arquivos da implantação (módulo M13); em caso de divergência, vale o arquivo do repositório. O \arq{.dockerignore} é essencial: sem ele, o comando \texttt{COPY . .} levaria o \arq{.env}, o banco em \arq{data/} e o \arq{node_modules} do hospedeiro para dentro da imagem; ele também deixa de fora a documentação e os testes de ponta a ponta, que rodam no hospedeiro (\arq{e2e/}, \arq{playwright.config.js} e os artefatos \arq{test-results/}, \arq{playwright-report/} e \arq{blob-report/}). Os pontos de atenção são:
 
 \begin{itemize}
   \item \textbf{Imagem-base.} É um \texttt{ARG} (\texttt{node:24-bookworm-slim}), a mesma nos dois estágios e na versão do Node.js do desenvolvimento, pois o \arq{better-sqlite3} é um módulo nativo. O \texttt{openssl} é instalado nos dois estágios porque a imagem \texttt{slim} não traz a biblioteca de que o motor de migrações do Prisma precisa; as ferramentas de compilação (\arq{python3}, \arq{make} e \arq{g++}) ficam só no estágio de \en{build};
-  \item \textbf{Dependências completas.} O \texttt{npm ci} não omite as de desenvolvimento, porque o \arq{tsx}, que executa o \en{seed} e o \texttt{admin:create}, está em \texttt{devDependencies}; sem ele, os dois comandos falham com \texttt{tsx: not found}. A CLI do Prisma e o \arq{dotenv} (usado por \arq{prisma.config.ts}) estão em \texttt{dependencies} desde o merge M-002;
+  \item \textbf{Dependências completas.} O \texttt{npm ci} não omite as de desenvolvimento, porque o \arq{tsx}, que executa o \en{seed}, o \texttt{admin:create}, o \texttt{admin:reset-password} e o \texttt{db:backup}, está em \texttt{devDependencies}; sem ele, esses comandos falham com \texttt{tsx: not found}. A CLI do Prisma e o \arq{dotenv} (usado por \arq{prisma.config.ts}) estão em \texttt{dependencies} (\adr{ADR-014});
   \item \textbf{\texttt{DATABASE\_URL} e segredos no \en{build}.} A variável é definida só no estágio de \en{build}, com um valor bem formado: o \texttt{next build} importa as rotas, que importam \arq{db.js}, mas não consulta o banco (\adr{ADR-021}), de modo que o arquivo nem o diretório precisam existir. Nenhum segredo entra no \en{build}: o \arq{BETTER_AUTH_SECRET} só é fornecido na execução (\texttt{env\_file}), e o aviso do segredo padrão registrado no \en{build} é esperado;
-  \item \textbf{Usuário e permissões.} A cópia para o estágio de execução usa \texttt{-{}-chown=node:node}, o que evita um \texttt{chown -R} que duplicaria as camadas, e o \arq{/data} também pertence ao usuário \texttt{node} (UID 1000). O processo roda como esse usuário, nunca como \texttt{root}; a ISR grava páginas regeneradas em \arq{.next/server/app/}, coberto pela mesma cópia;
-  \item \textbf{Partida.} O comando é \texttt{node\_modules/.bin/next start}, sem o npm como intermediário, e o \texttt{init: true} do \en{compose} repassa os sinais de parada;
-  \item \textbf{O \texttt{sharp} (épico v1, integrado no M-042; \adr{ADR-034}).} A reencodificação das imagens usa o \arq{sharp}, uma biblioteca nativa (\texttt{libvips}) cujos binários pré-compilados para \texttt{linux-x64} com \texttt{glibc} a imagem \texttt{node:24-bookworm-slim} atende, sem compilar nada; ele entra no \texttt{allowScripts} do \arq{package.json} e acrescenta cerca de 30~MB à imagem. \textbf{O CT29 foi repetido com o \texttt{sharp}} em 10/10/2026 (construção, migrações, \en{seed}, \texttt{admin:create}, o ensaio HTTP completo, de 496 verificações, e o envio de imagens reais contra o contêiner, inclusive no navegador sob a CSP; Seção~\ref{sec:testes-nf} do Capítulo~\ref{cap:testes}): \texttt{sharp} 0.35.5 com \texttt{libvips} 8.18.7, imagem de 2,15~GB (780~s sem cache) e cerca de 150~MiB de memória em repouso; o \texttt{npm audit} o inclui. Nenhuma variável de ambiente nova.
-  \item \textbf{Aplicação inteira, e não \en{standalone}.} A imagem leva a aplicação completa, e não a saída mínima do Next.js, porque executa também a CLI do Prisma, o \arq{tsx} e o código-fonte; por isso inclui arquivos de que o servidor não precisa (\arq{tests/} e os documentos de governança). Excluí-los é uma melhoria possível, mas o peso está no \arq{node_modules} (1003~MB).
+  \item \textbf{Usuário e permissões.} A cópia para o estágio de execução usa \texttt{-{}-chown=node:node}, o que evita um \texttt{chown -R} que duplicaria as camadas. O ponto de entrada ajusta o dono de \arq{/data} e volta a se executar como \texttt{node} com o \texttt{setpriv}, antes de qualquer comando do Vitrine; a ISR grava páginas regeneradas em \arq{.next/server/app/}, coberto pela mesma cópia;
+  \item \textbf{Partida.} O comando é \texttt{node\_modules/.bin/next start}, sem o npm como intermediário (o ponto de entrada o executa com \texttt{exec}), e o \texttt{init: true} do \en{compose} repassa os sinais de parada e recolhe processos órfãos;
+  \item \textbf{O \texttt{sharp} (\adr{ADR-034}).} A reencodificação das imagens enviadas usa o \arq{sharp}, uma biblioteca nativa (\texttt{libvips}) cujos binários pré-compilados para \texttt{linux-x64} com \texttt{glibc} a imagem \texttt{node:24-bookworm-slim} atende, sem compilar nada; ele acrescenta cerca de 30~MB à imagem e não exige variável de ambiente nova;
+  \item \textbf{Aplicação inteira, e não \en{standalone}.} A imagem leva a aplicação completa, e não a saída mínima do Next.js, porque executa também a CLI do Prisma, o \arq{tsx} e o código-fonte; por isso inclui arquivos de que o servidor não precisa (por exemplo, \arq{tests/}). Excluí-los é uma melhoria possível, mas o peso está no \arq{node_modules} (cerca de 1~GB).
 \end{itemize}
 
-\vitrinecodigo[label={lst:dockerfile}]{Core}{Dockerfile}{VSh}{Dockerfile em dois estágios (arquivo do repositório)}
+\vitrinecodigo[label={lst:dockerfile}]{Dockerfile}{VSh}{Dockerfile em dois estágios (arquivo do repositório)}
 
-\vitrinecodigo[label={lst:compose}]{Core}{docker-compose.yml}{VSh}{docker-compose.yml (arquivo do repositório)}
+\vitrinecodigo[label={lst:compose}]{docker-compose.yml}{VSh}{docker-compose.yml (arquivo do repositório)}
 
-\vitrinecodigo[label={lst:dockerignore}]{Core}{.dockerignore}{VSh}{.dockerignore (arquivo do repositório)}
+\vitrinecodigo[label={lst:dockerignore}]{.dockerignore}{VSh}{.dockerignore (arquivo do repositório)}
 
-Deve haver \textbf{uma única instância} do serviço (Seção~\ref{sec:arq-isr}): não use réplicas nem \texttt{docker compose up -{}-scale}.
+\vitrinecodigo[label={lst:entrypoint}]{scripts/docker-entrypoint.sh}{VSh}{Ponto de entrada da imagem (arquivo do repositório)}
 
-\subsection{Medidas de Referência}\label{sec:impl-medidas}
+\subsection{Construção a partir do Código}\label{sec:impl-construcao}
 
-A Tabela~\ref{tab:impl-medidas} reúne as medidas da construção e da execução de referência, feitas no Docker Desktop (WSL2, 20 CPUs) com o Node.js 24 e repetidas de forma independente pelo Core e pelo Arquiteto. Em uma VPS, os valores de espaço devem ser parecidos; os de tempo variam com a rede e o processador.
-
-\begin{table}[htb]
-\caption{Medidas da construção e da execução de referência (merge M-008)}\label{tab:impl-medidas}
-\small
-\begin{tabularx}{\linewidth}{@{}L{3.7cm}L{3.5cm}Y@{}}
-\toprule
-\textbf{Medida} & \textbf{Valor} & \textbf{Observação}\\
-\midrule
-Construção sem cache & 650 s (Core); 733 s (Arquiteto) & Quase todo o tempo é \en{download}: o \texttt{apt} do estágio de \en{build} levou 324 s e 346 s; o \texttt{npm ci}, 78 s e 82 s; o \texttt{prisma generate} com o \texttt{next build}, 25 s e 24 s; a cópia para o estágio de execução, 33 s e 35 s\\
-\addlinespace
-Imagem \texttt{vitrine:latest} & 1,87~GB (1\,865\,502\,840 bytes) & \arq{node_modules} com 1003~MB e \arq{.next} com 112~MB; as dependências de desenvolvimento ficam por causa do \arq{tsx}\\
-\addlinespace
-Cache de construção & 3,7~GB (20 entradas) & Liberável com \texttt{docker builder prune}\\
-\addlinespace
-Espaço para construir & cerca de 5,6~GB & Cache mais imagem; daí o requisito de 6~GB livres (Seção ``Pré-requisitos'')\\
-\addlinespace
-Partida do servidor & 289 ms (\texttt{Ready in}) & O primeiro \texttt{200} em \arq{/login} sai de 1 a 3 s depois de \texttt{up -d} ou \texttt{restart}\\
-\addlinespace
-Usuário do processo & UID 1000 (\texttt{node}) & O processo 1 é o \texttt{docker-init}; a \arq{ADMIN_PASSWORD}, retirada do \arq{.env} antes do \texttt{up}, não aparece no ambiente do contêiner\\
-\bottomrule
-\end{tabularx}
-\fonte{Elaborado pelos autores, a partir das verificações do merge M-008 (Core e Arquiteto, 02/10/2026).}
-\end{table}
+Quem modificar o código pode construir a imagem localmente, com a mesma etiqueta que o \arq{docker-compose.yml} usa, e subir o serviço com ela: \texttt{docker build -t ghcr.io/fromcaio/vitrine:latest .}, na raiz do repositório, seguido de \texttt{docker compose up -d}. A construção sem cache leva cerca de dez minutos, quase todos em \en{download} (o \texttt{apt} do estágio de \en{build} e o \texttt{npm ci}), e exige os 6~GB livres dos pré-requisitos. Um \texttt{docker compose pull} posterior substitui a imagem local pela publicada.
 
 \section{Proxy Reverso e HTTPS}\label{sec:proxy}
 
-Um \en{proxy} reverso com TLS, instalado no servidor ou executado como outro serviço do \en{compose}, recebe as conexões públicas e as encaminha à porta interna do contêiner. Exemplo mínimo com o servidor Caddy no próprio servidor, que obtém e renova certificados automaticamente:
+Um \en{proxy} reverso com TLS, instalado no servidor ou executado como outro serviço do \en{compose}, recebe as conexões públicas e as encaminha à porta interna do contêiner. A configuração usada na VPS de validação foi a do servidor Caddy, que obtém e renova os certificados automaticamente; o Código~\ref{lst:caddy} mostra o bloco mínimo.
 
-\begin{lstlisting}[caption={Esboço: Caddyfile para o Vitrine}, label={lst:caddy}]
+\begin{lstlisting}[caption={Caddyfile para o Vitrine}, label={lst:caddy}]
 meusite.exemplo {
     header Strict-Transport-Security "max-age=31536000"   # HSTS é do proxy, não da aplicação
     reverse_proxy 127.0.0.1:3000
@@ -182,7 +147,7 @@ location / {
 
 Se o cabeçalho chegar com mais de um endereço, todos os visitantes passam a dividir um único contador de tentativas (cinco por minuto no total em \arq{/sign-in/email}); o sintoma é o erro 429 no login do administrador com poucas tentativas.
 
-\textbf{Limite de taxa e páginas inexistentes (alvo, M17; \adr{ADR-030}).} Uma página pública inexistente \emph{dentro de um espaço válido} fica em \en{cache} (cerca de 12 a 16~kB e 7 arquivos por URL, sem expurgo), e a aplicação não a evita. A mitigação é operacional: limitar a taxa por endereço nas rotas públicas, no \en{proxy} (o Código~\ref{lst:ratelimit} é um esboço para o Nginx) e monitorar o uso de disco do volume \arq{.next}, com um alerta antes de o disco encher. O primeiro segmento que não é \en{handle} nem rota reservada é tratado pelo Proxy da aplicação e não deixa arquivos.
+\textbf{Limite de taxa e páginas inexistentes (M17; \adr{ADR-030}).} Uma página pública inexistente \emph{dentro de um espaço válido} fica em \en{cache} (cerca de 12 a 16~kB e 7 arquivos por URL, sem expurgo), e a aplicação não a evita. A mitigação é operacional: limitar a taxa por endereço nas rotas públicas, no \en{proxy} (o Código~\ref{lst:ratelimit} é um esboço para o Nginx) e monitorar o uso de disco do \arq{.next}, com um alerta antes de o disco encher. O primeiro segmento que não é \en{handle} nem rota reservada é tratado pelo Proxy da aplicação e não deixa arquivos.
 
 \begin{lstlisting}[caption={Esboço: limite de taxa por endereço no Nginx (ajustar os valores ao tráfego)}, label={lst:ratelimit}]
 limit_req_zone $binary_remote_addr zone=vitrine:10m rate=10r/s;
@@ -195,11 +160,11 @@ server {
 }
 \end{lstlisting}
 
-\textbf{HSTS e cabeçalhos de segurança da aplicação.} A aplicação não envia \texttt{Strict-Transport-Security} nem redireciona para HTTPS (Seção~\ref{sec:arq-csp}); isso é do \en{proxy}, como nos Códigos~\ref{lst:caddy} e~\ref{lst:nginx}. Envie o HSTS só depois de confirmar que o HTTPS funciona, porque o navegador passa a recusar HTTP durante o prazo (\texttt{max-age}). Em contrapartida, o \en{proxy} \textbf{não deve remover nem substituir} os cabeçalhos de segurança da aplicação, em especial a \texttt{Content-Security-Policy}: uma política mais restritiva, que retire o \texttt{'unsafe-inline'} de \texttt{script-src}, impede a hidratação das páginas e faz o formulário de login enviar o e-mail e a senha pela URL (Seção~\ref{sec:arq-csp}). Os trechos do Caddy e do Nginx ainda não foram ensaiados com o contêiner (ver a pendência no início deste apêndice).
+\textbf{HSTS e cabeçalhos de segurança da aplicação.} A aplicação não envia \texttt{Strict-Transport-Security} nem redireciona para HTTPS (Seção~\ref{sec:arq-csp}); isso é do \en{proxy}, como nos Códigos~\ref{lst:caddy} e~\ref{lst:nginx}. Envie o HSTS só depois de confirmar que o HTTPS funciona, porque o navegador passa a recusar HTTP durante o prazo (\texttt{max-age}). Em contrapartida, o \en{proxy} \textbf{não deve remover nem substituir} os cabeçalhos de segurança da aplicação, em especial a \texttt{Content-Security-Policy}: uma política mais restritiva, que retire o \texttt{'unsafe-inline'} de \texttt{script-src}, impede a hidratação das páginas e faz o formulário de login enviar o e-mail e a senha pela URL (Seção~\ref{sec:arq-csp}). Com HTTPS ativo, a \arq{BETTER_AUTH_URL} usa o esquema \texttt{https}, e o \en{cookie} de sessão ganha o atributo \texttt{Secure}.
 
 \section{Cópia de Segurança e Restauração}\label{sec:backup}
 
-O banco é um único arquivo no diretório \arq{data/}; porém, com o modo WAL (que o \arq{db.js} define desde o M15, merge M-012, Seção~\ref{sec:arq-wal}, e que traz os arquivos \arq{-wal} e \arq{-shm} ao lado do banco), copiar os arquivos com o sistema em execução pode produzir uma cópia inconsistente. Com \texttt{synchronous=NORMAL}, uma queda de energia pode perder as últimas escritas confirmadas, mas não corrompe o banco; por isso a frequência da cópia importa mais (com vários autores, prefira cópias de hora em hora a diárias). A forma recomendada é o comando \texttt{npm run db:backup}, que roda \emph{dentro da imagem}, como o \texttt{admin:create} (a imagem não tem a CLI \texttt{sqlite3}), e funciona com o servidor no ar (merge M-026, A-019):
+Todo o estado do sistema (conteúdo, contas, aparência e imagens) está em um único arquivo no diretório \arq{data/}; porém, com o modo WAL (que o \arq{db.js} define desde o M15, Seção~\ref{sec:arq-wal}, e que traz os arquivos \arq{-wal} e \arq{-shm} ao lado do banco), copiar os arquivos com o sistema em execução pode produzir uma cópia inconsistente. Com \texttt{synchronous=NORMAL}, uma queda de energia pode perder as últimas escritas confirmadas, mas não corrompe o banco; por isso a frequência da cópia importa mais (com vários autores, prefira cópias de hora em hora a diárias). A forma recomendada é o comando \texttt{npm run db:backup}, que roda \emph{dentro da imagem} (a imagem não tem a CLI \texttt{sqlite3}) e funciona com o servidor no ar:
 
 \begin{lstlisting}[language=VSh, caption={Cópia de segurança consistente e verificada do SQLite}, label={lst:backup}]
 docker compose run --rm vitrine npm run db:backup -- /data/backups --keep 14
@@ -207,15 +172,15 @@ docker compose run --rm vitrine npm run db:backup -- /data/backups --keep 14
 
 \textbf{Como funciona.} O comando abre o banco \emph{somente para leitura} e gera a cópia com \texttt{VACUUM INTO}: no modo WAL, a leitura enxerga um instantâneo coerente (uma única transação de leitura), não bloqueia o escritor do servidor e não precisa recomeçar quando ele escreve no meio da cópia. O custo é CPU (a cópia é reconstruída e sai compacta) e espaço temporário do tamanho do banco; em um banco grande, o arquivo \texttt{-wal} cresce enquanto a leitura dura. O destino vem do argumento ou de \arq{BACKUP_DIR}; \emph{sem nenhum dos dois, o comando recusa} (não há um padrão que grave sem querer no volume do banco). A cópia se chama \texttt{vitrine-AAAA-MM-DDThhmmssZ.db} (UTC), nasce com um nome provisório e só ganha o nome final depois de verificada; \emph{nunca sobrescreve} um arquivo, recusa como destino o próprio banco, o \texttt{-wal}, o \texttt{-shm} e o que cair dentro deles, e grava com permissão \texttt{0600} (no Windows não há efeito). Antes de aceitá-la, o comando a abre só para leitura e confere \texttt{integrity\_check} igual a \texttt{ok}, \texttt{foreign\_key\_check} vazio, as tabelas do banco de origem e o histórico de migrações do Prisma, que precisa ser igual ao da origem; se qualquer verificação falhar, a cópia é apagada e o comando sai com código 1. Com \texttt{-{}-keep N}, depois de uma cópia boa, apaga as mais antigas \emph{que casam com o padrão do nome} no mesmo diretório (e nunca outro arquivo), mantendo as \texttt{N} mais recentes. A saída é só o caminho, o tamanho e o resultado da verificação; nunca \arq{DATABASE_URL} nem dados do banco.
 
-\textbf{As imagens entram na cópia (épico v1; alvo).} O logotipo, o \en{favicon} e o avatar ficam em \texttt{images}, como \en{BLOB}, dentro do mesmo arquivo do SQLite (\adr{ADR-034}): o \texttt{VACUUM INTO} as copia sem passo novo, e a restauração as devolve junto com o resto, sem pasta de arquivos nem volume extra. O banco cresce com elas (as saídas são pequenas por construção: no máximo 512~px), o que aumenta o espaço temporário da cópia e o tempo do \texttt{cron}; o teste de cópia e restauração do Dados confere uma imagem de verdade, byte a byte.
+\textbf{As imagens entram na cópia.} O logotipo, o \en{favicon} e o avatar ficam em \texttt{images}, como \en{BLOB}, dentro do mesmo arquivo do SQLite (\adr{ADR-034}): o \texttt{VACUUM INTO} as copia sem passo novo, e a restauração as devolve junto com o resto, sem pasta de arquivos nem volume extra. O banco cresce com elas (as saídas são pequenas por construção: no máximo 512~px), o que aumenta o espaço temporário da cópia e o tempo do \texttt{cron}; o teste automatizado de cópia e restauração confere uma imagem de verdade, byte a byte.
 
-\textbf{Para restaurar} (roteiro testado em Linux, com um banco WAL migrado):
+\textbf{Para restaurar:}
 \begin{enumerate}
   \item pare o serviço (\texttt{docker compose down});
   \item guarde o banco atual, se ele existir (\texttt{mv data/vitrine.db data/vitrine.db.antigo}), e remova os auxiliares \texttt{data/vitrine.db-wal} e \texttt{data/vitrine.db-shm}, se existirem;
-  \item copie a cópia escolhida para \texttt{data/vitrine.db} e dê o dono do usuário \texttt{node} da imagem (\texttt{chown 1000:1000 data/vitrine.db}; a cópia nasce com permissão \texttt{0600});
-  \item se a cópia for de uma versão \emph{mais antiga} do esquema, aplique as migrações (\texttt{docker compose run -{}-rm vitrine npx prisma migrate deploy}); com a cópia da mesma versão, o comando responde que não há migrações pendentes e serve de conferência (\texttt{npx prisma migrate status} deve dizer que o esquema está em dia);
-  \item suba o serviço (\texttt{docker compose up -d}) e entre no painel para conferir.
+  \item copie a cópia escolhida para \texttt{data/vitrine.db};
+  \item suba o serviço (\texttt{docker compose up -d}): o ponto de entrada ajusta o dono do diretório e, se a cópia for de uma versão \emph{mais antiga} do esquema, aplica as migrações; com a cópia da mesma versão, informa que não há migrações pendentes;
+  \item entre no painel para conferir; \texttt{docker compose run -{}-rm vitrine npx prisma migrate status} deve dizer que o esquema está em dia.
 \end{enumerate}
 O arquivo restaurado sai em modo de diário comum (\texttt{journal\_mode} igual a \texttt{delete}), porque o \texttt{VACUUM INTO} não o grava em WAL; não é preciso fazer nada: o \arq{db.js} reaplica \texttt{journal\_mode=WAL} e \texttt{synchronous=NORMAL} a cada conexão. Depois de restaurar, \emph{as sessões e o conteúdo voltam ao instante da cópia}: o que foi escrito depois dela se perde, e os usuários podem precisar entrar de novo.
 
@@ -225,19 +190,26 @@ O arquivo restaurado sai em modo de diário comum (\texttt{journal\_mode} igual 
 0 * * * *  cd /opt/vitrine && docker compose run --rm -T vitrine npm run db:backup -- /data/backups --keep 48
 \end{lstlisting}
 
-O \texttt{-T} evita o terminal interativo no \texttt{cron}. O diretório \texttt{data/backups} está \emph{no mesmo volume} do banco: ele protege de um erro de aplicação, mas não de perder o disco; copie-o para fora (\texttt{rsync}, \texttt{rclone} ou o serviço da hospedagem). \emph{Limitações verificadas:} o comando foi ensaiado no Node, em Linux e em Windows, com um escritor em outro processo gravando durante a cópia; a execução em contêiner, com o volume local de uma VPS Linux, é a que o CT29 confirma (em Windows, com \emph{bind mount} do Docker Desktop, a memória compartilhada do WAL entre contêineres pode não ser confiável, e não é o ambiente-alvo).
+O \texttt{-T} evita o terminal interativo no \texttt{cron}. O diretório \texttt{data/backups} está \emph{no mesmo volume} do banco: ele protege de um erro de aplicação, mas não de perder o disco; copie-o para fora (\texttt{rsync}, \texttt{rclone} ou o serviço da hospedagem). O comando foi testado em Linux e em Windows, com um escritor em outro processo gravando durante a cópia, e em contêiner, com o volume local da VPS (CT30). Em Windows, com \emph{bind mount} do Docker Desktop, a memória compartilhada do WAL entre contêineres pode não ser confiável; esse não é o ambiente-alvo.
 
 \section{Atualização}
 
-Antes de atualizar, faça uma cópia de segurança. Em seguida: obter o novo código (\texttt{git pull}), reconstruir a imagem (\texttt{docker compose build}), aplicar as migrações (\texttt{docker compose run -{}-rm vitrine npx prisma migrate deploy}) e recriar o contêiner (\texttt{docker compose up -d}). Por fim, \textbf{salve a configuração do site} (passo descrito abaixo). As imagens anteriores continuam no disco até serem removidas (\texttt{docker image prune}).
+Antes de atualizar, faça uma cópia de segurança: as migrações da versão nova são aplicadas automaticamente quando o contêiner inicia, e algumas são irreversíveis (por exemplo, a do M15, \arq{20261004120000_multiusuario}). Em seguida, baixe a nova imagem e recrie o contêiner:
 
-\textbf{Páginas estáticas depois de recriar o contêiner (comportamento por projeto, \en{by design}).} O \en{build} não consulta o banco (\adr{ADR-021}). Por isso, sempre que o contêiner é \emph{recriado} --- \texttt{up -d} depois de uma nova imagem, \texttt{down} seguido de \texttt{up -d}, ou \texttt{up -d -{}-force-recreate} ---, o portal (\arq{/}) e a página de erro 404 são servidos com o \textbf{tema padrão} (as cores do CSS e o título ``Vitrine'') e só assumem o \textbf{tema personalizado} depois da \textbf{primeira revalidação}, isto é, depois que a configuração do site for salva: no painel, quando o formulário de configurações existir (M11), ou por um \texttt{PUT /api/configuration} autenticado. Salvar sem alterar nada basta: a primeira requisição seguinte regenera as páginas (\texttt{MISS}) e as demais saem do cache (\texttt{HIT}), já com a paleta e o nome do banco. As rotas dinâmicas (\arq{/login} e \arq{/admin}) já nascem com a configuração do banco, e a sessão do administrador e os dados permanecem no volume. Um \texttt{docker compose restart}, ou a reinicialização do servidor, \emph{não} tem esse efeito, porque o contêiner continua o mesmo e conserva as páginas regeneradas. Isso não é um defeito, e não há um passo automático: ele exigiria as credenciais do administrador na implantação ou uma rota de revalidação nova, que o contrato da API não prevê (Seção~\ref{sec:arq-tema-estatico}). As páginas públicas, quando existirem (M07), nascem sob demanda, com o tema do banco. \textbf{Com o M17} (layout raiz estático, \adr{ADR-030}), esse passo deixa de existir para o portal e para os espaços: a 404 global usa sempre os padrões da Tabela~\ref{tab:padroes-cor}, e cada espaço nasce, sob demanda, com a aparência do dono; só o portal \texttt{/} continua sendo regenerado depois de salvar a configuração do site. A migração do M15 (\arq{20261004120000_multiusuario}, já integrada) é irreversível: em uma instalação existente, faça a cópia de segurança, com a aplicação parada, \emph{antes} do \texttt{migrate deploy}, que segue sendo um passo explícito.
+\begin{lstlisting}[language=VSh, caption={Atualização para uma nova versão}, label={lst:atualizacao}]
+docker compose run --rm vitrine npm run db:backup -- /data/backups --keep 14
+docker compose pull
+docker compose up -d
+docker image prune          # opcional: remove as imagens antigas
+\end{lstlisting}
+
+\textbf{Páginas estáticas depois de recriar o contêiner (comportamento por projeto, \en{by design}).} O \en{build} não consulta o banco (\adr{ADR-021}). As páginas regeneradas em execução ficam no sistema de arquivos do contêiner, e não no volume; por isso, sempre que o contêiner é \emph{recriado} --- \texttt{up -d} depois de uma nova imagem, \texttt{down} seguido de \texttt{up -d}, ou \texttt{up -d -{}-force-recreate} ---, o portal (\arq{/}) volta a ser servido com o \textbf{tema padrão} (as cores do CSS e o título ``Vitrine'') até a \textbf{primeira revalidação}: o vencimento do prazo de revalidação do portal (60~s), que o regenera em uma requisição seguinte, ou o salvamento da configuração do site no painel, que o regenera de imediato. A página 404 global usa sempre os padrões da Tabela~\ref{tab:padroes-cor}, e cada espaço nasce, sob demanda, com a aparência do dono (\adr{ADR-030}). As rotas dinâmicas (\arq{/login} e \arq{/admin}) já nascem com a configuração do banco, e a sessão dos usuários e os dados permanecem no volume. Um \texttt{docker compose restart}, ou a reinicialização do servidor, \emph{não} tem esse efeito, porque o contêiner continua o mesmo e conserva as páginas regeneradas (Seção~\ref{sec:arq-tema-estatico}).
 
 \textbf{Redirecionamento das coleções e \en{proxy} reverso.} A resposta de uma coleção que redireciona ao primeiro documento (RN14) traz \texttt{Cache-Control: s-maxage=3600}: um \en{proxy} reverso que guarda respostas compartilhadas pode reter o redirecionamento por até uma hora depois de uma mudança na árvore do espaço. Configure o \en{proxy} para não guardar redirecionamentos (ou para guardá-los por pouco tempo). As demais páginas de espaço são regeneradas pelo próprio Next.js (\texttt{revalidatePath}) e não dependem de \en{cache} externo.
 
 \section{Alternativa sem Contêiner}
 
-A execução direta com Node.js 20.9 ou superior (\texttt{npm ci}, \texttt{npx prisma migrate deploy}, \texttt{npm run build} e \texttt{npm run start}, sob um gerenciador de processos como o \texttt{systemd}) continua possível e segue as mesmas regras de instância única, disco persistente e HTTPS, mas \textbf{não é o alvo documentado} desta versão.
+A execução direta com Node.js (a versão 24, a da imagem, é a recomendada), a partir do código (\texttt{npm ci}, \texttt{npx prisma generate}, \texttt{npx prisma migrate deploy}, \texttt{npx prisma db seed}, \texttt{npm run admin:create}, \texttt{npm run build} e \texttt{npm run start}, sob um gerenciador de processos como o \texttt{systemd}), continua possível e segue as mesmas regras de instância única, disco persistente e HTTPS, mas \textbf{não é o alvo documentado} desta versão; a preparação do banco, nesse caso, não é automática.
 
 \section{Solução de Problemas}
 
@@ -253,24 +225,23 @@ A execução direta com Node.js 20.9 ou superior (\texttt{npm ci}, \texttt{npx p
 \endhead
 \bottomrule
 \endfoot
-Erro de banco não encontrado & Caminho relativo em \arq{DATABASE_URL} resolvido de forma diferente pela CLI e pelo servidor & Usar caminho absoluto (\arq{file:/data/vitrine.db}) no contêiner\\[1pt]
-Falha de escrita no banco ou erro de permissão & O usuário do contêiner (\texttt{node}, UID 1000) não tem permissão de escrita no diretório do volume & Ajustar o dono e as permissões de \arq{data/}\\[1pt]
+Erro de banco não encontrado & Caminho relativo em \arq{DATABASE_URL} resolvido de forma diferente pela CLI e pelo servidor & Usar o caminho absoluto (\arq{file:/data/vitrine.db}), como no \arq{docker-compose.yml}\\[1pt]
+Falha de escrita no banco ou erro de permissão & O ponto de entrada não conseguiu ajustar o dono de \arq{/data} (serviço executado com outro usuário, pela opção \texttt{user}, ou sistema de arquivos que não aceita \texttt{chown}) & Não sobrescrever o usuário do contêiner ou ajustar o dono de \arq{data/} no servidor (\texttt{chown 1000:1000 data})\\[1pt]
 Dados perdidos ao recriar o contêiner & O arquivo foi gravado dentro do contêiner, e não no volume & Conferir \arq{DATABASE_URL} e o mapeamento do volume (\arq{./data:/data})\\[1pt]
 Erros de bloqueio ou corrupção ao usar WAL & Volume em sistema de arquivos de rede (NFS e similares) & Usar disco local da VPS para o volume\\[1pt]
-\texttt{prisma: command not found} no contêiner & A imagem foi montada sem as dependências de produção completas (\arq{prisma} e \arq{dotenv} estão em \texttt{dependencies} desde o merge M-002) & Instalar as dependências com \texttt{npm ci} sem omitir \texttt{dependencies} (\adr{ADR-014})\\[1pt]
-Falha ao compilar o \arq{better-sqlite3} no \en{build} & Falta de binário pré-compilado para a versão do Node.js ou das ferramentas de compilação & Instalar \arq{python3}, \arq{make} e \arq{g++} no estágio de \en{build} ou alinhar a versão do Node.js\\[1pt]
+O registro (\texttt{docker compose logs vitrine}) informa que o administrador inicial não foi criado & Senha com menos de 8 caracteres, \arq{ADMIN_HANDLE} inválido ou já usado, ou já existe um administrador ativo com outro e-mail & Corrigir o \arq{.env} e executar \texttt{docker compose run -{}-rm vitrine npm run admin:create}; o comando é idempotente\\[1pt]
+Nenhum administrador e nenhuma mensagem sobre ele no registro & \arq{ADMIN_EMAIL} ou \arq{ADMIN_PASSWORD} ausente no primeiro início & Definir as duas variáveis no \arq{.env} e executar o \texttt{admin:create} como acima\\[1pt]
 Login não persiste & \arq{BETTER_AUTH_URL} incorreta ou \en{cookie} \texttt{Secure} (URL em \texttt{https}) sem TLS no \en{proxy} & Conferir a \arq{BETTER_AUTH_URL} e o TLS do \en{proxy}\\[1pt]
 Toda rota de \arq{/api} e de \arq{/api/auth} responde 500; o \en{log} cita o ``segredo padrão'' & \arq{BETTER_AUTH_SECRET} não definido na execução & Definir o segredo no \arq{.env} (32 ou mais caracteres) e recriar o contêiner\\[1pt]
-Mutação da API responde 401 para um administrador autenticado & O \texttt{Origin} do navegador não coincide com o \texttt{Host} nem com a \arq{BETTER_AUTH_URL} (acesso por outro domínio ou \en{proxy} que altera o \texttt{Host}) & Acessar pelo domínio configurado e fazer o \en{proxy} repassar o \texttt{Host} original\\[1pt]
+Mutação da API responde 401 para um usuário autenticado & O \texttt{Origin} do navegador não coincide com o \texttt{Host} nem com a \arq{BETTER_AUTH_URL} (acesso por outro domínio ou \en{proxy} que altera o \texttt{Host}) & Acessar pelo domínio configurado e fazer o \en{proxy} repassar o \texttt{Host} original\\[1pt]
 Erro 429 no login com poucas tentativas & O \en{proxy} não define um único \texttt{x-forwarded-for}, e todos dividem o mesmo contador & Ajustar o \en{proxy} (Seção~\ref{sec:proxy}); aguardar um minuto\\[1pt]
-\texttt{next build} falha com ``DATABASE\_URL não definida'' & Estágio de \en{build} sem a variável & Definir \texttt{ENV DATABASE\_URL=...} no Dockerfile antes do \en{build}\\[1pt]
-\texttt{admin:create} informa ``Defina ADMIN\_EMAIL'' ou ``Defina ADMIN\_PASSWORD'' & Variáveis ausentes no ambiente da execução (por exemplo, já removidas do \arq{.env}) & Definir as variáveis e repetir; o comando é idempotente\\[1pt]
-\texttt{admin:create} informa que já existe um usuário com outro e-mail & Há um único administrador (\decisao{D-13}) e o e-mail informado difere do existente & Usar o e-mail do administrador existente; não há criação de um segundo usuário\\[1pt]
-\texttt{tsx: not found} ao executar o \en{seed} ou o \texttt{admin:create} & A imagem foi montada sem as dependências de desenvolvimento & Manter as dependências de desenvolvimento na imagem ou mover o \arq{tsx} para \texttt{dependencies}\\[1pt]
-Página inicial e 404 com as cores e o nome padrão logo depois de \texttt{up -d}, enquanto \arq{/login} mostra o tema & O contêiner foi recriado: as páginas regeneradas ficaram no contêiner antigo (comportamento por projeto, \adr{ADR-021}) & Salvar a configuração do site (Seção ``Atualização''); um \texttt{restart} não causa isso\\[1pt]
-A construção da imagem falha com \texttt{no space left on device} ou \texttt{read-only file system}, e o Docker deixa de responder & Menos de 6~GB livres no disco do Docker (Seção ``Pré-requisitos'') & Liberar espaço (\texttt{docker builder prune}, \texttt{docker image prune}) ou ampliar o disco, e reiniciar o serviço do Docker\\[1pt]
-\texttt{prisma migrate deploy} falha com erro sobre a biblioteca OpenSSL (\texttt{libssl}) & A imagem foi montada sem o \texttt{openssl}, que a imagem-base \texttt{slim} não traz & Manter o \texttt{apt-get install openssl} no estágio de execução do Dockerfile\\[1pt]
 O formulário de login recarrega a página e o e-mail e a senha aparecem na URL; o console do navegador acusa violação de CSP & A página não hidratou: uma CSP mais restritiva (da aplicação alterada ou definida pelo \en{proxy}) bloqueou os \en{scripts} inline do Next.js & Remover do \en{proxy} qualquer CSP própria e não restringir \texttt{script-src} (Seção~\ref{sec:arq-csp}); trocar as credenciais, se foram expostas\\[1pt]
+Portal com as cores e o nome padrão logo depois de \texttt{up -d}, enquanto \arq{/login} mostra o tema & O contêiner foi recriado: as páginas regeneradas ficaram no contêiner antigo (comportamento por projeto, \adr{ADR-021}) & Aguardar a revalidação do portal ou salvar a configuração do site (Seção ``Atualização''); um \texttt{restart} não causa isso\\[1pt]
 Alteração não aparece no site público & Mais de uma instância (cache por instância) ou falha na revalidação & Manter uma única instância; verificar o cabeçalho \arq{x-nextjs-cache}\\[1pt]
+\texttt{prisma: command not found} ou \texttt{tsx: not found} em uma imagem construída localmente & A imagem foi montada sem as dependências completas (\arq{prisma} e \arq{dotenv} em \texttt{dependencies}; \arq{tsx} em \texttt{devDependencies}) & Manter o \texttt{npm ci} completo do Dockerfile (\adr{ADR-014})\\[1pt]
+\texttt{prisma migrate deploy} falha com erro sobre a biblioteca OpenSSL (\texttt{libssl}) & A imagem foi montada sem o \texttt{openssl}, que a imagem-base \texttt{slim} não traz & Manter o \texttt{apt-get install openssl} no estágio de execução do Dockerfile\\[1pt]
+Falha ao compilar o \arq{better-sqlite3} na construção local & Falta de binário pré-compilado para a versão do Node.js ou das ferramentas de compilação & Instalar \arq{python3}, \arq{make} e \arq{g++} no estágio de \en{build} ou alinhar a versão do Node.js\\[1pt]
+\texttt{next build} falha com ``DATABASE\_URL não definida'' & Estágio de \en{build} sem a variável & Definir \texttt{ENV DATABASE\_URL=...} no Dockerfile antes do \en{build}\\[1pt]
+A construção local falha com \texttt{no space left on device} ou \texttt{read-only file system}, e o Docker deixa de responder & Menos de 6~GB livres no disco do Docker (Seção ``Pré-requisitos'') & Liberar espaço (\texttt{docker builder prune}, \texttt{docker image prune}) ou ampliar o disco, e reiniciar o serviço do Docker\\[1pt]
 \end{longtable}
-\fonte{Elaborado pelos autores.}
+\fonte{Elaborado pelo autor.}

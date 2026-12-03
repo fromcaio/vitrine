@@ -234,7 +234,7 @@ describe("o modelo", () => {
     expect(bare && permissionsFor(bare, { currentUserId: "outro" }).canRemoveAvatar).toBe(false);
   });
 
-  it("'media' é um nome reservado: não pode ser handle (o Core faz o mesmo no servidor)", async () => {
+  it("'media' é um nome reservado: não pode ser handle (a camada de aplicação faz o mesmo no servidor)", async () => {
     const { RESERVED_HANDLES, handleError } = await import("@/components/admin/user-model");
     expect(RESERVED_HANDLES).toContain("media");
     expect(handleError("media")).toBe('O handle "media" é reservado.');

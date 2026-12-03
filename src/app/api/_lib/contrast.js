@@ -1,6 +1,6 @@
 // Avisos de contraste devolvidos pelos `PUT` de configuração e de aparência (Cap. 5 §5.9.1, RN09,
 // RN26, RN27) e as notificações `CONTRAST` que eles geram (ADR-026). A verificação é de
-// `contrastWarnings` (src/lib/theme.js, da UI), que confere uma paleta por vez: a clara contra o
+// `contrastWarnings` (src/lib/theme.js, da interface), que confere uma paleta por vez: a clara contra o
 // branco e a noturna contra o fundo noturno. O aviso não traz o modo: ele está no prefixo `dark` do
 // `field` (`darkPrimaryColor`...).
 import { notify, resolveNotification } from "@/lib/db";

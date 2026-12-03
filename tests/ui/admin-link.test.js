@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
-// Link "Administração" das páginas públicas e o cookie-marcador de sessão (A-027, item 5 do épico v1;
-// ADR-037): as páginas públicas são estáticas, então a decisão de mostrar o link é do navegador.
+// Link "Administração" das páginas públicas e o cookie-marcador de sessão (ADR-037):
+// as páginas públicas são estáticas, então a decisão de mostrar o link é do navegador.
 // Sem o marcador `vitrine-logado=1`, NENHUMA requisição; com ele, `GET /api/auth/get-session`
 // confirma (sessão válida mostra o link; `null` ou 401 apaga o marcador; erro de rede não mostra nada).
 // O `LoginForm` grava o marcador ao entrar; o `SignOutForm` o apaga ao sair.

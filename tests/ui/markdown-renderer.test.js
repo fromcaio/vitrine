@@ -112,11 +112,11 @@ describe("MarkdownRenderer: Markdown básico e contrato do componente", () => {
     const imports = [...source.matchAll(/^import\s+(?:[^"']*\sfrom\s+)?["']([^"']+)["']/gm)].map(([, name]) => name);
     // O pipeline (plugins, KaTeX e realce) vem de markdown-pipeline.js, a fonte única (ADR-033): o
     // renderizador só importa o React, o módulo do pipeline, a folha de estilo da tipografia e o MathStyles (um
-    // Componente Cliente que pede a folha do KaTeX depois da hidratação, só para o texto com fórmula; P-032).
+    // Componente Cliente que pede a folha do KaTeX depois da hidratação, só para o texto com fórmula).
     expect(imports.sort()).toEqual(["./MathStyles", "./markdown-pipeline", "./markdown.css", "react", "react-markdown"].sort());
   });
 
-  it("a folha do KaTeX é do pacote instalado, nunca de uma CDN, e o renderizador NÃO a importa (P-032)", () => {
+  it("a folha do KaTeX é do pacote instalado, nunca de uma CDN, e o renderizador NÃO a importa", () => {
     const source = fs.readFileSync(path.join(COMPONENT_DIR, "MarkdownRenderer.js"), "utf8");
     const styles = fs.readFileSync(path.join(COMPONENT_DIR, "MathStyles.js"), "utf8");
     // Importar a folha no renderizador a poria no CSS de toda rota que o usa, tenha o texto fórmula ou não.
@@ -466,7 +466,7 @@ describe("CT18: blocos de código recebem realce conforme a linguagem (RF10)", (
     },
   );
 
-  // O conjunto registrado é o "common" do lowlight (37 linguagens) mais as cinco da R-002; COBOL,
+  // O conjunto registrado é o "common" do lowlight (37 linguagens) mais cinco acrescentadas; COBOL,
   // por exemplo, não está (outras entram sob pedido).
   it.each([["linguagem-inexistente"], ["cobol"], ["scala"]])(
     "mantém o texto de uma linguagem que não conhece (%s), sem realce e sem erro",
@@ -477,8 +477,8 @@ describe("CT18: blocos de código recebem realce conforme a linguagem (RF10)", (
     },
   );
 
-  // R-002: o produto garante o conjunto `common` mais LaTeX, MATLAB, Julia, Haskell e Fortran.
-  describe("linguagens acrescentadas ao conjunto common (R-002)", () => {
+  // O produto garante o conjunto `common` mais LaTeX, MATLAB, Julia, Haskell e Fortran.
+  describe("linguagens acrescentadas ao conjunto common", () => {
     it("registra as 37 do common e as cinco novas, nada além", () => {
       expect(Object.keys(HIGHLIGHT_LANGUAGES)).toHaveLength(42);
       for (const language of Object.keys(common)) expect(HIGHLIGHT_LANGUAGES).toHaveProperty(language);
@@ -593,7 +593,7 @@ describe("tema: só tokens, nenhuma cor fixa (RF19, ADR-025)", () => {
   });
 
   // WCAG 1.4.1: o link tem a cor do texto (--vitrine-link), e só o sublinhado o distingue. A
-  // mutação que tirava o sublinhado de `.vitrine-markdown a` passou nos testes do M-009 (R-002).
+  // mutação que tirava o sublinhado de `.vitrine-markdown a` passava nos testes antes deste bloco.
   describe("links distinguíveis sem a cor (WCAG 1.4.1)", () => {
     /** Regras do CSS como [seletor, corpo]; o arquivo não tem blocos aninhados nem @media. */
     const rules = [...css.matchAll(/([^{}]+)\{([^{}]*)\}/g)].map(([, selector, body]) => [selector.trim(), body]);

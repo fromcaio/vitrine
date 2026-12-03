@@ -1,4 +1,4 @@
-// Orçamento de renderização nas rotas de gravação (A-021, ADR-033; RN25; CT39 ajustado; CT novo): `POST` e
+// Orçamento de renderização nas rotas de gravação (ADR-033; RN25; CT39 ajustado; CT novo): `POST` e
 // `PATCH` de conteúdo com `body` e `PUT /api/configuration` com `homeBody` recusam, com 422
 // `CONTENT_TOO_COMPLEX`, o texto que o pipeline do `MarkdownRenderer` não renderiza em 2 s, SEM gravar nada
 // e SEM notificar; a cota em bytes vem antes (barata, sem tocar o worker); o `PATCH` que não traz `body` não
@@ -244,7 +244,7 @@ describe("o servidor continua respondendo durante a validação", () => {
   }, 30_000);
 });
 
-describe("A-022: a fila é justa entre usuários (o worker real)", () => {
+describe("a fila é justa entre usuários (o worker real)", () => {
   it("a Ana com uma hostil em andamento: a SEGUNDA gravação dela recebe 503 BUSY, a do Beto é atendida (201), e a dela volta a funcionar", async () => {
     const beto = await createUserSession({ email: "beto@exemplo.test", name: "Beto", handle: "beto" });
     await checkRenderable("# aquece o worker");

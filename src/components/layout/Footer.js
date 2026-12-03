@@ -1,9 +1,9 @@
 // Rodapé do espaço e do site (RF24, RN17; ADR-035): o texto de direitos, gerado do nome e do ano, e a
 // fila de ícones dos links que o dono escolheu (até 8, um por ícone, vazia por padrão: o rodapé não
-// herda). Server Component de apresentação, só com tokens de tema. A cor é a do cabeçalho (P-029): `bg-secondary
+// herda). Server Component de apresentação, só com tokens de tema. A cor é a do cabeçalho: `bg-secondary
 // text-on-secondary`, a secundária do dono e do modo, sem linha nem sombra entre os dois.
 //
-// Leiaute (P-024, itens 1 e 2): até o ponto de quebra `md` (768 px) o texto e a fila de ícones ficam um
+// Leiaute: até o ponto de quebra `md` (768 px) o texto e a fila de ícones ficam um
 // sobre o outro, CENTRALIZADOS, com os ícones ACIMA do texto (`flex-col-reverse`: só a ordem visual muda;
 // no DOM o texto vem antes da `nav`, e é essa a ordem de leitura). Do `md` em diante é uma linha só
 // (`flex-nowrap`): o texto à esquerda, que encolhe e quebra dentro da própria caixa (`min-w-0`), e os

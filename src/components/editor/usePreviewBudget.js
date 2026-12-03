@@ -1,6 +1,6 @@
 "use client";
 
-// Gancho do orçamento da pré-visualização (A-023; ADR-033): decide QUANDO e SE o texto do editor é
+// Gancho do orçamento da pré-visualização (ADR-033): decide QUANDO e SE o texto do editor é
 // renderizado na thread principal. Ver `preview-budget.js` para o porquê.
 //   - oculto (`visible` falso): não se checa nem se renderiza nada;
 //   - visível: só depois de uma PAUSA na digitação (`delayMs`; a primeira vez é imediata);

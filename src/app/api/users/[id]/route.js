@@ -58,7 +58,7 @@ export const PATCH = route(
  * `?content=delete`; sem a escolha, 409 `USER_HAS_CONTENT`. A operação é atômica. Ninguém exclui a
  * si mesmo (403 `FORBIDDEN`), e o último administrador ativo não é excluído (409 `LAST_ADMIN`).
  * Responde 200 com `data: { id, content, roots, renamed }` (exceção à convenção do 204: o administrador
- * vê as raízes renomeadas na transferência; R-009). O espaço do excluído e o do destino da
+ * vê as raízes renomeadas na transferência). O espaço do excluído e o do destino da
  * transferência são revalidados, e o portal também (RN10, ADR-030).
  */
 export const DELETE = route(

@@ -1,4 +1,4 @@
-// Caminhos do site que vêm de props (o Core os monta no servidor): a defesa em profundidade dos links que os
+// Caminhos do site que vêm de props (a camada de aplicação os monta no servidor): a defesa em profundidade dos links que os
 // componentes montam a partir deles. Módulo sem React.
 
 /**

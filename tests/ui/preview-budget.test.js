@@ -1,4 +1,4 @@
-// O verificador do orçamento da pré-visualização (A-023; ADR-033): um worker de mentira que responde, que
+// O verificador do orçamento da pré-visualização (ADR-033): um worker de mentira que responde, que
 // falha, que não responde e que nem sobe. O relógio é simulado (nenhum `sleep`). Ambiente node, sem DOM.
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {

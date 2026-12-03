@@ -1,5 +1,5 @@
-// Apoio ao painel de conteúdo (A-014 Parte 3e-1; RF03, RF06, RF07, RF26, RF28): a árvore do dono em uma
-// forma que um Componente Cliente aceita, os modelos de endereço que o `ContentTree` da UI usa, a contagem
+// Apoio ao painel de conteúdo (RF03, RF06, RF07, RF26, RF28): a árvore do dono em uma
+// forma que um Componente Cliente aceita, os modelos de endereço que o `ContentTree` da interface usa, a contagem
 // por estado da visão geral e o endereço do espaço público. Pasta privada do App Router: não gera rota.
 
 /**
@@ -50,7 +50,7 @@ export function countContents(tree) {
 }
 
 /**
- * Endereço do espaço público do usuário: `/{handle}`, ou `null` sem handle (a UI mostra o aviso).
+ * Endereço do espaço público do usuário: `/{handle}`, ou `null` sem handle (a interface mostra o aviso).
  * @param {string | null | undefined} handle
  */
 export function spaceHrefOf(handle) {

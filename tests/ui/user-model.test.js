@@ -32,8 +32,8 @@ describe("as regras repetem as do servidor", () => {
   it("handle: limites, padrão e nomes reservados", () => {
     expect([HANDLE_MIN_LENGTH, HANDLE_MAX_LENGTH]).toEqual([S_MIN, S_MAX]);
     expect(HANDLE_PATTERN.source).toBe(S_PATTERN.source);
-    // A interface reserva tudo o que o servidor reserva e, desde o épico v1 (ADR-034), também "media" (o Core
-    // acrescenta o mesmo nome ao servidor); a lista da interface pode ser a maior sem quebrar este teste.
+    // A interface reserva tudo o que o servidor reserva e, desde a ADR-034, também "media" (o servidor
+    // reserva o mesmo nome); a lista da interface pode ser a maior sem quebrar este teste.
     for (const name of S_RESERVED) expect(RESERVED_HANDLES).toContain(name);
     expect(RESERVED_HANDLES).toContain("media");
     expect(NAME_MAX_LENGTH).toBe(S_NAME);

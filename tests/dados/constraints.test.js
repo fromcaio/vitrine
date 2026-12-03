@@ -1,4 +1,4 @@
-// Constraints físicas do SQLite definidas pelas migrações (A-006 / M-002; M15), exercitadas
+// Constraints físicas do SQLite definidas pelas migrações (M15), exercitadas
 // diretamente pelo Prisma, sem as validações de db.js: o que se prova aqui é o banco.
 // CT35: dono único por árvore (chave estrangeira composta) e unicidade do slug da raiz por dono.
 import { beforeEach, describe, expect, it } from "vitest";

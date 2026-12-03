@@ -1,4 +1,4 @@
-// P-032 (M26; RN35): `headingOffset` do MarkdownRenderer (os títulos do texto da página inicial começam em h2) e a
+// M26 (RN35): `headingOffset` do MarkdownRenderer (os títulos do texto da página inicial começam em h2) e a
 // folha do KaTeX carregada só quando o texto tem fórmula. O deslocamento é só da renderização: o pipeline não muda.
 import { describe, expect, it } from "vitest";
 import { renderToStaticMarkup } from "react-dom/server";

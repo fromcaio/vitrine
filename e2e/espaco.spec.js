@@ -1,4 +1,4 @@
-// Espaço público e portal sobre a aplicação de PRODUÇÃO (A-014 Parte 3b, itens 1 a 3 e 7; RF14, RF29,
+// Espaço público e portal sobre a aplicação de PRODUÇÃO (RF14, RF29,
 // RF30, RN14, RN15, RN20, RN23, RN28; CT14, CT21, CT31, CT43, CT44, CT46, CT47): o `build` e o `start`
 // reais, o banco temporário, a API real e a guarda de CSP de `./support/test.js`. Contas e conteúdo
 // FICTÍCIOS; o administrador de teste é o de `npm run admin:create`.

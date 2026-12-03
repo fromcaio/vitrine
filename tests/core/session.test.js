@@ -1,4 +1,4 @@
-// requireSession (A-014 Parte 3a, item 6; RN19; ADR-029, item 7): sem sessão, redireciona a /login com o
+// requireSession (RN19; ADR-029, item 7): sem sessão, redireciona a /login com o
 // destino; papel insuficiente, `notFound()`; com a sessão e o papel certos, devolve a sessão. O
 // `getSession` do better-auth, os cabeçalhos e a navegação do Next.js são substituídos.
 import { beforeEach, describe, expect, it, vi } from "vitest";

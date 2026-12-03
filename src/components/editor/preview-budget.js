@@ -1,4 +1,4 @@
-// Orçamento da pré-visualização do editor (A-023; risco residual 5 do Cap. 5 §5.12; ADR-033).
+// Orçamento da pré-visualização do editor (risco residual 5 do Cap. 5 §5.12; ADR-033).
 //
 // O problema: o editor roda no navegador o MESMO pipeline que o servidor (`markdown-pipeline.js`), a cada
 // digitação, e um texto hostil o congela: 12 KB de `![` aninhado levam 3,3 s, e 64 KiB de `*` em torre, mais

@@ -1,4 +1,4 @@
-// Documentos de teste do orçamento de renderização (A-014 A-021; ADR-033): um documento COMUM de ~62 KiB e um
+// Documentos de teste do orçamento de renderização (ADR-033): um documento COMUM de ~62 KiB e um
 // hostil de 64 KiB, compartilhados pelos testes da função e das rotas.
 
 /**

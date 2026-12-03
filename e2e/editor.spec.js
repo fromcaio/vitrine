@@ -1,4 +1,4 @@
-// Páginas do editor sobre a aplicação de PRODUÇÃO (A-014 Parte 3a, item 7; P-012, R-007; RN18, RN19;
+// Páginas do editor sobre a aplicação de PRODUÇÃO (RN18, RN19;
 // CT19/CT20 do editor, CT53): criar e editar um documento pelo navegador, o conflito de versão com
 // DUAS sessões do mesmo dono (409, os dois textos, a escolha de qual enviar) e a recusa a quem não é o
 // dono (404). Contas e conteúdo FICTÍCIOS; o administrador de teste é o de `npm run admin:create`.

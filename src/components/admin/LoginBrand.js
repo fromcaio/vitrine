@@ -1,7 +1,7 @@
 // Marca do cartão de /login (D-34, ADR-037): o logo e/ou o nome do SITE (o login usa sempre a
 // aparência do sistema), na mesma regra da barra: `showLogo` e `showName` valem `true` por padrão,
 // com o logo antes do nome e o logo embutido quando não há imagem. Server Component de apresentação;
-// o Core o monta com os dados da configuração do site.
+// a camada de aplicação o monta com os dados da configuração do site.
 import { SiteBrand } from "@/components/layout/SiteBrand";
 
 /**

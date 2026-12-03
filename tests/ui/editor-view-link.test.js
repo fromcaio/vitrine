@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
-// P-024, item 7: o link "Ver página pública" do editor. A UI não conhece o dono nem os slugs: recebe o
-// `viewHref` pronto (o Core o monta) e o mostra perto dos botões de ação, em nova aba. Sem `viewHref`, nada;
+// O link "Ver página pública" do editor. O componente não conhece o dono nem os slugs: recebe o
+// `viewHref` pronto (a página o monta) e o mostra perto dos botões de ação, em nova aba. Sem `viewHref`, nada;
 // com o estado SALVO em rascunho, uma dica toma o lugar do link; com alterações não enviadas, um aviso diz
 // que o link abre a versão salva. Vale também na moderação.
 import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
@@ -79,7 +79,7 @@ describe("Editor: ver a página pública (viewHref)", () => {
     expect(screen.queryByText(HINT)).toBeNull();
   });
 
-  it("enviar como rascunho tira o link e põe a dica; voltar a publicar e enviar não o traz de volta sem o Core", async () => {
+  it("enviar como rascunho tira o link e põe a dica; voltar a publicar e enviar não o traz de volta sem a página", async () => {
     const { onSubmit } = renderEditor({ viewHref: HREF });
     fireEvent.click(screen.getByRole("button", { name: "Passar para rascunho" }));
     fireEvent.click(send());

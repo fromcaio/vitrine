@@ -1,6 +1,6 @@
-// Apoio às páginas de gestão de usuários e de moderação (A-014 Parte 3e-2; RF27, RF34; RN19, RN24; UC13, UC15):
+// Apoio às páginas de gestão de usuários e de moderação (RF27, RF34; RN19, RN24; UC13, UC15):
 // a primeira página da lista de usuários, no formato de `GET /api/users`, e os modelos de endereço que os
-// componentes da UI usam (texto, e não função: uma página de Servidor não passa funções a um Componente
+// componentes da interface usam (texto, e não função: uma página de Servidor não passa funções a um Componente
 // Cliente). A conta e o conteúdo de OUTRO usuário só chegam a quem a página já provou ser administrador.
 // Pasta privada do App Router: não gera rota.
 import { notFound } from "next/navigation";

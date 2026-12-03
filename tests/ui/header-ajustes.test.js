@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-// P-024, itens 3 e 4: o botão de modo claro/escuro sem envoltório na Navbar e no AdminHeader (o fundo fica
+// O botão de modo claro/escuro sem envoltório na Navbar e no AdminHeader (o fundo fica
 // só dentro do botão) e o cabeçalho do espaço como um bloco só, sem borda entre o nome e as coleções e sem
 // faixa embaixo, separado do conteúdo por uma sombra (classe do globals.css, sem cor fixa).
 import { readFileSync } from "node:fs";

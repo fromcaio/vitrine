@@ -4,8 +4,6 @@ Os diagramas são mantidos **como código** (PlantUML e DBML). O texto-fonte mor
 `doc/diagrams/src/`, e é a fonte da verdade visual do projeto. As imagens renderizadas
 vão para `doc/tex/figuras/diagramas/`, onde o LaTeX as encontra automaticamente.
 
-> **Quem edita os fontes:** somente o agente Arquiteto / Redator Técnico. Desenvolvedores
-> (Dados, Core, UI) **propõem** mudanças no `MURAL_DE_AGENTES.md` (veja `DESENVOLVEDORES.md`).
 > Os arquivos de referência históricos em `doc/ref/` (`er.dbml`, `use-case-diagram.plantuml`)
 > vêm do Relatório de IC e **não são alterados**; as versões vivas estão em `src/`.
 
@@ -30,8 +28,6 @@ O nome do arquivo de origem é **igual** ao nome do arquivo de imagem esperado p
 | `seq-reordenacao-arvore.puml`  | Sequência | `fig:seq-reordenacao-arvore` | Cap. 5                       |
 | `nav-mapa-do-site.puml`        | Mapa mental | `fig:nav-mapa-do-site`    | Cap. 5                        |
 | `impl-implantacao.puml`        | Implantação | `fig:impl-implantacao`    | Cap. 5 e Apêndice D           |
-| `fluxo-ddd-agentes.puml`       | Atividade | `fig:fluxo-ddd-agentes`     | Cap. 3 (Processo)             |
-| `fluxo-git-mural.puml`         | Sequência | `fig:fluxo-git-mural`       | Cap. 3                        |
 
 ## Como renderizar
 
@@ -82,12 +78,5 @@ passa a aparecer sozinha — nenhuma edição de `.tex` é necessária. Confira 
   regras relevantes.
 - Mantenha o texto em português com acentos (UTF-8). Não use `;` dentro de rótulos de
   diagramas de atividade (`:texto;`), pois o `;` encerra o rótulo.
-- O que o diagrama afirma deve coincidir com `prisma/schema.prisma` e com o código
-  integrado. Divergência é bug de documentação: registre no mural.
-
-## Estado atual
-
-Os fontes foram escritos na fase inicial do projeto **sem acesso a um renderizador**
-(PlantUML não estava instalado na máquina do Arquiteto). Portanto, a primeira renderização
-pode revelar erros de sintaxe ou de layout; corrigi-los é tarefa do Arquiteto, e não deve
-bloquear os desenvolvedores, pois o conteúdo dos diagramas está descrito em texto no LaTeX.
+- O que o diagrama afirma deve coincidir com `prisma/schema.prisma` e com o código.
+  Divergência é um defeito da documentação e deve ser corrigida no fonte e na imagem.

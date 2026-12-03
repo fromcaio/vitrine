@@ -1,4 +1,4 @@
-// Cliente da API de notificações (RF33, RN26, ADR-026; CT50, parte da UI): os pedidos que faz e a
+// Cliente da API de notificações (RF33, RN26, ADR-026; CT50, parte da interface): os pedidos que faz e a
 // tradução das respostas em português. A API é um fetch simulado.
 import { describe, expect, it, vi } from "vitest";
 import {

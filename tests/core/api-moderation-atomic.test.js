@@ -1,5 +1,5 @@
-// Moderação transacional (A-014 Parte 3a, item 2; RN26; CT51 por inteiro): a escrita e a notificação ao
-// dono são UMA transação (`updateContent` e `deleteContent` com `notification`, do Dados). Se a
+// Moderação transacional (RN26; CT51 por inteiro): a escrita e a notificação ao
+// dono são UMA transação (`updateContent` e `deleteContent` com `notification`, da camada de dados). Se a
 // notificação falha DENTRO da transação (aqui, o destinatário não existe: violação da chave
 // estrangeira), a escrita é desfeita; se a escrita falha, nenhuma notificação nasce.
 import "./env";
@@ -108,7 +108,7 @@ describe("a escrita falha: nenhuma notificação nasce", () => {
   });
 
   it("o teste da version não depende do relógio: com o relógio PARADO (mesmo milissegundo) o conflito segue", async () => {
-    // Regressão da instabilidade (A-014 Parte 3d, item 2): criar e atualizar no mesmo milissegundo deixava a
+    // Regressão da instabilidade: criar e atualizar no mesmo milissegundo deixava a
     // version "velha" igual à atual, e o PATCH respondia 200. O `seed` cria no passado (`aged`).
     vi.useFakeTimers({ toFake: ["Date"] });
     try {

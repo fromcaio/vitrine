@@ -1,4 +1,4 @@
-// Páginas públicas do espaço e o portal (A-014 Parte 3b, itens 1 a 3; RF14, RF29, RF30, RN04, RN14,
+// Páginas públicas do espaço e o portal (RF14, RF29, RF30, RN04, RN14,
 // RN15, RN20, RN23, RN28; CT13, CT14, CT31, CT43, CT46): renderizadas de verdade, com react-dom/server,
 // sobre o SQLite temporário. A navegação do Next.js é substituída (`notFound` e `redirect` lançam); o
 // `getUserByHandle`, o diretório e a configuração são espiados para provar o que o build não consulta.
@@ -361,8 +361,8 @@ describe("início do espaço (RF29, D-16; CT43)", () => {
   it("a moldura leva a aparência do dono: as duas paletas no envoltório .vitrine-tema, o rodapé e o menu", async () => {
     const ana = await user("ana");
     await collection(ana, "calculo");
-    // A paleta de cada modo vai inteira (ADR-038). Os links do rodapé agora são por ícone (FooterLink) e a
-    // moldura ainda não os lê: isso é da A-031.
+    // A paleta de cada modo vai inteira (ADR-038). Os links do rodapé (FooterLink, por ícone) não
+    // entram neste teste.
     await updateAppearance(ana, {
       primaryColor: "#1d4ed8",
       secondaryColor: "#1e293b",
@@ -674,7 +674,7 @@ describe("parâmetros estáticos: sem dado no build, só os públicos em execuç
 describe("portal / (RF30, RN28; CT46)", () => {
   const portal = async () => render(await PortalPage());
 
-  it("o portal regenera sozinho depois de 60 s (R-016): a rede de segurança de uma instância recriada", () => {
+  it("o portal regenera sozinho depois de 60 s: a rede de segurança de uma instância recriada", () => {
     expect(portalRevalidate).toBe(60);
   });
 

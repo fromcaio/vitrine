@@ -1,4 +1,4 @@
-// Auxiliares puros de SEO (A-014 Parte 3c, item 3; RF25, RNF07; CT25): a descrição sem marcação, a URL
+// Auxiliares puros de SEO (RF25, RNF07; CT25): a descrição sem marcação, a URL
 // pública e o XML dos mapas. Sem banco nem Next.js.
 import { describe, expect, it } from "vitest";
 import { documentEntries, spaceSitemapXml, sitemapIndexXml, xmlEscape } from "@/app/_lib/sitemap";

@@ -3,22 +3,21 @@
 %% FONTE DA VERDADE dos requisitos, das regras de negócio e dos casos de uso.
 %% Origem: Relatório de IC (RF01 a RF04, diagrama de casos de uso, protótipos) + derivação
 %% feita na consolidação do monólito (RF05 em diante, RNF e RN).
-%% Dono: Arquiteto/Redator. Desenvolvedores: citem os identificadores (RF, RNF, RN, UC)
-%% nos commits e nos pedidos do mural; peçam mudanças pelo mural.
+%% Os identificadores (RF, RNF, RN, UC) são citados nos commits e nos testes.
 %% ===================================================================================
 \chapter{Levantamento e Análise de Requisitos}\label{cap:requisitos}
 
-Este capítulo especifica \emph{o que} o Vitrine deve fazer e sob que restrições. Os requisitos RF01 a RF04 foram definidos no relatório de IC \cite{reis2026ic}; os demais requisitos funcionais, os requisitos não funcionais e as regras de negócio foram derivados dos casos de uso, dos protótipos e dos objetivos (Seção~\ref{sec:objetivos-especificos}) durante a consolidação do monólito, e estão marcados com a sua origem. Os requisitos e as regras até RF26 e RN17 foram aprovados pelo Engenheiro Chefe e são oficiais. O escopo multiusuário (atores Autor e Administrador, UC13 a UC19, RF27 a RF34 e RN19 a RN28) deriva das decisões aprovadas em 02/10/2026 (\adr{ADR-023} a \adr{ADR-027}) e das decisões técnicas das \adr{ADR-028} a \adr{ADR-030}; o Engenheiro Chefe aprovou a RN18, a RN19, a RN26, a RN28 e a senha provisória de 16 caracteres em 04/10/2026. Onde um requisito antigo fala em ``administrador'' ou em ``site'', vale a redação desta versão. A especificação segue as recomendações de identificação única, verificabilidade e rastreabilidade da ISO/IEC/IEEE 29148 \cite{iso29148}.
+Este capítulo especifica \emph{o que} o Vitrine deve fazer e sob que restrições. Os requisitos RF01 a RF04 foram definidos no relatório de IC \cite{reis2026ic}; os demais requisitos funcionais, os requisitos não funcionais e as regras de negócio foram derivados dos casos de uso, dos protótipos e dos objetivos (Seção~\ref{sec:objetivos-especificos}) durante o desenvolvimento, e estão marcados com a sua origem. Os requisitos e as regras até RF26 e RN17 descrevem a primeira versão, com um único administrador. O escopo multiusuário (atores Autor e Administrador, UC13 a UC19, RF27 a RF34 e RN18 a RN28), incorporado depois dela, deriva das \adr{ADR-023} a \adr{ADR-027} e das decisões técnicas das \adr{ADR-028} a \adr{ADR-030}; o envio de imagens, o rodapé por ícones e a navegação (UC20 a UC22, RF35 a RF41 e RN29 a RN34), das \adr{ADR-034} a \adr{ADR-038}; e a página inicial editável (UC23 e UC24, RF42 a RF44 e RN35 a RN38), da \adr{ADR-040}. Onde um requisito antigo fala em ``administrador'' ou em ``site'', vale a redação desta versão. A especificação segue as recomendações de identificação única, verificabilidade e rastreabilidade da ISO/IEC/IEEE 29148 \cite{iso29148}.
 
 \section{Visão Geral do Produto}\label{sec:visao-produto}
 
-\textbf{Propósito.} Permitir que docentes e pesquisadores publiquem e organizem conteúdo científico e didático --- artigos, notas de aula, tutoriais --- em um site próprio, com identidade visual personalizada, edição em Markdown com fórmulas \LaTeX{} e entrega com desempenho de página estática.
+\textbf{Propósito.} Permitir que pessoas e organizações de diferentes áreas publiquem e organizem conteúdo --- artigos, tutoriais, documentação, materiais de estudo --- em um espaço próprio, com identidade visual personalizada, edição em Markdown com fórmulas \LaTeX{} e entrega com desempenho de página estática.
 
 \textbf{Perspectiva.} O Vitrine é uma aplicação web autônoma, implantada como um contêiner Docker com um único processo Node.js, acompanhado de um arquivo de banco de dados SQLite em volume persistente. Não depende de serviços externos obrigatórios (Figura~\ref{fig:arq-contexto}, Capítulo~\ref{cap:arquitetura}).
 
 \textbf{Ambiente operacional.} Navegadores modernos no cliente; no servidor, uma VPS tradicional com Docker, volume persistente em disco local e, em produção, HTTPS (decisão \decisao{D-04}, \adr{ADR-011}).
 
-\textbf{Restrições.} (i) A pilha tecnológica é Next.js, Prisma, SQLite e better-auth; (ii) a interface é em português do Brasil; (iii) o código é aberto, sob licença MIT (\adr{ADR-015}); (iv) a capacidade de entrega do time é limitada, o que exige priorização (\emph{risco} R10, Tabela~\ref{tab:riscos}).
+\textbf{Restrições.} (i) A pilha tecnológica é Next.js, Prisma, SQLite e better-auth; (ii) a interface é em português do Brasil; (iii) o código é aberto, sob licença MIT (\adr{ADR-015}); (iv) o desenvolvimento é feito por uma única pessoa, o que exige priorização (\emph{risco} R08, Tabela~\ref{tab:riscos}).
 
 \textbf{Premissas e dependências.} Assume-se a disponibilidade de uma VPS com Docker e armazenamento persistente local (\decisao{D-04}); a estabilidade das interfaces de programação das versões fixadas (Tabela~\ref{tab:stack}); e a existência de ao menos um administrador, que cria as demais contas (\adr{ADR-023}, que substitui o \decisao{D-13}); não há cadastro público nem envio de e-mail.
 
@@ -41,21 +40,19 @@ Sistema & Ator secundário & Automação interna que dispara a invalidação do 
 \addlinespace
 Implantador & Parte interessada & Quem instala e opera o sistema --- em geral o próprio docente com apoio técnico ou um desenvolvedor. Interessa-se por simplicidade de instalação, configuração e \en{backup}.\\
 \addlinespace
-Engenheiro Chefe & Parte interessada & Autor e responsável pelo produto; decide o escopo e as questões de projeto e aprova as integrações e as regras de negócio.\\
-\addlinespace
-Agentes de desenvolvimento & Parte interessada & Dados, Core e UI; consomem esta especificação como contrato de implementação.\\
+Desenvolvedor & Parte interessada & Responsável pelo produto: decide o escopo e as questões de projeto e implementa, verifica e mantém o sistema e esta especificação. Inclui quem contribui com o código aberto do projeto.\\
 \bottomrule
 \end{tabularx}
-\fonte{Elaborado pelos autores, com base em \citeonline{reis2026ic}.}
+\fonte{Elaborado pelo autor, com base em \citeonline{reis2026ic}.}
 \end{table}
 
 \section{Casos de Uso}\label{sec:casos-uso}
 
 \subsection{Diagrama de Casos de Uso}
 
-A Figura~\ref{fig:uc-visao-geral} apresenta o diagrama de casos de uso do Vitrine. Ele parte do diagrama do relatório de IC (Figura~\ref{fig:ic-uc}), com uma alteração: \emph{Gerenciar Conteúdo} passa a incluir \emph{Invalidar Cache (ISR)}, porque toda mutação de conteúdo --- e não apenas a personalização --- deve refletir-se nas páginas públicas (\req{RF17}). Com a ampliação de escopo de 02/10/2026, o ator Administrador cede os casos de conteúdo e de aparência ao Autor (de que o Administrador é um caso particular) e ganha os casos UC13, UC15 e UC19; o Leitor ganha UC17 e UC18, e o Autor, UC14 e UC16. A fonte do diagrama (\arq{doc/diagrams/src/uc-visao-geral.puml}, Apêndice~\ref{ap:diagramas}) acompanha o catálogo; a figura é gerada a partir dela quando for renderizada.
+A Figura~\ref{fig:uc-visao-geral} apresenta o diagrama de casos de uso do Vitrine. Ele parte do diagrama do relatório de IC (Figura~\ref{fig:ic-uc}), com uma alteração: \emph{Gerenciar Conteúdo} passa a incluir \emph{Invalidar Cache (ISR)}, porque toda mutação de conteúdo --- e não apenas a personalização --- deve refletir-se nas páginas públicas (\req{RF17}). Com a ampliação de escopo para vários autores, o ator Administrador cede os casos de conteúdo e de aparência ao Autor (de que o Administrador é um caso particular) e ganha os casos UC13, UC15 e UC19; o Leitor ganha UC17 e UC18, e o Autor, UC14 e UC16. A fonte do diagrama (\arq{doc/diagrams/src/uc-visao-geral.puml}, Apêndice~\ref{ap:diagramas}) acompanha o catálogo; a figura é gerada a partir dela quando for renderizada.
 
-\vitrinefigura[tipo=diagrama, arquivo=uc-visao-geral, agente=Arquiteto, largura=0.95,
+\vitrinefigura[tipo=diagrama, arquivo=uc-visao-geral, largura=0.95,
   origem={doc/diagrams/src/uc-visao-geral.puml},
   descricao={Diagrama de casos de uso com os atores Leitor, Administrador e Sistema, os pacotes Navegação e Leitura, Gestão de Estrutura e Configurações e Performance, e as relações include e extend.}]
   {Diagrama de casos de uso do Vitrine}{fig:uc-visao-geral}
@@ -103,7 +100,7 @@ UC22 & Navegar do site ao painel & Autor & Chegar ao painel a partir de qualquer
 UC23 & Editar a página inicial & Autor & Escrever, em Markdown e com pré-visualização, o texto da página inicial do próprio espaço (o administrador, também a do sistema), publicá-lo ou mantê-lo como rascunho, e ligar ou desligar a lista de itens (ou o diretório de espaços); abrir a página pública. Substitui o texto e o diretório do UC19 (RN35, RN36, RN38).\\
 UC24 & Moderar a página inicial & Administrador & Despublicar ou excluir a página inicial de um usuário, a partir da primeira linha da árvore do conteúdo dele, com motivo e aviso ao dono (RN37).\\
 \end{longtable}
-\fonte{Elaborado pelos autores, a partir da Figura~\ref{fig:uc-visao-geral}.}
+\fonte{Elaborado pelo autor, a partir da Figura~\ref{fig:uc-visao-geral}.}
 
 \subsection{Especificações Detalhadas}\label{sec:uc-detalhados}
 
@@ -123,7 +120,7 @@ Os casos de uso com maior impacto sobre a arquitetura são especificados a segui
 \textbf{Requisitos e regras} & \req{RF01}, \req{RF20}, \req{RF21}, \req{RF22}, \req{RF28}; RN01, RN12, RN19, RN21, RN23.\\
 \bottomrule
 \end{tabularx}
-\fonte{Elaborado pelos autores.}
+\fonte{Elaborado pelo autor.}
 \end{table}
 
 \begin{table}[htb]
@@ -139,7 +136,7 @@ Os casos de uso com maior impacto sobre a arquitetura são especificados a segui
 \textbf{Requisitos e regras} & \req{RF05}, \req{RF08}, \req{RF09}, \req{RF15}, \req{RF16}, \req{RF17}, \req{RF26}; RN01 a RN06, RN10, RN11, RN13, RN15, RN16, RN18, RN19, RN25.\\
 \bottomrule
 \end{tabularx}
-\fonte{Elaborado pelos autores.}
+\fonte{Elaborado pelo autor.}
 \end{table}
 
 \begin{table}[htb]
@@ -155,7 +152,7 @@ Os casos de uso com maior impacto sobre a arquitetura são especificados a segui
 \textbf{Requisitos e regras} & \req{RF02}, \req{RF03}, \req{RF17}; RN02, RN03, RN05, RN06.\\
 \bottomrule
 \end{tabularx}
-\fonte{Elaborado pelos autores.}
+\fonte{Elaborado pelo autor.}
 \end{table}
 
 \begin{table}[htb]
@@ -171,7 +168,7 @@ Os casos de uso com maior impacto sobre a arquitetura são especificados a segui
 \textbf{Requisitos e regras} & \req{RF04}, \req{RF17}, \req{RF19}, \req{RF31}, \req{RF33}, \req{RF41}; RN08, RN09, RN10, RN26, RN27, RN30.\\
 \bottomrule
 \end{tabularx}
-\fonte{Elaborado pelos autores.}
+\fonte{Elaborado pelo autor.}
 \end{table}
 
 \begin{table}[htb]
@@ -188,7 +185,7 @@ Os casos de uso com maior impacto sobre a arquitetura são especificados a segui
 \textbf{Requisitos e regras} & \req{RF27}, \req{RF21}, \req{RF33}; RN19 a RN24, RN26.\\
 \bottomrule
 \end{tabularx}
-\fonte{Elaborado pelos autores, a partir das \adr{ADR-023}, \adr{ADR-024} e \adr{ADR-027}.}
+\fonte{Elaborado pelo autor, a partir das \adr{ADR-023}, \adr{ADR-024} e \adr{ADR-027}.}
 \end{table}
 
 \begin{table}[htb]
@@ -204,7 +201,7 @@ Os casos de uso com maior impacto sobre a arquitetura são especificados a segui
 \textbf{Requisitos e regras} & \req{RF34}, \req{RF21}, \req{RF33}; RN07, RN10, RN18, RN19, RN23, RN26.\\
 \bottomrule
 \end{tabularx}
-\fonte{Elaborado pelos autores, a partir da \adr{ADR-027}.}
+\fonte{Elaborado pelo autor, a partir da \adr{ADR-027}.}
 \end{table}
 
 \begin{table}[htb]
@@ -220,71 +217,71 @@ Os casos de uso com maior impacto sobre a arquitetura são especificados a segui
 \textbf{Requisitos e regras} & \req{RF35}, \req{RF36}, \req{RF21}, \req{RF33}; RN19, RN26, RN29, RN30.\\
 \bottomrule
 \end{tabularx}
-\fonte{Elaborado pelos autores, a partir da \adr{ADR-034}.}
+\fonte{Elaborado pelo autor, a partir da \adr{ADR-034}.}
 \end{table}
 
 \section{Requisitos Funcionais}\label{sec:rf}
 
-A Tabela~\ref{tab:rf} lista os requisitos funcionais. A coluna \emph{Origem} indica se o requisito foi herdado do relatório de IC (``IC'') ou derivado nesta especificação a partir de casos de uso (UC), protótipos, objetivos (OE), regras (RN) ou decisões (D). A prioridade segue a escala \emph{Essencial}, \emph{Importante} e \emph{Desejável}. A coluna \emph{Agente} indica o responsável principal pela implementação; requisitos que atravessam domínios são coordenados pelo mural.
+A Tabela~\ref{tab:rf} lista os requisitos funcionais. A coluna \emph{Origem} indica se o requisito foi herdado do relatório de IC (``IC'') ou derivado nesta especificação a partir de casos de uso (UC), protótipos, objetivos (OE), regras (RN) ou decisões (D). A prioridade segue a escala \emph{Essencial}, \emph{Importante} e \emph{Desejável}. Os módulos que implementam cada requisito estão na Seção~\ref{sec:matriz-rastreabilidade}.
 
-\begin{longtable}{@{}L{1.3cm}L{7.2cm}L{1.6cm}L{2.2cm}L{1.8cm}@{}}
+\begin{longtable}{@{}L{1.3cm}L{8.4cm}L{1.6cm}L{2.8cm}@{}}
 \caption{Requisitos funcionais}\label{tab:rf}\\
 \toprule
-\textbf{ID} & \textbf{Requisito} & \textbf{Prior.} & \textbf{Origem} & \textbf{Agente}\\
+\textbf{ID} & \textbf{Requisito} & \textbf{Prior.} & \textbf{Origem}\\
 \midrule
 \endfirsthead
 \toprule
-\textbf{ID} & \textbf{Requisito} & \textbf{Prior.} & \textbf{Origem} & \textbf{Agente}\\
+\textbf{ID} & \textbf{Requisito} & \textbf{Prior.} & \textbf{Origem}\\
 \midrule
 \endhead
 \bottomrule
 \endfoot
-\reqrow{RF01}{Autenticação}{O acesso ao painel exige e-mail e senha, com sessão persistida em banco (better-auth). Conta suspensa não entra (RN23) e senha provisória obriga a troca no primeiro acesso (RN21).}{Essencial}{IC (RF01); UC08; ADR-023}{Core}
-\reqrow{RF02}{Estrutura hierárquica}{Os conteúdos formam uma árvore de coleções e documentos aninhados, por auto-relacionamento (pai e filhos); cada árvore tem um único dono, o autor da sua raiz (RN13).}{Essencial}{IC (RF02); UC04, UC07; ADR-024}{Dados}
-\reqrow{RF03}{Ordenação}{Cada conteúdo possui uma ordem relativa entre irmãos, editável pelo dono.}{Essencial}{IC (RF03); UC07}{Dados}
-\reqrow{RF04}{Personalização}{Interface para alterar identidade visual e cores por variáveis CSS. Requisito agregador, detalhado em RF18, RF19 e RF31.}{Essencial}{IC (RF04); UC09}{UI}
-\reqrow{RF05}{Criar documento}{Criar conteúdo do tipo DOCUMENT com título, \en{slug}, pai, estado de publicação (padrão PUBLISHED) e corpo em Markdown.}{Essencial}{UC05}{Core}
-\reqrow{RF06}{Criar coleção}{Criar conteúdo do tipo COLLECTION (pasta) para agrupar documentos e subcoleções, com estado de publicação (padrão PUBLISHED).}{Essencial}{UC06}{Core}
-\reqrow{RF07}{Editar e excluir}{Atualizar título, \en{slug}, corpo, estado, pai e ordem; excluir com confirmação e remoção em cascata dos descendentes.}{Essencial}{UC04; RN07}{Core}
-\reqrow{RF08}{Editor Markdown}{Editor com barra de ferramentas e pré-visualização em tempo real (painel dividido).}{Essencial}{IC (OE2); Fig. 6}{UI}
-\reqrow{RF09}{Fórmulas matemáticas}{Renderizar fórmulas \LaTeX{} em linha e em bloco no conteúdo e na pré-visualização (KaTeX).}{Essencial}{IC (OE2); UC03}{UI}
-\reqrow{RF10}{Realce de sintaxe}{Realçar blocos de código por linguagem, no conteúdo e na pré-visualização.}{Importante}{IC (OE2); UC03}{UI}
-\reqrow{RF11}{Markdown estendido}{Suportar tabelas, listas de tarefas, texto tachado e links automáticos (GFM).}{Importante}{IC (Fig. 3); UC03}{UI}
-\reqrow{RF12}{\en{Sidebar} hierárquica}{Exibir a árvore da coleção corrente do espaço, com o item ativo destacado, níveis recolhíveis e navegação por teclado.}{Essencial}{UC01; Fig. 3}{UI}
-\reqrow{RF13}{Barra superior}{Exibir logotipo, nome do espaço (ou do site, no portal) e as coleções raiz do espaço como abas ou links de navegação.}{Essencial}{UC01; Fig. 3}{UI}
-\reqrow{RF14}{Página de documento}{Exibir o documento em URL derivada do \en{handle} e da cadeia de \en{slugs} (RN04); responder 404 a caminhos inexistentes ou não publicados (RN15) e ao espaço de usuário suspenso ou removido (RN23).}{Essencial}{UC02; RN04; ADR-024}{Core}
-\reqrow{RF15}{Rascunho local}{Guardar rascunho no navegador (``Salvar localmente'') sem publicá-lo.}{Desejável}{IC (Fig. 6)}{UI}
-\reqrow{RF16}{Publicar versão}{Enviar ao servidor a versão editada (``Enviar nova versão''), substituindo o conteúdo publicado.}{Essencial}{IC (Fig. 6); UC05}{Core}
-\reqrow{RF17}{Invalidação de cache}{Revalidar as páginas afetadas, e só as do espaço afetado, após qualquer mutação de conteúdo, de aparência ou de conta (RN10).}{Essencial}{IC (UC12); RN10}{Core}
-\reqrow{RF18}{Identidade do site}{Configurar nome, descrição, logotipo e \en{favicon}, do site (administrador) e de cada espaço (dono).}{Essencial}{UC10; Fig. 5}{Core}
-\reqrow{RF19}{Paleta de cores}{Configurar as cores primária, secundária e de destaque, do modo claro e do noturno, aplicadas por variáveis CSS sem novo \en{build}.}{Essencial}{IC (OE3); UC11}{UI}
-\reqrow{RF20}{Encerrar sessão}{Permitir \en{logout}, invalidando a sessão no servidor.}{Essencial}{UC08}{Core}
-\reqrow{RF21}{Autorização}{Bloquear, no servidor, toda operação sem sessão válida e toda operação sobre recurso de outro dono, salvo o que a moderação permite ao administrador (RN19); o recurso alheio responde 403.}{Essencial}{UC08; RN01, RN19; ADR-023}{Core}
-\reqrow{RF22}{Bootstrap do administrador}{Criar o primeiro administrador na instalação, pelo comando \texttt{npm run admin:create}, a partir das variáveis de ambiente \texttt{ADMIN\_EMAIL}, \texttt{ADMIN\_PASSWORD} e, opcionalmente, \texttt{ADMIN\_NAME} e \texttt{ADMIN\_HANDLE}; o comando é idempotente, não cria outro administrador enquanto houver um ativo, serve de recuperação quando não restar nenhum e não imprime a senha. O comando \texttt{npm run admin:reset-password} redefine a senha de uma conta (exige a troca no próximo acesso). O cadastro público é desabilitado e não há página de primeiro acesso.}{Essencial}{D-03; ADR-018; ADR-023, ADR-029}{Core}
-\reqrow{RF23}{Configuração inicial}{Inserir a configuração padrão do site (registro único) na instalação.}{Essencial}{RN08}{Dados}
-\reqrow{RF24}{Rodapé configurável}{Exibir rodapé, do site e de cada espaço, como uma fila de ícones de links escolhidos pelo proprietário: até 8, um por ícone, de uma lista fechada de dezoito (inclusive o e-mail), apenas \texttt{https} (e \texttt{mailto:} no ícone de e-mail); cada usuário edita o do próprio espaço, e o administrador, o do site (exibido, na v1, só no portal); o rodapé não herda (RN17). O texto de direitos é gerado a partir do nome e do ano. \emph{Épico v1 (integrado, M-042): substitui os seis campos fixos da versão anterior.}}{Desejável}{IC (Fig. 3 a 5); D-36; ADR-035 (substitui a ADR-013)}{UI, Core, Dados}
-\reqrow{RF25}{Metadados de SEO}{Gerar título, descrição e metadados por página; expor \arq{robots.txt} e mapa do site, este por espaço e somente com conteúdo publicado (RN15).}{Importante}{IC (OE1); RNF07}{Core}
-\reqrow{RF26}{Estado de publicação}{Cada conteúdo tem estado DRAFT (rascunho) ou PUBLISHED (publicado), com padrão PUBLISHED. Somente conteúdo publicado, com todos os ancestrais publicados, é exibido ao público; o painel mostra todos os conteúdos do autor e permite alternar o estado.}{Essencial}{D-15; ADR-012; RN15, RN16}{Core}
-\reqrow{RF27}{Gestão de usuários}{O administrador cria contas (e-mail, nome, \en{handle} e papel) com senha provisória exibida uma única vez, edita nome, \en{handle} e papel, redefine senhas, suspende e reativa (motivo obrigatório, prazo opcional) e exclui usuários, transferindo ou apagando o conteúdo (RN20 a RN24). Só o administrador cria contas; o cadastro público não existe.}{Essencial}{UC13; ADR-023, ADR-027}{Core}
-\reqrow{RF28}{Perfil e troca de senha}{O usuário troca a própria senha, obrigatoriamente no primeiro acesso e depois de uma redefinição pelo administrador, e edita o próprio nome. Antes da troca, nada mais é permitido (RN21).}{Essencial}{UC14; ADR-023}{Core, UI}
-\reqrow{RF29}{Espaço público por usuário}{Cada usuário com \en{handle} tem um espaço público em \texttt{/\{handle\}}, com a árvore, o menu, o rodapé e a aparência próprios; o espaço de usuário suspenso, removido ou sem \en{handle} responde 404 (RN23).}{Essencial}{UC01, UC02; ADR-024}{Core, UI}
-\reqrow{RF30}{Portal do administrador}{A página \texttt{/} é o portal: um texto em Markdown, editável pelo administrador com o mesmo editor, e um diretório dos espaços públicos, que ele pode ligar ou desligar (RN28).}{Importante}{UC17, UC19; ADR-024}{Core, UI}
-\reqrow{RF31}{Aparência por proprietário e paleta noturna}{O site (sistema) e cada usuário têm a própria aparência: nome, descrição, logotipo, \en{favicon} (imagens enviadas, RF35), a barra superior (RF37) e duas paletas, a clara e a noturna, de três cores cada; os neutros de cada modo são fixos (RN27). O contraste é verificado por modo, com aviso sem bloqueio (RN09). Os links do rodapé são do RF24. \emph{Épico v1 (alvo): a página do usuário sobrescreve a do sistema (RF41, RN30).}}{Essencial}{UC09 a UC11; ADR-025, ADR-034, ADR-038}{UI, Core, Dados}
-\reqrow{RF32}{Modo de cor do leitor}{O leitor alterna entre Claro e Escuro (sem Automático; na primeira visita, Claro); a escolha fica no \en{cookie} \texttt{vitrine-modo}, é escrita pelo navegador e lida só por um \en{script} do \texttt{<head>}, antes da primeira pintura, nunca pelo servidor; o botão fica nas páginas públicas e no painel, com o par de ícones que o administrador escolhe para o site (RN27, RN32). \emph{Épico v1 (alvo): substitui a escolha Claro, Escuro ou Automático em \texttt{localStorage}.}}{Importante}{UC18; ADR-025, ADR-036}{UI}
-\reqrow{RF33}{Notificações internas}{O servidor gera notificações por eventos (contraste da paleta, ações de moderação, eventos da conta); o usuário vê o contador de não lidas, a lista, marca como lida e dispensa; só vê as suas (RN26). Não há e-mail nem tempo real.}{Importante}{UC16; ADR-026}{Core, UI, Dados}
-\reqrow{RF34}{Moderação}{O administrador vê (inclusive rascunhos, no painel), despublica, edita e exclui o conteúdo de qualquer usuário, e suspende e reativa contas, e remove o avatar de outro usuário (RF36); toda ação sobre outro usuário exige o motivo e gera notificação ao dono (RN19, RN26).}{Essencial}{UC15; ADR-027}{Core, UI}
-\reqrow{RF35}{Envio de imagens}{O proprietário envia o logotipo e o \en{favicon} (o administrador, os do site; cada usuário, os do espaço) e o avatar (RF36), em PNG, JPEG ou WebP, até 2~MB e 25 megapixels; o servidor reencoda a imagem (sem metadados), recusa SVG, GIF e arquivo inválido com 422 \arq{INVALID_IMAGE} e a serve em \texttt{/media/<id>}, imutável. Remover a imagem volta ao nível de baixo da cadeia de padrões (RN29, RN30).}{Essencial}{UC21; D-30 a D-32; ADR-034}{Core, UI, Dados}
-\reqrow{RF36}{Avatar}{O usuário envia e remove o próprio avatar em \texttt{/admin/perfil}; o avatar (ou, sem ele, as iniciais em um círculo) aparece no diretório da página \texttt{/}, ao lado do nome e do \en{handle}; o administrador remove o avatar de outro usuário, com motivo, e o dono é notificado (RN19, RN26, RN29). O avatar é dado pessoal e sai com a conta.}{Importante}{UC14, UC15, UC17; D-37; ADR-034}{Core, UI, Dados}
-\reqrow{RF37}{Barra superior com logotipo e nome}{A barra superior do site e de cada espaço mostra o logotipo, o nome ou ambos (logotipo antes do nome), por dois interruptores do proprietário; ao menos um fica ligado (RN31). Sempre existe um logotipo (o do proprietário, o do sistema ou o embutido, RN30).}{Importante}{UC10; D-34; ADR-037, ADR-038}{UI, Core, Dados}
-\reqrow{RF38}{Título do diretório e ícones do modo}{O administrador define o título do diretório de espaços da página \texttt{/} (de 1 a 40 caracteres, padrão ``Espaços'') e o par de ícones do botão de modo, entre quatro, para o site inteiro (RN32, RN33).}{Desejável}{UC19; D-35, D-38; ADR-037}{UI, Core, Dados}
-\reqrow{RF39}{Navegação entre o site e o painel}{Quem está autenticado vê, nas páginas públicas, o item ``Administração'' (para \texttt{/admin}, ou \texttt{/admin/senha} com a senha provisória pendente); o anônimo não faz nenhuma requisição para isso (RN34). No painel, o nome e o logotipo do site levam a \texttt{/}.}{Importante}{UC22; ADR-037}{UI, Core}
-\reqrow{RF40}{Notificações em painel suspenso}{O sino do cabeçalho do painel abre um painel não modal com as 8 notificações mais recentes, cada uma com ler e dispensar, ``Marcar todas como lidas'' e o link ``Ver todas'' para a lista completa; \emph{Esc}, o clique fora e o \emph{Tab} para fora o fecham, sem prender o foco (RN26).}{Desejável}{UC16; ADR-026, ADR-037}{UI}
-\reqrow{RF41}{Aparência efetiva e seletor do administrador}{A aparência do sistema é o padrão do portal, do login e do painel do administrador e a base de todos; a página de cada usuário a sobrescreve no espaço e no painel dele, por herança (paleta de cada modo, nome, logotipo e \en{favicon}; RN30). Em \texttt{/admin/aparencia}, o administrador escolhe entre editar o sistema e a própria página; o botão da página do usuário é ``usar a aparência do sistema''. Salvar muda o painel na hora, sem recarregar.}{Essencial}{UC09 a UC11; D-40, D-41; ADR-038}{UI, Core, Dados}
-\reqrow{RF42}{Página inicial do sistema e do espaço}{O administrador edita o texto da página \texttt{/} (o portal) e cada usuário, o da própria página \texttt{/\{handle\}}, em Markdown, no editor com a barra de ferramentas e a pré-visualização, em \arq{/admin/pagina-inicial}; o administrador escolhe entre a página do sistema e a sua, e o usuário comum só edita a própria (UC23). O texto tem estado (publicado ou rascunho). O administrador liga ou desliga o diretório de espaços do portal (RN28) e cada espaço, a lista de coleções e documentos da raiz (RN36). A descrição do espaço só aparece na página quando não há texto publicado.}{Importante}{UC23; pedido do Engenheiro Chefe de 12/10/2026; ADR-040}{UI, Core, Dados}
-\reqrow{RF43}{Moderar a página inicial}{O administrador vê a página inicial de cada usuário como a primeira linha da árvore do conteúdo dele (\arq{/admin/usuarios/[id]/conteudo}) e pode despublicá-la ou excluí-la, com motivo obrigatório e aviso ao dono, como faz com um documento (RN19, RN26, RN37). Não edita o texto alheio.}{Essencial}{UC24; RF34; ADR-040}{UI, Core, Dados}
-\reqrow{RF44}{Ver a página pública}{Nas árvores de conteúdo do painel (a do próprio usuário e a da moderação), cada item publicado e a página inicial têm um botão que abre a página pública correspondente em nova aba; o botão só existe se a página está acessível ao público agora (RN15, RN38).}{Desejável}{UC23, UC24; ADR-040}{UI, Core}
+\reqrow{RF01}{Autenticação}{O acesso ao painel exige e-mail e senha, com sessão persistida em banco (better-auth). Conta suspensa não entra (RN23) e senha provisória obriga a troca no primeiro acesso (RN21).}{Essencial}{IC (RF01); UC08; ADR-023}
+\reqrow{RF02}{Estrutura hierárquica}{Os conteúdos formam uma árvore de coleções e documentos aninhados, por auto-relacionamento (pai e filhos); cada árvore tem um único dono, o autor da sua raiz (RN13).}{Essencial}{IC (RF02); UC04, UC07; ADR-024}
+\reqrow{RF03}{Ordenação}{Cada conteúdo possui uma ordem relativa entre irmãos, editável pelo dono.}{Essencial}{IC (RF03); UC07}
+\reqrow{RF04}{Personalização}{Interface para alterar identidade visual e cores por variáveis CSS. Requisito agregador, detalhado em RF18, RF19 e RF31.}{Essencial}{IC (RF04); UC09}
+\reqrow{RF05}{Criar documento}{Criar conteúdo do tipo DOCUMENT com título, \en{slug}, pai, estado de publicação (padrão PUBLISHED) e corpo em Markdown.}{Essencial}{UC05}
+\reqrow{RF06}{Criar coleção}{Criar conteúdo do tipo COLLECTION (pasta) para agrupar documentos e subcoleções, com estado de publicação (padrão PUBLISHED).}{Essencial}{UC06}
+\reqrow{RF07}{Editar e excluir}{Atualizar título, \en{slug}, corpo, estado, pai e ordem; excluir com confirmação e remoção em cascata dos descendentes.}{Essencial}{UC04; RN07}
+\reqrow{RF08}{Editor Markdown}{Editor com barra de ferramentas e pré-visualização em tempo real (painel dividido).}{Essencial}{IC (OE2); Fig. 6}
+\reqrow{RF09}{Fórmulas matemáticas}{Renderizar fórmulas \LaTeX{} em linha e em bloco no conteúdo e na pré-visualização (KaTeX).}{Essencial}{IC (OE2); UC03}
+\reqrow{RF10}{Realce de sintaxe}{Realçar blocos de código por linguagem, no conteúdo e na pré-visualização.}{Importante}{IC (OE2); UC03}
+\reqrow{RF11}{Markdown estendido}{Suportar tabelas, listas de tarefas, texto tachado e links automáticos (GFM).}{Importante}{IC (Fig. 3); UC03}
+\reqrow{RF12}{\en{Sidebar} hierárquica}{Exibir a árvore da coleção corrente do espaço, com o item ativo destacado, níveis recolhíveis e navegação por teclado.}{Essencial}{UC01; Fig. 3}
+\reqrow{RF13}{Barra superior}{Exibir logotipo, nome do espaço (ou do site, no portal) e as coleções raiz do espaço como abas ou links de navegação.}{Essencial}{UC01; Fig. 3}
+\reqrow{RF14}{Página de documento}{Exibir o documento em URL derivada do \en{handle} e da cadeia de \en{slugs} (RN04); responder 404 a caminhos inexistentes ou não publicados (RN15) e ao espaço de usuário suspenso ou removido (RN23).}{Essencial}{UC02; RN04; ADR-024}
+\reqrow{RF15}{Rascunho local}{Guardar rascunho no navegador (``Salvar localmente'') sem publicá-lo.}{Desejável}{IC (Fig. 6)}
+\reqrow{RF16}{Publicar versão}{Enviar ao servidor a versão editada (``Enviar nova versão''), substituindo o conteúdo publicado.}{Essencial}{IC (Fig. 6); UC05}
+\reqrow{RF17}{Invalidação de cache}{Revalidar as páginas afetadas, e só as do espaço afetado, após qualquer mutação de conteúdo, de aparência ou de conta (RN10).}{Essencial}{IC (UC12); RN10}
+\reqrow{RF18}{Identidade do site}{Configurar nome, descrição, logotipo e \en{favicon}, do site (administrador) e de cada espaço (dono).}{Essencial}{UC10; Fig. 5}
+\reqrow{RF19}{Paleta de cores}{Configurar as cores primária, secundária e de destaque, do modo claro e do noturno, aplicadas por variáveis CSS sem novo \en{build}.}{Essencial}{IC (OE3); UC11}
+\reqrow{RF20}{Encerrar sessão}{Permitir \en{logout}, invalidando a sessão no servidor.}{Essencial}{UC08}
+\reqrow{RF21}{Autorização}{Bloquear, no servidor, toda operação sem sessão válida e toda operação sobre recurso de outro dono, salvo o que a moderação permite ao administrador (RN19); o recurso alheio responde 403.}{Essencial}{UC08; RN01, RN19; ADR-023}
+\reqrow{RF22}{Bootstrap do administrador}{Criar o primeiro administrador na instalação, pelo comando \texttt{npm run admin:create}, a partir das variáveis de ambiente \texttt{ADMIN\_EMAIL}, \texttt{ADMIN\_PASSWORD} e, opcionalmente, \texttt{ADMIN\_NAME} e \texttt{ADMIN\_HANDLE}; o comando é idempotente, não cria outro administrador enquanto houver um ativo, serve de recuperação quando não restar nenhum e não imprime a senha. O comando \texttt{npm run admin:reset-password} redefine a senha de uma conta (exige a troca no próximo acesso). O cadastro público é desabilitado e não há página de primeiro acesso.}{Essencial}{D-03; ADR-018; ADR-023, ADR-029}
+\reqrow{RF23}{Configuração inicial}{Inserir a configuração padrão do site (registro único) na instalação.}{Essencial}{RN08}
+\reqrow{RF24}{Rodapé configurável}{Exibir rodapé, do site e de cada espaço, como uma fila de ícones de links escolhidos pelo proprietário: até 8, um por ícone, de uma lista fechada de dezoito (inclusive o e-mail), apenas \texttt{https} (e \texttt{mailto:} no ícone de e-mail); cada usuário edita o do próprio espaço, e o administrador, o do site (exibido só no portal); o rodapé não herda (RN17). O texto de direitos é gerado a partir do nome e do ano. Substitui os seis campos fixos da primeira versão.}{Desejável}{IC (Fig. 3 a 5); D-36; ADR-035 (substitui a ADR-013)}
+\reqrow{RF25}{Metadados de SEO}{Gerar título, descrição e metadados por página; expor \arq{robots.txt} e mapa do site, este por espaço e somente com conteúdo publicado (RN15).}{Importante}{IC (OE1); RNF07}
+\reqrow{RF26}{Estado de publicação}{Cada conteúdo tem estado DRAFT (rascunho) ou PUBLISHED (publicado), com padrão PUBLISHED. Somente conteúdo publicado, com todos os ancestrais publicados, é exibido ao público; o painel mostra todos os conteúdos do autor e permite alternar o estado.}{Essencial}{D-15; ADR-012; RN15, RN16}
+\reqrow{RF27}{Gestão de usuários}{O administrador cria contas (e-mail, nome, \en{handle} e papel) com senha provisória exibida uma única vez, edita nome, \en{handle} e papel, redefine senhas, suspende e reativa (motivo obrigatório, prazo opcional) e exclui usuários, transferindo ou apagando o conteúdo (RN20 a RN24). Só o administrador cria contas; o cadastro público não existe.}{Essencial}{UC13; ADR-023, ADR-027}
+\reqrow{RF28}{Perfil e troca de senha}{O usuário troca a própria senha, obrigatoriamente no primeiro acesso e depois de uma redefinição pelo administrador, e edita o próprio nome. Antes da troca, nada mais é permitido (RN21).}{Essencial}{UC14; ADR-023}
+\reqrow{RF29}{Espaço público por usuário}{Cada usuário com \en{handle} tem um espaço público em \texttt{/\{handle\}}, com a árvore, o menu, o rodapé e a aparência próprios; o espaço de usuário suspenso, removido ou sem \en{handle} responde 404 (RN23).}{Essencial}{UC01, UC02; ADR-024}
+\reqrow{RF30}{Portal do administrador}{A página \texttt{/} é o portal: um texto em Markdown, editável pelo administrador com o mesmo editor, e um diretório dos espaços públicos, que ele pode ligar ou desligar (RN28).}{Importante}{UC17, UC19; ADR-024}
+\reqrow{RF31}{Aparência por proprietário e paleta noturna}{O site (sistema) e cada usuário têm a própria aparência: nome, descrição, logotipo, \en{favicon} (imagens enviadas, RF35), a barra superior (RF37) e duas paletas, a clara e a noturna, de três cores cada; os neutros de cada modo são fixos (RN27). O contraste é verificado por modo, com aviso sem bloqueio (RN09). Os links do rodapé são do RF24. A aparência do usuário sobrescreve a do sistema (RF41, RN30).}{Essencial}{UC09 a UC11; ADR-025, ADR-034, ADR-038}
+\reqrow{RF32}{Modo de cor do leitor}{O leitor alterna entre Claro e Escuro (sem Automático; na primeira visita, Claro); a escolha fica no \en{cookie} \texttt{vitrine-modo}, é escrita pelo navegador e lida só por um \en{script} do \texttt{<head>}, antes da primeira pintura, nunca pelo servidor; o botão fica nas páginas públicas e no painel, com o par de ícones que o administrador escolhe para o site (RN27, RN32). Substitui a escolha Claro, Escuro ou Automático em \texttt{localStorage} da primeira versão.}{Importante}{UC18; ADR-025, ADR-036}
+\reqrow{RF33}{Notificações internas}{O servidor gera notificações por eventos (contraste da paleta, ações de moderação, eventos da conta); o usuário vê o contador de não lidas, a lista, marca como lida e dispensa; só vê as suas (RN26). Não há e-mail nem tempo real.}{Importante}{UC16; ADR-026}
+\reqrow{RF34}{Moderação}{O administrador vê (inclusive rascunhos, no painel), despublica, edita e exclui o conteúdo de qualquer usuário, e suspende e reativa contas, e remove o avatar de outro usuário (RF36); toda ação sobre outro usuário exige o motivo e gera notificação ao dono (RN19, RN26).}{Essencial}{UC15; ADR-027}
+\reqrow{RF35}{Envio de imagens}{O proprietário envia o logotipo e o \en{favicon} (o administrador, os do site; cada usuário, os do espaço) e o avatar (RF36), em PNG, JPEG ou WebP, até 2~MB e 25 megapixels; o servidor reencoda a imagem (sem metadados), recusa SVG, GIF e arquivo inválido com 422 \arq{INVALID_IMAGE} e a serve em \texttt{/media/<id>}, imutável. Remover a imagem volta ao nível de baixo da cadeia de padrões (RN29, RN30).}{Essencial}{UC21; D-30 a D-32; ADR-034}
+\reqrow{RF36}{Avatar}{O usuário envia e remove o próprio avatar em \texttt{/admin/perfil}; o avatar (ou, sem ele, as iniciais em um círculo) aparece no diretório da página \texttt{/}, ao lado do nome e do \en{handle}; o administrador remove o avatar de outro usuário, com motivo, e o dono é notificado (RN19, RN26, RN29). O avatar é dado pessoal e sai com a conta.}{Importante}{UC14, UC15, UC17; D-37; ADR-034}
+\reqrow{RF37}{Barra superior com logotipo e nome}{A barra superior do site e de cada espaço mostra o logotipo, o nome ou ambos (logotipo antes do nome), por dois interruptores do proprietário; ao menos um fica ligado (RN31). Sempre existe um logotipo (o do proprietário, o do sistema ou o embutido, RN30).}{Importante}{UC10; D-34; ADR-037, ADR-038}
+\reqrow{RF38}{Título do diretório e ícones do modo}{O administrador define o título do diretório de espaços da página \texttt{/} (de 1 a 40 caracteres, padrão ``Espaços'') e o par de ícones do botão de modo, entre quatro, para o site inteiro (RN32, RN33).}{Desejável}{UC19; D-35, D-38; ADR-037}
+\reqrow{RF39}{Navegação entre o site e o painel}{Quem está autenticado vê, nas páginas públicas, o item ``Administração'' (para \texttt{/admin}, ou \texttt{/admin/senha} com a senha provisória pendente); o anônimo não faz nenhuma requisição para isso (RN34). No painel, o nome e o logotipo do site levam a \texttt{/}.}{Importante}{UC22; ADR-037}
+\reqrow{RF40}{Notificações em painel suspenso}{O sino do cabeçalho do painel abre um painel não modal com as 8 notificações mais recentes, cada uma com ler e dispensar, ``Marcar todas como lidas'' e o link ``Ver todas'' para a lista completa; \emph{Esc}, o clique fora e o \emph{Tab} para fora o fecham, sem prender o foco (RN26).}{Desejável}{UC16; ADR-026, ADR-037}
+\reqrow{RF41}{Aparência efetiva e seletor do administrador}{A aparência do sistema é o padrão do portal, do login e do painel do administrador e a base de todos; a página de cada usuário a sobrescreve no espaço e no painel dele, por herança (paleta de cada modo, nome, logotipo e \en{favicon}; RN30). Em \texttt{/admin/aparencia}, o administrador escolhe entre editar o sistema e a própria página; o botão da página do usuário é ``usar a aparência do sistema''. Salvar muda o painel na hora, sem recarregar.}{Essencial}{UC09 a UC11; D-40, D-41; ADR-038}
+\reqrow{RF42}{Página inicial do sistema e do espaço}{O administrador edita o texto da página \texttt{/} (o portal) e cada usuário, o da própria página \texttt{/\{handle\}}, em Markdown, no editor com a barra de ferramentas e a pré-visualização, em \arq{/admin/pagina-inicial}; o administrador escolhe entre a página do sistema e a sua, e o usuário comum só edita a própria (UC23). O texto tem estado (publicado ou rascunho). O administrador liga ou desliga o diretório de espaços do portal (RN28) e cada espaço, a lista de coleções e documentos da raiz (RN36). A descrição do espaço só aparece na página quando não há texto publicado.}{Importante}{UC23; ADR-040}
+\reqrow{RF43}{Moderar a página inicial}{O administrador vê a página inicial de cada usuário como a primeira linha da árvore do conteúdo dele (\arq{/admin/usuarios/[id]/conteudo}) e pode despublicá-la ou excluí-la, com motivo obrigatório e aviso ao dono, como faz com um documento (RN19, RN26, RN37). Não edita o texto alheio.}{Essencial}{UC24; RF34; ADR-040}
+\reqrow{RF44}{Ver a página pública}{Nas árvores de conteúdo do painel (a do próprio usuário e a da moderação), cada item publicado e a página inicial têm um botão que abre a página pública correspondente em nova aba; o botão só existe se a página está acessível ao público agora (RN15, RN38).}{Desejável}{UC23, UC24; ADR-040}
 \end{longtable}
-\fonte{Elaborado pelos autores. RF01 a RF04: \citeonline{reis2026ic}. RF27 a RF34: derivados das \adr{ADR-023} a \adr{ADR-027}. RF35 a RF41: derivados do épico v1 (\adr{ADR-034} a \adr{ADR-038}), e os RF24, RF31 e RF32 foram reescritos por ele. RF42 a RF44: derivados da \adr{ADR-040} (página inicial editável; v1.1, integrada).}
+\fonte{Elaborado pelo autor. RF01 a RF04: \citeonline{reis2026ic}. RF27 a RF34: derivados das \adr{ADR-023} a \adr{ADR-027}. RF35 a RF41: derivados do incremento de imagens, rodapé e navegação (\adr{ADR-034} a \adr{ADR-038}), que reescreveu os RF24, RF31 e RF32. RF42 a RF44: derivados da \adr{ADR-040} (página inicial editável).}
 
 \section{Requisitos Não Funcionais}\label{sec:rnf}
 
@@ -302,14 +299,14 @@ Os requisitos não funcionais (Tabela~\ref{tab:rnf}) estão associados às carac
 \endhead
 \bottomrule
 \endfoot
-\reqtarget{RNF01} & \textbf{Portabilidade e implantação simples.} Implantável a partir do repositório com poucos comandos (instalar, configurar variáveis de ambiente, migrar, compilar e iniciar), com um único arquivo de banco e nenhum serviço externo obrigatório. & Portabilidade & Essencial\\[1pt]
-\reqtarget{RNF02} & \textbf{Desempenho de leitura.} Páginas públicas servidas do cache ISR. Dois critérios (\adr{ADR-039}): (a) \emph{critério do requisito:} LCP $\leq$ 2,5 s medido com rede e CPU estranguladas de verdade no Chromium (\emph{cumprido}: 0,93 a 1,16 s); (b) \emph{indicador:} Lighthouse móvel simulado, com LCP $\leq$ 2,5 s e pontuação de desempenho $\geq$ 90, reportado com os valores medidos (pela mediana de três rodadas: \emph{conforme} no espaço, 1,72 s, no portal, 2,49 s, e no \texttt{/login}, 2,37 s, estes dois com a pior rodada acima de 2,5 s; \emph{não conforme} no documento com matemática, 2,68 s; melhoria no \emph{backlog} da v1.1). A medição em aparelho real e o percentil 75 de campo seguem pendentes. & Eficiência de desempenho & Importante\\[1pt]
+\reqtarget{RNF01} & \textbf{Portabilidade e implantação simples.} Instalável com poucos comandos a partir da imagem Docker pública (obter dois arquivos, configurar as variáveis de ambiente e iniciar o serviço, que aplica as migrações e cria o administrador inicial), com um único arquivo de banco e nenhum serviço externo obrigatório. & Portabilidade & Essencial\\[1pt]
+\reqtarget{RNF02} & \textbf{Desempenho de leitura.} Páginas públicas servidas do cache ISR. Dois critérios (\adr{ADR-039}): (a) \emph{critério do requisito:} LCP $\leq$ 2,5 s medido com rede e CPU estranguladas de verdade no Chromium (\emph{cumprido}: 0,93 a 1,16 s); (b) \emph{indicador:} Lighthouse móvel simulado, com LCP $\leq$ 2,5 s e pontuação de desempenho $\geq$ 90, reportado com os valores medidos (pela mediana de três rodadas: \emph{conforme} no espaço, 1,72 s, no portal, 2,49 s, e no \texttt{/login}, 2,37 s, estes dois com a pior rodada acima de 2,5 s; \emph{não conforme} no documento com matemática, 2,68 s; melhoria prevista). A medição em aparelho real e o percentil 75 de campo seguem pendentes. & Eficiência de desempenho & Importante\\[1pt]
 \reqtarget{RNF03} & \textbf{Segurança.} Senhas somente como \en{hash}; \en{cookies} de sessão \texttt{HttpOnly}, \texttt{SameSite} e \texttt{Secure} em produção; validação de toda entrada no servidor; proibição de HTML bruto no conteúdo; limitação de tentativas de login (no máximo cinco por minuto por endereço IP); recusa de mutações vindas de outra origem; autorização por dono em todo recurso e rotas brutas do better-auth fechadas, com lista de permitidas (RN19, \adr{ADR-029}); limites de conteúdo, de tamanho e de taxa por usuário (RN25); segredos apenas em variáveis de ambiente; cabeçalhos de segurança HTTP; alinhamento ao OWASP Top 10 \cite{owasptop10}. & Segurança & Essencial\\[1pt]
-\reqtarget{RNF04} & \textbf{Usabilidade.} Interface em português do Brasil; fluxo de criar e publicar um documento concluível por usuário sem formação técnica e sem consultar documentação. Meta: pontuação SUS $\geq$ 68. & Usabilidade & Importante\\[1pt]
+\reqtarget{RNF04} & \textbf{Usabilidade.} Interface em português do Brasil; fluxo de criar e publicar um documento concluível por usuário sem formação técnica e sem consultar documentação. Verificada por avaliação heurística com base nas heurísticas de Nielsen (Seção~\ref{sec:res-heuristica}). Meta: nenhum problema classificado como catástrofe de usabilidade (severidade 4), e todo problema de severidade média igual ou superior a 3 com uma proposta de correção. & Usabilidade & Importante\\[1pt]
 \reqtarget{RNF05} & \textbf{Acessibilidade.} Conformidade com o WCAG 2.1 nível AA \cite{wcag21} nas páginas públicas e no painel, nos dois modos de cor: contraste mínimo de 4,5:1, navegação por teclado, foco visível, rótulos e textos alternativos. & Usabilidade & Importante\\[1pt]
 \reqtarget{RNF06} & \textbf{Responsividade.} Layout adaptável de 320 px a telas largas; \en{sidebar} recolhível em telas pequenas. & Usabilidade; Compatibilidade & Importante\\[1pt]
 \reqtarget{RNF07} & \textbf{SEO.} HTML pré-renderizado com título, descrição e metadados por página; URLs estáveis e legíveis. & Adequação funcional & Importante\\[1pt]
-\reqtarget{RNF08} & \textbf{Manutenibilidade e modularidade.} Fronteiras entre Dados, Core e UI respeitadas; acesso ao banco somente por \arq{src/lib/db.js}; \en{lint} sem erros; documentação sincronizada com o código. & Manutenibilidade & Essencial\\[1pt]
+\reqtarget{RNF08} & \textbf{Manutenibilidade e modularidade.} Fronteiras entre as camadas de apresentação, aplicação e dados respeitadas; acesso ao banco somente por \arq{src/lib/db.js}; \en{lint} sem erros; documentação sincronizada com o código. & Manutenibilidade & Essencial\\[1pt]
 \reqtarget{RNF09} & \textbf{Extensibilidade.} Novos \en{plugins} \texttt{remark}/\texttt{rehype}, tipos de conteúdo e campos de configuração adicionáveis sem alterar a estrutura central. & Manutenibilidade & Desejável\\[1pt]
 \reqtarget{RNF10} & \textbf{Integridade e confiabilidade.} Operações compostas (mover, ordenar) em transação; rotina documentada de \en{backup} e restauração; falha na revalidação não pode causar perda de dados. & Confiabilidade & Importante\\[1pt]
 \reqtarget{RNF11} & \textbf{Compatibilidade de navegadores.} Duas últimas versões estáveis de Chrome, Firefox, Safari e Edge. & Compatibilidade & Importante\\[1pt]
@@ -318,7 +315,7 @@ Os requisitos não funcionais (Tabela~\ref{tab:rnf}) estão associados às carac
 \reqtarget{RNF14} & \textbf{Observabilidade mínima.} Erros de servidor registrados em \en{log} com contexto suficiente ao diagnóstico, sem expor dados sensíveis ao usuário. & Manutenibilidade & Desejável\\[1pt]
 \reqtarget{RNF15} & \textbf{Privacidade.} Não coletar dados pessoais de leitores além dos registros de acesso do servidor; sem rastreadores de terceiros por padrão; dados dos usuários limitados a nome, e-mail e \en{handle}, e a senha só como \en{hash}. & Segurança & Importante\\[1pt]
 \end{longtable}
-\fonte{Elaborado pelos autores, com base em \citeonline{iso25010}.}
+\fonte{Elaborado pelo autor, com base em \citeonline{iso25010}.}
 
 \section{Regras de Negócio}\label{sec:regras-negocio}
 
@@ -350,20 +347,20 @@ As regras de negócio (RN) constituem invariantes do domínio; devem ser garanti
 \reqtarget{RN12} & Sessões têm prazo de expiração: sete dias, renovados no máximo uma vez por dia enquanto a sessão é usada; uma sessão expirada equivale a nenhuma sessão. As sessões de um usuário são revogadas na suspensão e na redefinição de senha pelo administrador. & RF01, RF27\\[1pt]
 \reqtarget{RN13} & O autor de um conteúdo é o usuário autenticado que o criou, e é o seu dono; a árvore inteira tem um único dono, o da sua raiz. O dono vem sempre da sessão, mesmo quando é o administrador quem escreve. & RF05; RN19\\[1pt]
 \reqtarget{RN14} & A abertura da URL de uma COLLECTION publicada redireciona ao primeiro documento descendente publicado, na ordem da árvore; se não houver, exibe um estado vazio (D-16). & RF14\\[1pt]
-\reqtarget{RN15} & Um conteúdo é visível ao público --- por URL, na \en{sidebar} e na barra superior, na geração estática e no mapa do site --- somente se ele e todos os seus ancestrais estiverem PUBLISHED e o espaço do dono estiver ativo (RN23). Conteúdo não visível responde 404 por URL direta. O painel exibe ao autor todos os conteúdos dele, com o seu estado, e ao administrador, os de qualquer usuário (RN19). \textbf{Prazo da mudança (decisão do Engenheiro Chefe, 09/10/2026):} depois de uma escrita aceita (200), a requisição \emph{imediatamente seguinte} pode, por milissegundos, ainda trazer a versão anterior da página em cache (medido: 33 a 249~ms, em 3 de 5 execuções do ensaio, Seção~\ref{sec:arq-isr}); a partir da requisição \emph{seguinte a essa} vale a nova. Uma escrita recusada (por exemplo, 429) não muda nada. & RF14, RF25, RF26, RF29\\[1pt]
+\reqtarget{RN15} & Um conteúdo é visível ao público --- por URL, na \en{sidebar} e na barra superior, na geração estática e no mapa do site --- somente se ele e todos os seus ancestrais estiverem PUBLISHED e o espaço do dono estiver ativo (RN23). Conteúdo não visível responde 404 por URL direta. O painel exibe ao autor todos os conteúdos dele, com o seu estado, e ao administrador, os de qualquer usuário (RN19). \textbf{Prazo da mudança:} depois de uma escrita aceita (200), a requisição \emph{imediatamente seguinte} pode, por milissegundos, ainda trazer a versão anterior da página em cache (medido: 33 a 249~ms, em 3 de 5 execuções, Seção~\ref{sec:arq-isr}); a partir da requisição \emph{seguinte a essa} vale a nova. Uma escrita recusada (por exemplo, 429) não muda nada. & RF14, RF25, RF26, RF29\\[1pt]
 \reqtarget{RN16} & O estado padrão na criação é PUBLISHED. O dono (e o administrador, na moderação) pode alternar entre DRAFT e PUBLISHED a qualquer momento. Alterar o estado de uma COLLECTION afeta a visibilidade de toda a sua subárvore, sem modificar o estado dos descendentes. Mudar o estado é uma mudança estrutural para a revalidação (RN10). & RF26, RF17\\[1pt]
-\reqtarget{RN17} & O rodapé de cada proprietário (o site e cada espaço) é uma lista de até 8 links, \emph{um por ícone}, escolhidos entre dezoito: \texttt{github}, \texttt{linkedin}, \texttt{instagram}, \texttt{youtube}, \texttt{x}, \texttt{facebook}, \texttt{bluesky}, \texttt{mastodon}, \texttt{telegram}, \texttt{whatsapp}, \texttt{twitch}, \texttt{discord}, \texttt{lattes}, \texttt{orcid}, \texttt{researchgate}, \texttt{googlescholar}, \texttt{website} e \texttt{email}. A URL é absoluta, com protocolo \texttt{https}; o ícone \texttt{email} aceita só \texttt{mailto:} com e-mail válido, e a interface avisa que o e-mail fica público; \texttt{http}, \texttt{javascript:}, \texttt{data:} e os demais esquemas são recusados. Os links \texttt{https} abrem em nova aba, com \texttt{noopener} e \texttt{noreferrer}, e o nome acessível é o do ícone. O rodapé \emph{não herda}: cada espaço mostra só o seu, vazio por padrão. Cada usuário edita o do próprio espaço; o administrador, o do site, que na v1 aparece \emph{só no portal} (o rodapé do \texttt{/login} e do painel é \emph{backlog} da v1.1; decisão do Engenheiro Chefe em 09/10/2026). \emph{Épico v1 (integrado, M-042): substitui os seis campos opcionais da versão anterior (Discord, GitHub, YouTube, Instagram, LinkedIn e Twitch, apenas \texttt{http} ou \texttt{https}).} & RF24, RNF03; \adr{ADR-035}\\[1pt]
-\reqtarget{RN18} & O envio de uma nova versão (\texttt{PATCH}) informa a versão em que o autor se baseou, o campo \texttt{version} com o \texttt{updatedAt} do conteúdo que ele abriu; se o conteúdo mudou depois, o servidor recusa o envio com 409 \arq{VERSION_CONFLICT}, sem alterar nada, e devolve a versão atual em \texttt{details[0].value}. O editor mostra o texto do servidor e o do autor e deixa o autor escolher qual enviar; reenviar com a versão atual é a escolha explícita de sobrescrever. A verificação vale também para o administrador na moderação. Sem o campo \texttt{version}, o \texttt{PATCH} que altera o corpo é recusado com 422 (aprovada pelo Engenheiro Chefe em 04/10/2026; \decisao{D-15}). & RF16, RF34; UC05, UC15\\[1pt]
-\reqtarget{RN19} & Cada usuário lê (no painel), altera, move e exclui só o que é seu: conteúdo, aparência (inclusive as imagens), avatar, notificações e perfil; o recurso de outro dono responde 403 \arq{FORBIDDEN}. O administrador, além do que é seu, gerencia o conteúdo de qualquer usuário (ver, despublicar, editar e excluir, com motivo; RN26), as contas (RN20 a RN24) e a configuração do site, e \emph{remove} o avatar de outro usuário, com motivo (RN26, RN29); \emph{não} edita a aparência nem o perfil de outro usuário e não lê as notificações alheias (mínimo privilégio, aprovado pelo Engenheiro Chefe em 04/10/2026; a \adr{ADR-023} dizia que o administrador ``pode tudo'', e a suspensão é o recurso contra uma aparência abusiva). A autorização é verificada no servidor, em cada rota e em cada página protegida. & RF21, RF34; \adr{ADR-023}, \adr{ADR-029}\\[1pt]
-\reqtarget{RN20} & O \en{handle} é único, tem de 3 a 30 caracteres \texttt{[a-z0-9-]}, sem hífen nas pontas nem repetido, e não pode ser um nome reservado: \texttt{admin}, \texttt{api}, \texttt{login}, \texttt{logout}, \texttt{media} (acrescentado pelo épico v1, \adr{ADR-034}) e \arq{_next}, nem o de uma pasta de \arq{public/} ou rota estática. É definido pelo administrador, na criação da conta, e \emph{só ele o altera}, porque mudá-lo quebra as URLs do espaço (não há redirecionamento). Um usuário sem \en{handle} não tem espaço público. & RF27, RF29; \adr{ADR-024}, \adr{ADR-028}\\[1pt]
-\reqtarget{RN21} & Contas só são criadas pelo administrador (a primeira, pelo comando de instalação); não há cadastro público nem e-mail. A senha provisória é gerada com 16 caracteres aleatórios (ou definida pelo administrador, de 8 a 128 caracteres), é exibida uma única vez, e a conta só pode trocar a própria senha, em \arq{/admin/senha}, e ler o próprio perfil até a trocar (aprovada pelo Engenheiro Chefe em 04/10/2026); a troca recusa a senha igual à atual e revoga as outras sessões. A redefinição pelo administrador (ou por \texttt{admin:reset-password}) revoga todas as sessões e exige nova troca. & RF22, RF27, RF28; \adr{ADR-023}, \adr{ADR-029}\\[1pt]
-\reqtarget{RN22} & O último administrador ativo não pode ser removido, rebaixado nem suspenso; nenhum administrador suspende ou exclui a si mesmo. A recusa do \emph{último} administrador ativo é 409 \arq{LAST_ADMIN}; a da \emph{própria conta}, mesmo havendo outro administrador, é 403 \arq{FORBIDDEN} (decisão do Arquiteto em 04/10/2026, na revisão do merge M-013). Sem nenhum administrador ativo, o comando \texttt{admin:create} recupera o acesso. & RF22, RF27; \adr{ADR-023}\\[1pt]
+\reqtarget{RN17} & O rodapé de cada proprietário (o site e cada espaço) é uma lista de até 8 links, \emph{um por ícone}, escolhidos entre dezoito: \texttt{github}, \texttt{linkedin}, \texttt{instagram}, \texttt{youtube}, \texttt{x}, \texttt{facebook}, \texttt{bluesky}, \texttt{mastodon}, \texttt{telegram}, \texttt{whatsapp}, \texttt{twitch}, \texttt{discord}, \texttt{lattes}, \texttt{orcid}, \texttt{researchgate}, \texttt{googlescholar}, \texttt{website} e \texttt{email}. A URL é absoluta, com protocolo \texttt{https}; o ícone \texttt{email} aceita só \texttt{mailto:} com e-mail válido, e a interface avisa que o e-mail fica público; \texttt{http}, \texttt{javascript:}, \texttt{data:} e os demais esquemas são recusados. Os links \texttt{https} abrem em nova aba, com \texttt{noopener} e \texttt{noreferrer}, e o nome acessível é o do ícone. O rodapé \emph{não herda}: cada espaço mostra só o seu, vazio por padrão. Cada usuário edita o do próprio espaço; o administrador, o do site, que aparece \emph{só no portal} (o rodapé do \texttt{/login} e do painel é uma evolução prevista). Substitui os seis campos opcionais da primeira versão (Discord, GitHub, YouTube, Instagram, LinkedIn e Twitch, apenas \texttt{http} ou \texttt{https}). & RF24, RNF03; \adr{ADR-035}\\[1pt]
+\reqtarget{RN18} & O envio de uma nova versão (\texttt{PATCH}) informa a versão em que o autor se baseou, o campo \texttt{version} com o \texttt{updatedAt} do conteúdo que ele abriu; se o conteúdo mudou depois, o servidor recusa o envio com 409 \arq{VERSION_CONFLICT}, sem alterar nada, e devolve a versão atual em \texttt{details[0].value}. O editor mostra o texto do servidor e o do autor e deixa o autor escolher qual enviar; reenviar com a versão atual é a escolha explícita de sobrescrever. A verificação vale também para o administrador na moderação. Sem o campo \texttt{version}, o \texttt{PATCH} que altera o corpo é recusado com 422 (\decisao{D-15}). & RF16, RF34; UC05, UC15\\[1pt]
+\reqtarget{RN19} & Cada usuário lê (no painel), altera, move e exclui só o que é seu: conteúdo, aparência (inclusive as imagens), avatar, notificações e perfil; o recurso de outro dono responde 403 \arq{FORBIDDEN}. O administrador, além do que é seu, gerencia o conteúdo de qualquer usuário (ver, despublicar, editar e excluir, com motivo; RN26), as contas (RN20 a RN24) e a configuração do site, e \emph{remove} o avatar de outro usuário, com motivo (RN26, RN29); \emph{não} edita a aparência nem o perfil de outro usuário e não lê as notificações alheias (mínimo privilégio; a \adr{ADR-023} dizia que o administrador ``pode tudo'', e a suspensão é o recurso contra uma aparência abusiva). A autorização é verificada no servidor, em cada rota e em cada página protegida. & RF21, RF34; \adr{ADR-023}, \adr{ADR-029}\\[1pt]
+\reqtarget{RN20} & O \en{handle} é único, tem de 3 a 30 caracteres \texttt{[a-z0-9-]}, sem hífen nas pontas nem repetido, e não pode ser um nome reservado: \texttt{admin}, \texttt{api}, \texttt{login}, \texttt{logout}, \texttt{media} (acrescentado com o envio de imagens, \adr{ADR-034}) e \arq{_next}, nem o de uma pasta de \arq{public/} ou rota estática. É definido pelo administrador, na criação da conta, e \emph{só ele o altera}, porque mudá-lo quebra as URLs do espaço (não há redirecionamento). Um usuário sem \en{handle} não tem espaço público. & RF27, RF29; \adr{ADR-024}, \adr{ADR-028}\\[1pt]
+\reqtarget{RN21} & Contas só são criadas pelo administrador (a primeira, pelo comando de instalação); não há cadastro público nem e-mail. A senha provisória é gerada com 16 caracteres aleatórios (ou definida pelo administrador, de 8 a 128 caracteres), é exibida uma única vez, e a conta só pode trocar a própria senha, em \arq{/admin/senha}, e ler o próprio perfil até a trocar; a troca recusa a senha igual à atual e revoga as outras sessões. A redefinição pelo administrador (ou por \texttt{admin:reset-password}) revoga todas as sessões e exige nova troca. & RF22, RF27, RF28; \adr{ADR-023}, \adr{ADR-029}\\[1pt]
+\reqtarget{RN22} & O último administrador ativo não pode ser removido, rebaixado nem suspenso; nenhum administrador suspende ou exclui a si mesmo. A recusa do \emph{último} administrador ativo é 409 \arq{LAST_ADMIN}; a da \emph{própria conta}, mesmo havendo outro administrador, é 403 \arq{FORBIDDEN}. Sem nenhum administrador ativo, o comando \texttt{admin:create} recupera o acesso. & RF22, RF27; \adr{ADR-023}\\[1pt]
 \reqtarget{RN23} & Um usuário suspenso (sem prazo, ou com prazo ainda vigente) não entra: as sessões são revogadas, o espaço dele responde 404 e o conteúdo é preservado; vencido o prazo, a conta volta a valer, sem ação do administrador. A suspensão exige um motivo, que o usuário vê ao tentar entrar com a senha correta e na notificação. As imagens do usuário suspenso continuam servidas por \texttt{/media/<id>} (identificador opaco, só referenciado pelas páginas do espaço, que respondem 404; \adr{ADR-034}, item 8). & RF01, RF27, RF29, RF34; \adr{ADR-027}, \adr{ADR-034}\\[1pt]
-\reqtarget{RN24} & Excluir um usuário que tem conteúdo exige que o administrador escolha entre transferi-lo a outro usuário, sujeito à unicidade de \en{slug} na raiz do destino, e excluí-lo junto, com confirmação explícita; a operação é atômica (nada muda se falhar). A transferência \emph{não} é recusada por o destino ficar acima da cota da RN25: a cota limita a criação, e o destino acima dela só deixa de poder criar até excluir conteúdo (decisão do Arquiteto em 04/10/2026, por proteger o conteúdo transferido). & RF27; \adr{ADR-027}\\[1pt]
+\reqtarget{RN24} & Excluir um usuário que tem conteúdo exige que o administrador escolha entre transferi-lo a outro usuário, sujeito à unicidade de \en{slug} na raiz do destino, e excluí-lo junto, com confirmação explícita; a operação é atômica (nada muda se falhar). A transferência \emph{não} é recusada por o destino ficar acima da cota da RN25: a cota limita a criação, e o destino acima dela só deixa de poder criar até excluir conteúdo, o que protege o conteúdo transferido. & RF27; \adr{ADR-027}\\[1pt]
 \reqtarget{RN25} & Cada usuário, inclusive o administrador, tem no máximo \texttt{MAX\_CONTENTS\_PER\_USER} conteúdos (padrão 500, em qualquer estado) e cada corpo tem no máximo \texttt{MAX\_BODY\_BYTES} \emph{bytes} (padrão 64~KiB desde a \adr{ADR-033}, medidos em UTF-8, e não em caracteres); ao excedê-los, a API responde 422 \arq{QUOTA_EXCEEDED}, e um corpo muito acima do limite é recusado antes de ser lido, com 413. Um corpo que o \emph{pipeline} de renderização não processa em 2~s (ou que falha ao renderizar) é recusado na gravação com 422 \arq{CONTENT_TOO_COMPLEX} (\adr{ADR-033}). As escritas têm limite de taxa por usuário (429). & RF05, RF21; \adr{ADR-023}, \adr{ADR-029}\\[1pt]
-\reqtarget{RN26} & As notificações são geradas pelo servidor, por eventos: o contraste da paleta (uma por modo, com chave de deduplicação, reaberta a cada ocorrência e resolvida quando a paleta passa a atender), as ações de moderação sobre conteúdo, conta ou avatar (sempre, com o motivo) e os eventos da conta (como a senha redefinida). Cada usuário vê e altera só as suas. Retenção: só as notificações de contraste são podadas (as lidas ou resolvidas há mais de 90 dias); as de moderação e de conta são mantidas, lidas ou não. Para o armazenamento continuar limitado, há um teto absoluto de 1000 notificações por usuário (constante de um módulo): ao passar dele, saem, nesta ordem, as de contraste lidas ou resolvidas, as de moderação e de conta já lidas (as mais antigas primeiro) e, só se todas forem não lidas, a mais antiga; a criação nunca é bloqueada (decisão do Engenheiro Chefe em 04/10/2026; refina a \adr{ADR-026}). & RF33, RF34; \adr{ADR-026}, \adr{ADR-028}\\[1pt]
+\reqtarget{RN26} & As notificações são geradas pelo servidor, por eventos: o contraste da paleta (uma por modo, com chave de deduplicação, reaberta a cada ocorrência e resolvida quando a paleta passa a atender), as ações de moderação sobre conteúdo, conta ou avatar (sempre, com o motivo) e os eventos da conta (como a senha redefinida). Cada usuário vê e altera só as suas. Retenção: só as notificações de contraste são podadas (as lidas ou resolvidas há mais de 90 dias); as de moderação e de conta são mantidas, lidas ou não. Para o armazenamento continuar limitado, há um teto absoluto de 1000 notificações por usuário (constante de um módulo): ao passar dele, saem, nesta ordem, as de contraste lidas ou resolvidas, as de moderação e de conta já lidas (as mais antigas primeiro) e, só se todas forem não lidas, a mais antiga; a criação nunca é bloqueada (refina a \adr{ADR-026}). & RF33, RF34; \adr{ADR-026}, \adr{ADR-028}\\[1pt]
 \reqtarget{RN27} & Cada proprietário tem duas paletas de três cores (a clara e a noturna) sobre neutros fixos de cada modo; o contraste é verificado por modo (RN09). O leitor alterna entre Claro e Escuro, sem Automático (primeira visita: Claro); a escolha vale só no navegador, no \en{cookie} \texttt{vitrine-modo} (RN32), é aplicada por um \en{script} no \texttt{<head>} antes da primeira pintura, e as páginas continuam estáticas. & RF31, RF32; \adr{ADR-025}, \adr{ADR-036}\\[1pt]
-\reqtarget{RN28} & O portal \texttt{/} mostra o texto do administrador e, se o diretório estiver ligado, os espaços públicos: os de usuários não suspensos, com \en{handle} e com ao menos um conteúdo \emph{raiz} publicado (RN15). A ordem é alfabética pelo nome de exibição do espaço (aprovada pelo Engenheiro Chefe em 04/10/2026); o nome é o do espaço (\texttt{siteName} da aparência) ou, sem ele, o do usuário (\adr{ADR-038}, item 8). Cada entrada mostra o avatar (ou as iniciais), o nome e o \en{handle}, sob o título do diretório (RN33). & RF30, RF36, RF38; \adr{ADR-024}\\[1pt]
+\reqtarget{RN28} & O portal \texttt{/} mostra o texto do administrador e, se o diretório estiver ligado, os espaços públicos: os de usuários não suspensos, com \en{handle} e com ao menos um conteúdo \emph{raiz} publicado (RN15). A ordem é alfabética pelo nome de exibição do espaço; o nome é o do espaço (\texttt{siteName} da aparência) ou, sem ele, o do usuário (\adr{ADR-038}, item 8). Cada entrada mostra o avatar (ou as iniciais), o nome e o \en{handle}, sob o título do diretório (RN33). & RF30, RF36, RF38; \adr{ADR-024}\\[1pt]
 \reqtarget{RN29} & Logotipo, \en{favicon} e avatar são enviados como PNG, JPEG ou WebP, nunca SVG nem GIF, com até 2~MB e 25 megapixels. O servidor reencoda a imagem, descartando metadados (avatar de 256$\times$256 em WebP, com corte quadrado centralizado; logotipo de até 512~px no maior lado, em WebP; \en{favicon} de 64$\times$64 em PNG); arquivo corrompido, de formato não aceito, grande demais ou vazio é recusado com 422 \arq{INVALID_IMAGE}, em português e sem eco do arquivo. A imagem é imutável e pública em \texttt{/media/<id>}, com identificador opaco; trocar a imagem cria outra e apaga a anterior na mesma operação, e remover volta ao nível de baixo da cadeia de padrões (RN30). Cada usuário troca só as próprias imagens; o administrador troca as do site e só \emph{remove} o avatar de outro, com motivo (RN19, RN26). O avatar é dado pessoal e sai junto com a conta. & RF35, RF36, RNF03; \adr{ADR-034}\\[1pt]
 \reqtarget{RN30} & A aparência do sistema (o site) é o padrão do portal, do \texttt{/login} e do painel do administrador e a base de todos; a página do usuário (a \texttt{Appearance}) a sobrescreve no espaço dele e no painel dele, se ele não for administrador. \emph{Herdam} (nulo = herda): a paleta de cada modo (as três cores juntas), o nome, o logotipo e o \en{favicon}. \emph{Não herdam:} os interruptores da barra superior (RN31), a descrição e o rodapé (RN17). Cadeia de padrões do logotipo, do \en{favicon} e do nome: \emph{embutido} (logotipo genérico provisório, \en{favicon} neutro e o texto ``Vitrine'') $\rightarrow$ \emph{sistema} $\rightarrow$ \emph{usuário}; sempre existe um logotipo. ``Usar a aparência do sistema'' anula a paleta do modo; remover uma imagem volta ao nível de baixo. O administrador é um usuário com página própria: edita o sistema ou a própria página, em \texttt{/admin/aparencia}, mas o painel dele usa sempre a aparência do sistema. & RF31, RF41; \adr{ADR-038}\\[1pt]
 \reqtarget{RN31} & A barra superior de cada proprietário mostra o logotipo, o nome ou os dois, nesta ordem; pelo menos um dos interruptores \texttt{showLogo} e \texttt{showName} fica ligado, e o servidor recusa os dois desligados. & RF37; \adr{ADR-037}\\[1pt]
@@ -375,74 +372,74 @@ As regras de negócio (RN) constituem invariantes do domínio; devem ser garanti
 \reqtarget{RN37} & Despublicar a página inicial de outro usuário passa o estado dela a rascunho; excluí-la apaga o texto. As duas ações exigem motivo (1 a 500 caracteres), gravam a notificação \texttt{MODERATION} (\texttt{data.event} igual a \texttt{HOME\_UNPUBLISHED} ou \texttt{HOME\_REMOVED}) na mesma transação, revalidam o espaço e não existem sobre a própria página (o administrador usa a edição) nem quando o texto já está fora do ar (despublicar) ou vazio (excluir). O dono pode publicar de novo ou reescrever, como nos documentos. & RF43; RN19, RN26; \adr{ADR-040}\\[1pt]
 \reqtarget{RN38} & O botão ``Ver página pública'' abre, em nova aba, a URL pública do item (RN04), ou \texttt{/\{handle\}} para a página inicial. Só aparece se o item é público agora: o espaço do dono ativo e com \en{handle}, e o item e todos os seus ancestrais publicados (RN15). & RF44; RN15; \adr{ADR-040}\\[1pt]
 \end{longtable}
-\fonte{Elaborado pelos autores. RN35 a RN38: derivadas da \adr{ADR-040} (página inicial editável; v1.1, integrada). RN29 a RN34: derivadas do épico v1 (\adr{ADR-034} a \adr{ADR-038}), que também reescreveu a RN17 e estendeu as RN08, RN19, RN23, RN26, RN27 e RN28. RN18 a RN28: derivadas das \adr{ADR-023} a \adr{ADR-030}; a RN18, a RN19, a RN26 (retenção das notificações), a RN28 e a senha provisória foram aprovadas pelo Engenheiro Chefe em 04/10/2026.}
+\fonte{Elaborado pelo autor. RN35 a RN38: derivadas da \adr{ADR-040} (página inicial editável). RN29 a RN34: derivadas do incremento de imagens, rodapé e navegação (\adr{ADR-034} a \adr{ADR-038}), que também reescreveu a RN17 e estendeu as RN08, RN19, RN23, RN26, RN27 e RN28. RN18 a RN28: derivadas das \adr{ADR-023} a \adr{ADR-030}.}
 
 \section{Matriz de Rastreabilidade}\label{sec:matriz-rastreabilidade}
 
 A Tabela~\ref{tab:matriz-rastreabilidade} relaciona cada requisito funcional ao caso de uso e aos módulos de implementação (definidos na Seção~\ref{sec:modulos}). A relação com os casos de teste está no Capítulo~\ref{cap:testes}.
 
-\begin{longtable}{@{}L{1.4cm}L{2.5cm}L{3.8cm}L{3.0cm}@{}}
+\begin{longtable}{@{}L{1.6cm}L{4.4cm}L{6.0cm}@{}}
 \caption{Rastreabilidade entre requisitos funcionais, casos de uso e módulos}\label{tab:matriz-rastreabilidade}\\
 \toprule
-\textbf{RF} & \textbf{Caso(s) de uso} & \textbf{Módulo(s)} & \textbf{Agente(s)}\\
+\textbf{RF} & \textbf{Caso(s) de uso} & \textbf{Módulo(s)}\\
 \midrule
 \endfirsthead
 \toprule
-\textbf{RF} & \textbf{Caso(s) de uso} & \textbf{Módulo(s)} & \textbf{Agente(s)}\\
+\textbf{RF} & \textbf{Caso(s) de uso} & \textbf{Módulo(s)}\\
 \midrule
 \endhead
 \bottomrule
 \endfoot
-RF01 & UC08 & M03, M16 & Core\\
-RF02 & UC04, UC07 & M01, M02, M15 & Dados\\
-RF03 & UC07 & M01, M02, M15, M20 & Dados, UI\\
-RF04 & UC09 & M18 & UI, Core\\
-RF05 & UC05 & M04, M09, M16 & Core, UI\\
-RF06 & UC06 & M04, M20 & Core, UI\\
-RF07 & UC04 & M04, M20 & Core, UI\\
-RF08 & UC04 & M09 & UI\\
-RF09 & UC03 & M08 & UI\\
-RF10 & UC03 & M08 & UI\\
-RF11 & UC03 & M08 & UI\\
-RF12 & UC01 & M17 & UI\\
-RF13 & UC01 & M17 & UI\\
-RF14 & UC02 & M02, M15, M17 & Core, Dados\\
-RF15 & UC05 & M09 & UI\\
-RF16 & UC05 & M04, M09 & Core, UI\\
-RF17 & UC12 & M06, M17 & Core\\
-RF18 & UC10 & M05, M18 & Core, UI\\
-RF19 & UC11 & M05, M18 & UI, Core\\
-RF20 & UC08 & M03 & Core\\
-RF21 & UC08 & M03, M04, M05, M16 & Core\\
-RF22 & UC08 & M01, M03, M13, M16 & Core, Dados\\
-RF23 & UC09 & M01, M15 & Dados\\
-RF24 & UC01, UC10, UC20 & M01, M17, M18, M21, M23, M24 & UI, Core, Dados\\
-RF25 & UC02 & M12 & Core\\
-RF26 & UC02, UC04, UC05 & M01, M04, M17, M20 & Core, Dados, UI\\
-RF27 & UC13 & M16, M20 & Core, UI\\
-RF28 & UC14 & M16, M20 & Core, UI\\
-RF29 & UC01, UC02, UC17 & M15, M17 & Core, UI, Dados\\
-RF30 & UC17, UC19 & M17, M20 & Core, UI\\
-RF31 & UC09, UC10, UC11 & M15, M18, M21, M22, M25 & UI, Core, Dados\\
-RF32 & UC18 & M18, M22 & UI\\
-RF33 & UC16 & M15, M19 & Core, UI, Dados\\
-RF34 & UC15 & M16, M20, M23, M24 & Core, UI\\
-RF35 & UC21, UC10 & M21, M23, M24 & Core, UI, Dados\\
-RF36 & UC14, UC15, UC17, UC21 & M21, M23, M24 & Core, UI, Dados\\
-RF37 & UC10 & M21, M22, M25 & UI, Core, Dados\\
-RF38 & UC19 & M21, M22, M24 & UI, Core, Dados\\
-RF39 & UC22 & M22, M24 & UI, Core\\
-RF40 & UC16 & M22 & UI\\
-RF41 & UC09, UC10, UC11 & M21, M22, M25 & UI, Core, Dados\\
-RF42 & UC23 & M26 & UI, Core, Dados\\
-RF43 & UC24 & M26 & UI, Core, Dados\\
-RF44 & UC23, UC24 & M26 & UI, Core\\
+RF01 & UC08 & M03, M16\\
+RF02 & UC04, UC07 & M01, M02, M15\\
+RF03 & UC07 & M01, M02, M15, M20\\
+RF04 & UC09 & M18\\
+RF05 & UC05 & M04, M09, M16\\
+RF06 & UC06 & M04, M20\\
+RF07 & UC04 & M04, M20\\
+RF08 & UC04 & M09\\
+RF09 & UC03 & M08\\
+RF10 & UC03 & M08\\
+RF11 & UC03 & M08\\
+RF12 & UC01 & M17\\
+RF13 & UC01 & M17\\
+RF14 & UC02 & M02, M15, M17\\
+RF15 & UC05 & M09\\
+RF16 & UC05 & M04, M09\\
+RF17 & UC12 & M06, M17\\
+RF18 & UC10 & M05, M18\\
+RF19 & UC11 & M05, M18\\
+RF20 & UC08 & M03\\
+RF21 & UC08 & M03, M04, M05, M16\\
+RF22 & UC08 & M01, M03, M13, M16\\
+RF23 & UC09 & M01, M15\\
+RF24 & UC01, UC10, UC20 & M01, M17, M18, M21, M23, M24\\
+RF25 & UC02 & M12\\
+RF26 & UC02, UC04, UC05 & M01, M04, M17, M20\\
+RF27 & UC13 & M16, M20\\
+RF28 & UC14 & M16, M20\\
+RF29 & UC01, UC02, UC17 & M15, M17\\
+RF30 & UC17, UC19 & M17, M20\\
+RF31 & UC09, UC10, UC11 & M15, M18, M21, M22, M25\\
+RF32 & UC18 & M18, M22\\
+RF33 & UC16 & M15, M19\\
+RF34 & UC15 & M16, M20, M23, M24\\
+RF35 & UC21, UC10 & M21, M23, M24\\
+RF36 & UC14, UC15, UC17, UC21 & M21, M23, M24\\
+RF37 & UC10 & M21, M22, M25\\
+RF38 & UC19 & M21, M22, M24\\
+RF39 & UC22 & M22, M24\\
+RF40 & UC16 & M22\\
+RF41 & UC09, UC10, UC11 & M21, M22, M25\\
+RF42 & UC23 & M26\\
+RF43 & UC24 & M26\\
+RF44 & UC23, UC24 & M26\\
 \end{longtable}
-\fonte{Elaborado pelos autores.}
+\fonte{Elaborado pelo autor.}
 
 \section{Prototipagem de Baixa Fidelidade}\label{sec:prototipagem}
 
-A prototipagem de baixa fidelidade permitiu validar a jornada do usuário e a disposição dos elementos antes da codificação final \cite{reis2026ic}. As quatro interfaces do relatório de IC, reproduzidas a seguir, são a referência visual para a implementação da interface (agente UI) e originaram requisitos funcionais.
+A prototipagem de baixa fidelidade permitiu validar a jornada do usuário e a disposição dos elementos antes da codificação final \cite{reis2026ic}. As quatro interfaces do relatório de IC, reproduzidas a seguir, são a referência visual para a implementação da interface e originaram requisitos funcionais.
 
 \subsection{Visualização do Sistema com Conteúdo}
 
@@ -478,8 +475,8 @@ A interface do editor (Figura~\ref{fig:ic-editor}) foi priorizada para suportar 
 
 \subsection{Lacunas Identificadas nos Protótipos}
 
-A análise dos protótipos em confronto com o modelo de dados revelou duas lacunas, ambas resolvidas por decisão do Engenheiro Chefe em 30/09/2026: (i) o rodapé apresenta links de redes sociais, mas o esquema original não previa onde armazená-los, o que foi resolvido com seis campos opcionais e independentes em \texttt{Configuration} (\decisao{D-19}, \adr{ADR-013}); e (ii) o botão ``Enviar nova versão'' sugeria um histórico de versões, que o modelo de dados não contempla; adotou-se o estado de publicação \texttt{DRAFT}/\texttt{PUBLISHED}, com padrão \texttt{PUBLISHED} (\decisao{D-15}, \adr{ADR-012}), e o histórico de versões permanece fora do escopo desta versão.
+A análise dos protótipos em confronto com o modelo de dados revelou duas lacunas, ambas resolvidas no primeiro ciclo de desenvolvimento: (i) o rodapé apresenta links de redes sociais, mas o esquema original não previa onde armazená-los, o que foi resolvido com seis campos opcionais e independentes em \texttt{Configuration} (\decisao{D-19}, \adr{ADR-013}); e (ii) o botão ``Enviar nova versão'' sugeria um histórico de versões, que o modelo de dados não contempla; adotou-se o estado de publicação \texttt{DRAFT}/\texttt{PUBLISHED}, com padrão \texttt{PUBLISHED} (\decisao{D-15}, \adr{ADR-012}), e o histórico de versões permanece fora do escopo desta versão.
 
 \section{Síntese do Capítulo}
 
-Foram especificados vinte e quatro casos de uso, quarenta e quatro requisitos funcionais, quinze requisitos não funcionais e trinta e oito regras de negócio (UC23 e UC24, RF42 a RF44 e RN35 a RN38 são da página inicial editável, especificada e integrada em 12/10/2026 (v1.1); UC20 a UC22, RF35 a RF41 e RN29 a RN34 são do épico v1, ainda alvo; a RN18 e alguns pontos das RN19, RN26 e RN28 aguardam o Engenheiro Chefe), com rastreabilidade para módulos e agentes. Os requisitos herdados da IC foram preservados e refinados; os derivados foram marcados. Este capítulo é o contrato de comportamento: o Capítulo~\ref{cap:arquitetura} define \emph{como} o sistema atende a ele.
+Foram especificados vinte e quatro casos de uso, quarenta e quatro requisitos funcionais, quinze requisitos não funcionais e trinta e oito regras de negócio (UC20 a UC22, RF35 a RF41 e RN29 a RN34 são do incremento de imagens, rodapé e navegação; UC23 e UC24, RF42 a RF44 e RN35 a RN38, da página inicial editável), com rastreabilidade para módulos e casos de teste. Os requisitos herdados da IC foram preservados e refinados; os derivados foram marcados. Este capítulo é o contrato de comportamento: o Capítulo~\ref{cap:arquitetura} define \emph{como} o sistema atende a ele.

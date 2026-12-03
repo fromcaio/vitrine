@@ -1,4 +1,4 @@
-// Latência da revalidação (R-032, Adendo 6 do prompt do Core; Cap. 5 §5.7, "Latência observada"): MEDIÇÃO,
+// Latência da revalidação (Cap. 5 §5.7, "Latência observada"): MEDIÇÃO,
 // só com `MEDICAO=1`. Em ciclos de despublicar e republicar o mesmo documento, mede quanto tempo o espaço
 // leva para refletir a mudança depois do `PATCH` (que chama `revalidatePath`), com o `x-nextjs-cache` de cada
 // leitura. Não afirma nada sobre o tempo: imprime a tabela (e a grava em `E2E_LATENCIA_RELATORIO`, se houver).

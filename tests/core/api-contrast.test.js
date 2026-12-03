@@ -1,4 +1,4 @@
-// Contraste por modo no servidor (A-014 Parte 3a, item 3; RN09, RN26, RN27, ADR-026; CT24, CT50): os
+// Contraste por modo no servidor (RN09, RN26, RN27, ADR-026; CT24, CT50): os
 // `PUT` de aparência e de configuração trazem em `warnings` os avisos dos DOIS modos; cada modo com aviso
 // gera uma notificação `CONTRAST` ao DONO do registro gravado, reaberta a cada ocorrência pela chave de
 // deduplicação (`contrast:{modo}` na aparência, `contrast-site:{modo}` no site) e resolvida quando o modo
@@ -211,7 +211,7 @@ describe("a gravação não depende de a paleta ser boa", () => {
 // ADR-038: a paleta nula herda a do sistema; o contraste (aviso e notificação) vale só para as paletas
 // que o DONO definiu, e a herdada é de quem a definiu (item 7). Antes, a rota calculava sobre a linha
 // gravada e respondia 500 (TypeError: "Cor fora do formato #RRGGBB: null"); depois, sobre a efetiva,
-// o que notificava quem herdava uma paleta ruim do sistema sem poder corrigi-la (A-031).
+// o que notificava quem herdava uma paleta ruim do sistema sem poder corrigi-la.
 describe("a paleta herdada: o contraste vale só para as paletas que o dono definiu (ADR-038, item 7)", () => {
   it("tudo nulo (só o nome): 200 e, com as paletas padrão do sistema, nenhum aviso", async () => {
     const response = await putAppearance({ siteName: "Só o nome" }, ana.cookie);

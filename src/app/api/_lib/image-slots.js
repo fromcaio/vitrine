@@ -1,4 +1,4 @@
-// Concorrência do processamento de imagens (A-029, ADR-034, item 4; Cap. 5 §5.12): no máximo UM
+// Concorrência do processamento de imagens (ADR-034, item 4; Cap. 5 §5.12): no máximo UM
 // processamento por usuário e DOIS no servidor ao mesmo tempo. Decodificar e reencodar uma imagem de até 25
 // megapixels custa memória e CPU, e o servidor é um só processo: sem o teto, um usuário com várias abas (ou
 // vários usuários) encheria o pool de threads e deixaria o resto das requisições esperando. É o molde da

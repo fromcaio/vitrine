@@ -1,4 +1,4 @@
-// Integração: a página inicial editável (P-031; M26, ADR-040, RN35 a RN37) em src/lib/db.js:
+// Integração: a página inicial editável (M26, ADR-040, RN35 a RN37) em src/lib/db.js:
 // getHome, updateHome, homeStatus na configuração, unpublishHome e removeHome (moderação com a
 // notificação na MESMA transação).
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";

@@ -1,10 +1,10 @@
-// Único ponto de criação do PrismaClient na aplicação (DESENVOLVEDORES.md §6).
+// Único ponto de criação do PrismaClient na aplicação (ADR-003).
 // O seed (prisma/seed.js) é a única exceção, pois roda fora do Next.js.
 // Aqui ficam a instância do cliente e as funções nomeadas de acesso a dados; lógica HTTP, validação
-// de formato (slug, handle, URL, cor) e revalidação de cache são do Core e não entram neste módulo.
+// de formato (slug, handle, URL, cor) e revalidação de cache são da camada de aplicação e não entram neste módulo.
 //
 // Com vários usuários (M15; ADR-023 a ADR-028), toda árvore tem um só dono (`authorId`), imposto pelo
-// banco, e as funções de conteúdo trabalham "por dono". Quem decide QUEM pode fazer o quê é o Core
+// banco, e as funções de conteúdo trabalham "por dono". Quem decide QUEM pode fazer o quê é a camada de aplicação
 // (autorização, RN19): este módulo só recebe o dono como argumento e garante as invariantes de dados.
 import path from "node:path";
 import { PrismaBetterSqlite3 } from "@prisma/adapter-better-sqlite3";
@@ -83,7 +83,7 @@ if (process.env.NODE_ENV !== "production") {
 // --------------------------------------------------------
 
 /**
- * Códigos de erro de regra de negócio, para o Core traduzir em respostas HTTP (Cap. 5 §5.10):
+ * Códigos de erro de regra de negócio, para a camada de aplicação traduzir em respostas HTTP (Cap. 5 §5.10):
  * - `NOT_FOUND`: conteúdo ou usuário inexistente (404)
  * - `SLUG_CONFLICT`: slug já usado entre irmãos, ou na raiz do mesmo dono (RN03; 409)
  * - `PARENT_NOT_FOUND`: pai inexistente (422)
@@ -295,7 +295,7 @@ async function nextOrder(db, ownerId, parentId) {
  * - `onlyPublished: false` (painel): devolve tudo, com o `status` de cada nó (RF26).
  *
  * O `ownerId` é obrigatório (`INVALID_INPUT` se faltar ou vier vazio): não há leitura da árvore
- * de todos os donos (A-016).
+ * de todos os donos.
  * @param {{ ownerId: string, onlyPublished?: boolean }} options
  * @returns {Promise<import("@/lib/content-tree").ContentNode[]>}
  */
@@ -335,7 +335,7 @@ export async function getContentByPath(ownerId, slugs, { onlyPublished = false }
 
 /**
  * Caminhos públicos de um nó e de todos os seus descendentes (RN04, RN15): cada caminho é a
- * cadeia de slugs da raiz ao nó, sem o handle (o Core o antepõe). Serve ao Core para calcular, antes
+ * cadeia de slugs da raiz ao nó, sem o handle (a camada de aplicação o antepõe). Serve à camada de aplicação para calcular, antes
  * e depois de uma escrita, as páginas a revalidar (ADR-030). Sem `nodeId`, devolve os caminhos de
  * todo o espaço do dono. Devolve `[]` se o nó não existe, é de outro dono, é rascunho ou está sob
  * um rascunho. Ignora a suspensão do dono (ver `collectPublicPaths`).
@@ -350,7 +350,7 @@ export async function getPublicPaths(ownerId, nodeId = null) {
 
 /**
  * Detalhe de um conteúdo, com o corpo e o estado, em qualquer estado (uso do painel). O `authorId`
- * vem na linha: quem autoriza a operação (Core) compara com o dono da sessão (RN19).
+ * vem na linha: quem autoriza a operação (a rota) compara com o dono da sessão (RN19).
  * @param {string} id
  * @returns {Promise<import("@/generated/prisma/client").Content | null>}
  */
@@ -378,7 +378,7 @@ export async function getContentUsage(ownerId) {
  * (unicidade do slug entre irmãos e, na raiz, por dono, vira `SLUG_CONFLICT`), RN05 (ordem não
  * negativa; se omitida, entra no fim do nível), RN13 (o pai é do mesmo dono, senão `OWNER_MISMATCH`)
  * e RN25 (cotas, verificadas **dentro da transação**: `QUOTA_EXCEEDED`). O estado padrão é
- * PUBLISHED (RN16). O formato do slug e os nomes reservados são validados pelo Core antes de
+ * PUBLISHED (RN16). O formato do slug e os nomes reservados são validados pela camada de aplicação antes de
  * chamar esta função.
  * @param {{
  *   title: string, slug: string, type: "DOCUMENT" | "COLLECTION", authorId: string,
@@ -444,7 +444,7 @@ function parseVersion(value) {
  * `expectedVersion` (RN18): o `updatedAt` do conteúdo que o autor abriu (`Date` ou ISO 8601). Se o
  * conteúdo mudou depois, a transação lança `VERSION_CONFLICT` com a versão atual em
  * `details.currentVersion`, sem alterar nada. Sem `expectedVersion`, a função não verifica: quem o
- * exige é a rota do Core.
+ * exige é a rota da camada de aplicação.
  *
  * `notification` (moderação, RN26): se informada, é gravada **na mesma transação** da escrita, com as
  * regras e o teto de `notify`. Se a escrita falha, nenhuma notificação nasce; se a notificação
@@ -776,7 +776,7 @@ function isSuspended(user, now) {
 /**
  * Usuário do espaço `/{handle}` (RN20). Devolve `null` para handle vazio ou inexistente e para
  * usuário suspenso, sem prazo ou com prazo vigente (RN23; o espaço responde 404). O handle deve
- * vir já normalizado pelo Core.
+ * vir já normalizado pela camada de aplicação.
  * `includeSuspended` serve à pré-verificação de unicidade do handle, que vale também para a conta
  * suspensa (a conta suspensa volta a usá-lo).
  * @param {string} handle
@@ -826,8 +826,8 @@ const UPDATABLE_USER_FIELDS = ["name", "handle", "image", "role", "banned", "ban
  * `banReason`, `banExpires`). A regra do último administrador ativo é verificada **na mesma
  * transação** da escrita (RN22): rebaixar ou suspender o último administrador ativo lança
  * `LAST_ADMIN`. Handle repetido lança `USER_CONFLICT` (`details.field = "handle"`). O formato do
- * handle (RN20) e o motivo da suspensão são validados pelo Core; aqui `handle` e `image` vazios
- * viram `null`. A revogação das sessões na suspensão é do Core (better-auth).
+ * handle (RN20) e o motivo da suspensão são validados pela camada de aplicação; aqui `handle` e `image` vazios
+ * viram `null`. A revogação das sessões na suspensão é da camada de aplicação (better-auth).
  * @param {string} userId
  * @param {Partial<{
  *   name: string, handle: string | null, image: string | null, role: "admin" | "user",
@@ -898,7 +898,7 @@ export async function changeUserRole(userId, role, options) {
 
 /**
  * Liga ou desliga o marcador de senha provisória (RN21): ligado, a conta só troca a própria senha e
- * lê o perfil. O Core liga ao criar a conta e ao redefinir a senha, e desliga depois da troca.
+ * lê o perfil. A camada de aplicação liga ao criar a conta e ao redefinir a senha, e desliga depois da troca.
  * @param {string} userId
  * @param {boolean} value
  * @returns {Promise<{ id: string, mustChangePassword: boolean }>}
@@ -935,7 +935,7 @@ export async function clearMustChangePassword(userId) {
  * - `{ content: "delete" }`: exclui o conteúdo junto (a confirmação explícita é do painel).
  *
  * O último administrador ativo não pode ser excluído (`LAST_ADMIN`; RN22). Que o administrador não
- * exclua a si mesmo é regra do Core, que conhece quem pede.
+ * exclua a si mesmo é regra da camada de aplicação, que conhece quem pede.
  * @param {string} userId
  * @param {{ content?: "transfer", to: string, onConflict?: "fail" | "rename", now?: Date }
  *   | { content?: "delete", now?: Date }
@@ -1155,7 +1155,7 @@ export async function getConfiguration() {
  * `modeIconPair`, `directoryTitle`, o texto do portal (`homeBody`) e o `directoryEnabled`; campos
  * ausentes não mudam e chaves desconhecidas são ignoradas. Nos campos opcionais, cadeia vazia vira
  * `null` (RN17). O logo e o favicon NÃO passam por aqui: são `replaceImage` e `removeImage`. O
- * formato de cor é validado pelo Core.
+ * formato de cor é validado pela camada de aplicação.
  *
  * `homeStatus` (`PUBLISHED` ou `DRAFT`, RN36) é o estado do texto do portal; `homeBody` vazio ou só
  * espaços vira `null`.
@@ -1264,7 +1264,7 @@ export async function getAppearance(ownerId) {
 
 /**
  * Aparência EFETIVA de um usuário: a dele sobre a do site, por unidade de herança (ADR-038), sem
- * escrever (nem a linha do site é criada) e sem o padrão embutido, que é do Core:
+ * escrever (nem a linha do site é criada) e sem o padrão embutido, que é da camada de aplicação:
  * - a **paleta de cada modo** (as três cores): a do usuário se as três estão definidas, senão a do
  *   site (sem linha do site, os padrões do esquema); os dois modos são independentes;
  * - `siteName`, `logoImageId` e `faviconImageId`: o do usuário, se definido; senão o do site (o logo
@@ -1335,7 +1335,7 @@ export async function getEffectiveAppearance(userId) {
  *   `lightPalette` ou `darkPalette`): ou as três juntas, ou nenhuma (herdar é anular as três);
  * - `showLogo` e `showName` não podem ficar ambos falsos (`INVALID_INPUT`, `details.field` igual a
  *   `showName`).
- * O formato de cor é validado pelo Core.
+ * O formato de cor é validado pela camada de aplicação.
  * @param {string} ownerId
  * @param {Partial<{
  *   siteName: string | null, siteDescription: string | null, primaryColor: string | null,
@@ -1511,7 +1511,7 @@ async function moderateHome(userId, parsed, precondition, change) {
 /**
  * Despublica a página inicial de outro usuário (moderação): `homeStatus` passa a `DRAFT` e a
  * notificação ao dono (`MODERATION`, `WARNING`, `data = { event: "HOME_UNPUBLISHED", reason }`) é
- * gravada **na mesma transação**. A autorização (só o administrador) é do Core.
+ * gravada **na mesma transação**. A autorização (só o administrador) é da camada de aplicação.
  * @param {string} userId dono da página
  * @param {{ notification: { data: { reason: string }, userId?: string, type?: "MODERATION", severity?: "WARNING" } }} options
  *   `notification.data.reason` é obrigatório; o resto é fixado aqui e, se vier, deve ser o fixado
@@ -1537,7 +1537,7 @@ export async function unpublishHome(userId, { notification } = /** @type {any} *
 /**
  * Exclui o texto da página inicial de outro usuário (moderação): anula `homeBody` (mantém o
  * `homeStatus` e o `homeShowItems`) e grava a notificação (`event: "HOME_REMOVED"`) **na mesma
- * transação**. A autorização (só o administrador) é do Core.
+ * transação**. A autorização (só o administrador) é da camada de aplicação.
  * @param {string} userId dono da página
  * @param {{ notification: { data: { reason: string }, userId?: string, type?: "MODERATION", severity?: "WARNING" } }} options
  *   como em `unpublishHome`
@@ -1583,7 +1583,7 @@ const IMAGE_META_SELECT = {
  */
 
 /**
- * Dados de uma imagem já reencodada pelo Core (`sharp`): a camada de dados não decodifica nada.
+ * Dados de uma imagem já reencodada pela camada de aplicação (`sharp`): a camada de dados não decodifica nada.
  * @typedef {{ mime: string, bytes: Uint8Array, width: number, height: number, sha256: string }} ImageData
  */
 
@@ -1640,7 +1640,7 @@ function parseImageData(data) {
 /**
  * Grava uma linha de `images`. **Baixo nível:** sozinha deixa a imagem órfã (nenhuma referência
  * aponta para ela). O caminho de escrita das imagens é `replaceImage`, que grava, aponta a
- * referência e apaga a antiga na mesma transação; o Core não deve chamar esta função diretamente.
+ * referência e apaga a antiga na mesma transação; a camada de aplicação não deve chamar esta função diretamente.
  * @param {{ kind: string, ownerId: string | null } & ImageData} input
  * @param {Db} [db] cliente de transação de quem chama; sem ele, o cliente comum
  * @returns {Promise<ImageMeta>}
@@ -1723,7 +1723,7 @@ async function writeImageReference(db, kind, ownerId, imageId) {
  * referência aponta sempre para uma imagem do mesmo dono e do tipo certo, e não há imagem órfã.
  * @param {"avatar" | "logo" | "favicon"} kind
  * @param {string | null} ownerId
- * @param {ImageData} data conteúdo já reencodado pelo Core
+ * @param {ImageData} data conteúdo já reencodado pela camada de aplicação
  * @returns {Promise<ImageMeta & { replacedId: string | null }>} a nova imagem (sem `bytes`) e o id da
  *   antiga, que deixou de existir
  * @throws {DataError} `NOT_FOUND` (usuário), `INVALID_INPUT`
@@ -1746,7 +1746,7 @@ export async function replaceImage(kind, ownerId, data) {
 /**
  * Remove a imagem do dono e do tipo: anula a referência e apaga a imagem, na mesma transação. O logo
  * ou o favicon removido **volta** ao nível de baixo da cadeia (site e, depois, o embutido); nunca
- * fica vazio (ADR-038), o que é do Core e da interface resolver. Sem imagem, não faz nada.
+ * fica vazio (ADR-038), o que cabe às camadas de aplicação e de interface resolver. Sem imagem, não faz nada.
  * @param {"avatar" | "logo" | "favicon"} kind
  * @param {string | null} ownerId
  * @returns {Promise<{ removed: boolean, id: string | null }>}
@@ -1843,7 +1843,7 @@ function parseModerationNotification(userId, notification, event) {
  * Remove o avatar de outro usuário (moderação; RN19, RN26): apaga a imagem, anula a referência e
  * grava a notificação ao dono **na mesma transação** (o molde da moderação de conteúdo): se a
  * notificação falha, o avatar permanece; se não há avatar, nenhuma notificação nasce. A autorização
- * (só o administrador) é do Core. Quem remove o PRÓPRIO avatar usa `removeImage("avatar", userId)`.
+ * (só o administrador) é da camada de aplicação. Quem remove o PRÓPRIO avatar usa `removeImage("avatar", userId)`.
  * @param {string} userId dono do avatar
  * @param {{ notification: { data: { reason: string }, userId?: string, type?: "MODERATION", severity?: "WARNING" } }} options
  *   `notification.data.reason` é obrigatório; `userId`, `type`, `severity` e `data.event` são
@@ -1899,7 +1899,7 @@ export async function listFooterLinks(ownerId) {
 
 /**
  * Valida o lote do rodapé inteiro, sem tocar o banco: no máximo 8 itens, cada um com ícone da lista
- * fechada e URL (o formato é do Core), sem ícone repetido. Um item inválido recusa o lote.
+ * fechada e URL (o formato é da camada de aplicação), sem ícone repetido. Um item inválido recusa o lote.
  * @param {unknown} links
  * @returns {Array<{ icon: string, url: string }>}
  */
@@ -1934,7 +1934,7 @@ function parseFooterLinks(links) {
  * Substitui o rodapé INTEIRO do dono, **em uma transação** (`PUT`): apaga os links atuais e grava os
  * recebidos, renumerando `order` de 0 a n-1 pela ordem recebida (um `order` enviado é ignorado). Um
  * item inválido recusa o lote, e o rodapé anterior permanece. Teto de 8 links e um por ícone; o
- * formato da URL (`https://`, ou `mailto:` no ícone `email`) é validado pelo Core, não aqui. `null`
+ * formato da URL (`https://`, ou `mailto:` no ícone `email`) é validado pela camada de aplicação, não aqui. `null`
  * é o rodapé do site. Lista vazia esvazia o rodapé.
  * @param {string | null} ownerId
  * @param {Array<{ icon: string, url: string }>} links
@@ -2135,7 +2135,7 @@ async function writeNotification(tx, parsed, now) {
  * Cria uma notificação para `userId`, ou **reabre** a existente com a mesma `dedupeKey` (RN26): a
  * reabertura zera `readAt` e `resolvedAt`, troca `severity` e `data` e avança `updatedAt`. Sem
  * `dedupeKey`, cada chamada cria uma notificação nova (moderação e conta). O texto exibido não é
- * guardado: o Core o monta a partir de `type` e `data`. Aplica o teto por usuário na mesma
+ * guardado: a camada de aplicação o monta a partir de `type` e `data`. Aplica o teto por usuário na mesma
  * transação e dispara a poda preguiçosa (ver `pruneNotifications`).
  * @param {NotificationInput} input
  * @param {{ now?: Date }} [options]

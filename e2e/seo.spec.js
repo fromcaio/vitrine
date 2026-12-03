@@ -1,4 +1,4 @@
-// SEO sobre a aplicação de PRODUÇÃO (A-014 Parte 3c, item 3; RF25, RNF07, RN15; CT25, CT31,
+// SEO sobre a aplicação de PRODUÇÃO (RF25, RNF07, RN15; CT25, CT31,
 // CT44): os metadados no HTML pré-renderizado de cada página, o `robots.txt`, o índice no portal e o mapa
 // do site por espaço (só publicados, sempre em dia, o mesmo 404). Contas e conteúdo FICTÍCIOS; a guarda de
 // CSP de `./support/test.js` vale em todo teste. A URL pública é a do `next start` da rodada
@@ -208,7 +208,7 @@ test.describe.serial("SEO", () => {
     expect(times[20]).toBeLessThan(250);
   });
 
-  test("R-018: um documento de 64 KiB de colchetes (o corpo mais hostil que cabe na cota) gera a página e a descrição em pouco tempo", async ({ request }) => {
+  test("um documento de 64 KiB de colchetes (o corpo mais hostil que cabe na cota) gera a página e a descrição em pouco tempo", async ({ request }) => {
     // O defeito original (`stripMarkdown` quadrático) bloqueava o servidor por mais de 2 minutos com 256 KiB desta
     // entrada, a cada geração da página. Desde a ADR-033 o corpo cabe em 64 KiB e a gravação o valida (2 s); este
     // texto cabe e renderiza em ~0,5 s, então é gravado. Aqui: cria pela API e mede a primeira geração (ISR)

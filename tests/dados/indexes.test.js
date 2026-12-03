@@ -1,4 +1,4 @@
-// Presença dos índices por nome (A-013; risco R16). O índice parcial da raiz por dono é SQL escrito à
+// Presença dos índices por nome (risco R16). O índice parcial da raiz por dono é SQL escrito à
 // mão: o Prisma não o modela, `migrate status` e `migrate diff` não acusam a falta e uma migração que
 // redefine "contents" o descarta sem avisar. Estes testes olham o banco migrado de verdade
 // (sqlite_master), nunca o schema.
@@ -40,7 +40,7 @@ describe("índices do banco migrado (por nome)", () => {
     }
   });
 
-  it("a lista esperada cobre os nove índices nomeados do modelo multiusuário, os cinco do épico v1 e os dois obsoletos", () => {
+  it("a lista esperada cobre os nove índices nomeados do modelo multiusuário, os cinco da migração de imagens e rodapé e os dois obsoletos", () => {
     expect(Object.keys(REQUIRED_INDEXES_V1).sort()).toEqual([
       "footer_links_ownerId_icon_key",
       "footer_links_ownerId_order_idx",
@@ -81,7 +81,7 @@ describe("índices do banco migrado (por nome)", () => {
     }
   });
 
-  describe("épico v1: o índice parcial do rodapé do site (footer_links_site_icon_key)", () => {
+  describe("o índice parcial do rodapé do site (footer_links_site_icon_key)", () => {
     it("o teste tem dentes: sem o índice parcial, ou sem o filtro, a verificação acusa", () => {
       const db = new Database(copyOfTemplate("dentes-footer.db"));
       try {

@@ -1,6 +1,6 @@
 // O pipeline do Markdown (M08; RF09 a RF11; Cap. 5 §5.8; ADR-033), SEM React e SEM CSS: os plugins do
 // remark e do rehype, as opções do KaTeX e do remark-rehype e as linguagens do realce. É a ÚNICA
-// fonte dessa configuração: o `MarkdownRenderer` a importa daqui, e o Core a usa para validar, na
+// fonte dessa configuração: o `MarkdownRenderer` a importa daqui, e a camada de aplicação a usa para validar, na
 // gravação, que o texto renderiza dentro do orçamento de tempo, em um `worker_threads` do Node, que
 // não carrega CSS nem JSX. Qualquer mudança aqui muda, de uma vez só, o HTML da página pública e o
 // que a gravação aceita.
@@ -42,7 +42,7 @@ export const KATEX_OPTIONS = Object.freeze({
 export const REMARK_PLUGINS = [remarkGfm, remarkMath];
 
 /**
- * Linguagens do realce (R-002): o conjunto `common` do lowlight (37) mais as cinco que um CMS
+ * Linguagens do realce: o conjunto `common` do lowlight (37) mais as cinco que um CMS
  * acadêmico precisa garantir. Outras entram sob pedido: importe a gramática de
  * `highlight.js/lib/languages/<nome>` e acrescente-a aqui, com um teste.
  * Apelidos que o highlight.js já traz: `tex`, `hs`, `f90` e `f95`.

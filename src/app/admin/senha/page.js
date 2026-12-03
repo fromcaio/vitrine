@@ -1,5 +1,5 @@
 // Troca de senha do painel (UC14, RF28, RN21; CT40): a página usa `requireSession` e o
-// `PasswordChangeForm` da UI. Com a senha provisória (`mustChangePassword`), a troca é obrigatória
+// `PasswordChangeForm` da interface. Com a senha provisória (`mustChangePassword`), a troca é obrigatória
 // (`mandatory`): é o alvo do redirecionamento de TODA página do painel (exceto esta), e ao terminar o
 // usuário volta ao que pediu (`redirectTo`). O destino só vale se for um caminho interno do site
 // (`safeRedirectPath`) e nunca esta própria página (um laço).

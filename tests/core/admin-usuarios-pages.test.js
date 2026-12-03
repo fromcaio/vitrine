@@ -1,9 +1,9 @@
-// Páginas de usuários e de moderação (A-014 Parte 3e-2; RF27, RF34; RN18, RN19, RN24, RN26; UC13, UC15; CT51, CT52):
+// Páginas de usuários e de moderação (RF27, RF34; RN18, RN19, RN24, RN26; UC13, UC15; CT51, CT52):
 // /admin/usuarios, /admin/usuarios/[id]/conteudo e /admin/usuarios/[id]/conteudo/[contentId]. Só o administrador
 // (o usuário comum recebe `notFound()`); o usuário `[id]` tem de existir; o documento tem de pertencer a ele; a
 // lista nunca leva o hash nem as contas; o `activeAdminCount` é o real; a árvore do dono vai COM os rascunhos e
 // em JSON puro; o editor recebe o id do ADMINISTRADOR e os dados do DONO. A sessão, a navegação e os componentes
-// da UI são substituídos; o banco e o better-auth são os reais.
+// da interface são substituídos; o banco e o better-auth são os reais.
 import "./env";
 import fs from "node:fs";
 import path from "node:path";
@@ -139,7 +139,7 @@ describe("/admin/usuarios: a lista (RF27, UC13)", () => {
     expect(props.activeAdminCount).toBe(await countActiveAdmins());
   });
 
-  it("os modelos de endereço são texto; noindex e <h1>; e NÃO existe /admin/usuarios/[id] (R-024)", async () => {
+  it("os modelos de endereço são texto; noindex e <h1>; e NÃO existe /admin/usuarios/[id]", async () => {
     const page = await UsersPage();
     const props = propsOf(page, UserTable);
 

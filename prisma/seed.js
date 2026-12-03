@@ -4,7 +4,8 @@
 // à regra de que src/lib/db.js é o único ponto de criação do PrismaClient.
 // O cliente gerado é TypeScript (src/generated/prisma/*.ts); o tsx o executa (ver prisma.config.ts).
 //
-// O administrador inicial (RF22, D-03) ainda não é criado aqui: o mecanismo é do Core.
+// O administrador inicial (RF22, D-03) não é criado aqui: quem o cria é o `npm run admin:create`
+// (scripts/create-admin.js).
 import "dotenv/config";
 import { PrismaBetterSqlite3 } from "@prisma/adapter-better-sqlite3";
 import { PrismaClient } from "../src/generated/prisma/client";

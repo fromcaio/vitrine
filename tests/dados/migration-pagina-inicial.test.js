@@ -1,5 +1,5 @@
-// A migração da página inicial editável (P-031; M26, ADR-040) aplica-se em banco novo e sobre um
-// banco NO ESTADO ANTERIOR (init + multiusuario + épico v1, populado): só acrescenta colunas com
+// A migração da página inicial editável (M26, ADR-040) aplica-se em banco novo e sobre um
+// banco NO ESTADO ANTERIOR (init + multiusuario + imagens e rodapé, populado): só acrescenta colunas com
 // padrão, preserva o `homeBody` do portal e dá PUBLISHED/true às linhas existentes. O SQL aplicado
 // é o do próprio arquivo; um cenário passa pelo CLI real (baseline com `migrate resolve`).
 import crypto from "node:crypto";
@@ -58,7 +58,7 @@ const WATCHED = {
   contents: { columns: ["id", "title", "slug", "body", "type", "status", "order", "parentId", "authorId"], order: "id" },
 };
 
-describe("migração da página inicial (P-031)", () => {
+describe("migração da página inicial", () => {
   /** @type {string} */
   let dir;
 
@@ -70,7 +70,7 @@ describe("migração da página inicial (P-031)", () => {
     fs.rmSync(dir, { recursive: true, force: true, maxRetries: 10, retryDelay: 200 });
   });
 
-  /** O banco no estado anterior: init + multiusuario + épico v1, populado. */
+  /** O banco no estado anterior: init + multiusuario + imagens e rodapé, populado. */
   function previousState() {
     const file = path.join(dir, `anterior-${crypto.randomUUID().slice(0, 8)}.db`);
     const db = new Database(file);
@@ -93,7 +93,7 @@ describe("migração da página inicial (P-031)", () => {
     return { db, file, before };
   }
 
-  it("vem depois da inicial, da multiusuário e do épico v1, e é a última", () => {
+  it("vem depois da inicial, da multiusuário e da de imagens e rodapé, e é a última", () => {
     expect(migrationNames.indexOf(V1)).toBeLessThan(migrationNames.indexOf(HOME));
     expect(migrationNames.at(-1)).toBe(HOME);
   });

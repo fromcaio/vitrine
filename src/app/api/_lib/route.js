@@ -38,7 +38,7 @@ import { RATE_LIMITS, takeToken } from "./rate-limit";
  * @property {boolean} foreign o recurso é de outro dono (só o administrador, com `allowForeign`): moderação
  * @property {(options?: { maxBytes?: number }) => Promise<unknown>} readJson lê o corpo JSON com limite
  * @property {(options: { maxFileBytes: number }) => ReturnType<typeof readFormFile>} readFile lê o arquivo do corpo
- *   `multipart/form-data` (só nas rotas com `multipart: true`; A-029)
+ *   `multipart/form-data` (só nas rotas com `multipart: true`)
  */
 
 /**
@@ -49,7 +49,7 @@ import { RATE_LIMITS, takeToken } from "./rate-limit";
  * @property {keyof typeof RATE_LIMITS} [rate] grupo do limite de taxa (obrigatório nas mutações)
  * @property {(context: { request: Request, params: Record<string, string>, actor: Actor }) => Promise<LoadedResource | null>} [load]
  *   carrega o recurso-alvo; `null` responde 404. Sem ela, a ação é de coleção
- * @property {boolean} [multipart] rota de envio de arquivo (A-029): o corpo é `multipart/form-data` e o handler o lê
+ * @property {boolean} [multipart] rota de envio de arquivo: o corpo é `multipart/form-data` e o handler o lê
  *   com `readFile` (limite de leitura, 413 antes de decodificar); é sempre uma escrita (`mutation` e `rate`)
  * @property {boolean} [allowForeign] aceita o recurso de outro dono quando a matriz o permite ao
  *   administrador (moderação). Padrão `false`: o recurso alheio responde 403 mesmo ao administrador

@@ -221,7 +221,7 @@ describe("contrastWarnings por modo (RN09, RN27; CT24, CT48)", () => {
     expect(warnings[1].message).toContain("A cor secundária noturna");
     expect(warnings[2]).toMatchObject({ ratio: 2.96, minimum: 3 });
     expect(warnings[2].message).toContain("A cor de destaque noturna");
-    // A mesma forma do modo claro: cinco chaves, nem uma a mais (o Core confere a lista).
+    // A mesma forma do modo claro: cinco chaves, nem uma a mais (a camada de aplicação confere a lista).
     for (const warning of warnings) expect(Object.keys(warning).sort()).toEqual(["code", "field", "message", "minimum", "ratio"]);
   });
 

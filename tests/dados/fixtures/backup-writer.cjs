@@ -1,4 +1,4 @@
-// Escritor ativo do teste de cópia de segurança (A-019): outro PROCESSO que mantém o banco em WAL
+// Escritor ativo do teste de cópia de segurança: outro PROCESSO que mantém o banco em WAL
 // aberto com uma leitura longa (impede o checkpoint) e grava em laço, cada transação atômica
 // (um usuário "w-N" e 5 notificações), até receber "stop" na entrada padrão. Uso interno do teste.
 const Database = require("better-sqlite3");

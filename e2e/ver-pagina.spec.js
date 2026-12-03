@@ -1,4 +1,4 @@
-// "Ver página pública" no editor, sobre a aplicação de PRODUÇÃO (P-025; RF08, RN15): um documento publicado
+// "Ver página pública" no editor, sobre a aplicação de PRODUÇÃO (RF08, RN15): um documento publicado
 // mostra o link no editor e ele abre a página pública (200, nova aba); um rascunho mostra a dica e não o link;
 // na moderação, o link leva ao espaço do DONO. Contas e conteúdo FICTÍCIOS; a guarda de CSP vale em todo o fluxo.
 import { signIn } from "./support/auth.js";

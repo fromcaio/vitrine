@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-// P-024, item 6: a pré-visualização da aparência mostra o botão de modo claro/escuro SÓ COMO IMAGEM
+// A pré-visualização da aparência mostra o botão de modo claro/escuro SÓ COMO IMAGEM
 // (`ColorModeToggleStatic`): o ícone do modo para o qual o botão leva, o par de ícones do site, o mesmo
 // tamanho e aparência do botão real, dentro do `inert`, sem foco, sem ler nem escrever o cookie e sem mexer
 // na classe `dark` do <html> (o botão real faz tudo isso e quebraria a página).

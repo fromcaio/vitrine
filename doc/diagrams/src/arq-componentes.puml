@@ -2,7 +2,7 @@
 ' ===========================================================================
 ' Vitrine - Arquitetura: componentes do monólito e regras de dependência
 ' Figura: fig:arq-componentes (doc/tex/capitulos/cap5_arquitetura.tex)
-' Cores indicam o agente responsável: azul = Core, verde = UI, laranja = Dados.
+' Cores indicam a área do código: azul = rotas e servidor, verde = apresentação, laranja = dados.
 ' Estrutura-alvo de diretórios; o estado atual do código pode estar parcial.
 ' ===========================================================================
 skinparam shadowing false

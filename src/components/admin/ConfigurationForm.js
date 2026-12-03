@@ -1,8 +1,7 @@
-// Formulário da configuração do site (RF18, RF19, RF30, RN28, D-41; M18, A-027): as DUAS partes, uma
+// Formulário da configuração do site (RF18, RF19, RF30, RN28, D-41; M18): as DUAS partes, uma
 // sobre a outra, cada uma com o seu envio: a identidade visual do sistema (`SiteIdentityForm`) e o
-// portal (`PortalSettingsForm`). A página `/admin/configuracoes` atual (do Core) monta este
-// componente e continua a editar tudo; a A-031 monta as duas partes separadamente (a identidade como
-// o alvo "sistema" de `/admin/aparencia`, e o portal em `/admin/configuracoes`). Cada parte chama
+// portal (`PortalSettingsForm`). Nenhuma página do painel o monta hoje: a identidade visual é o alvo
+// "sistema" de `/admin/aparencia`, e `/admin/configuracoes` redireciona para `/admin/pagina-inicial`. Cada parte chama
 // `router.refresh()` depois de gravar.
 import { PortalSettingsForm } from "./PortalSettingsForm";
 import { SiteIdentityForm } from "./SiteIdentityForm";
@@ -15,7 +14,7 @@ import { SiteIdentityForm } from "./SiteIdentityForm";
  * @param {{ logoUrl?: string | null, faviconUrl?: string | null } | null} [props.media] o logotipo e o
  *   favicon do site (`/media/<id>` ou nulos); sem a prop, a seção de envio de imagens não aparece
  * @param {{ icon: string, url: string }[] | null} [props.footerLinks] o rodapé do site; sem a prop, a seção não aparece
- * @param {number} [props.maxBodyBytes] limite do texto do portal em bytes (RN25), o que o Core lê de
+ * @param {number} [props.maxBodyBytes] limite do texto do portal em bytes (RN25), o que a camada de aplicação lê de
  *   `MAX_BODY_BYTES`; o padrão é o de `DEFAULT_MAX_BODY_BYTES` (64 KiB desde a ADR-033)
  * @param {(data: import("./appearance-model").SiteRecord) => void} [props.onSaved] chamado depois de
  *   um salvamento bem-sucedido de qualquer das duas partes

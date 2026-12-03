@@ -1,4 +1,4 @@
-// Renderização no servidor dos arquivos de rota (A-014 Parte 3a, item 5; ADR-030, ADR-025; CT47): o
+// Renderização no servidor dos arquivos de rota (ADR-030, ADR-025; CT47): o
 // layout raiz ESTÁTICO (idioma, fontes, script do modo, sem banco e sem cores), os layouts do portal, do
 // login e do painel, que aplicam a configuração do site no envoltório `.vitrine-tema`, e a página 404.
 // Os componentes são renderizados de verdade, com react-dom/server, sobre o SQLite temporário do setup;
@@ -6,7 +6,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 // As fontes do next/font são geradas no build; aqui bastam os nomes das variáveis CSS.
-// As opções passadas a cada fonte ficam registradas (A-024: a mono não é pré-carregada).
+// As opções passadas a cada fonte ficam registradas (a mono não é pré-carregada).
 const fontOptions = vi.hoisted(() => /** @type {{ sans: unknown[], mono: unknown[] }} */ ({ sans: [], mono: [] }));
 vi.mock("next/font/google", () => ({
   Geist: (options) => (fontOptions.sans.push(options), { variable: "fonte-sans-de-teste" }),
@@ -18,13 +18,13 @@ vi.mock("@/app/admin/_lib/session", () => ({
 }));
 vi.mock("@/app/admin/_lib/actions", () => ({ signOut: vi.fn() }));
 vi.mock("next/headers", () => ({ headers: vi.fn(async () => new Headers()) }));
-// O `generateMetadata` do painel NÃO consulta a sessão (P-019): o espião de `getSession` prova isso.
+// O `generateMetadata` do painel NÃO consulta a sessão: o espião de `getSession` prova isso.
 vi.mock("@/lib/auth", async (importOriginal) => ({ ...(await importOriginal()), getSession: vi.fn(async () => null) }));
 vi.mock("next/navigation", async (importOriginal) => ({
   ...(await importOriginal()),
   usePathname: () => "/admin",
 }));
-// A função real do Dados continua em uso; o espião só permite contar as chamadas e simular falha.
+// A função real da camada de dados continua em uso; o espião só permite contar as chamadas e simular falha.
 vi.mock("@/lib/db", async (importOriginal) => {
   const actual = await importOriginal();
   return { ...actual, getConfiguration: vi.fn(actual.getConfiguration) };
@@ -139,17 +139,17 @@ describe("RootLayout: estático, sem banco e sem cores (ADR-030)", () => {
     expect(rootMetadata()).not.toHaveProperty("metadataBase");
   });
 
-  it("o favicon de reserva é o /favicon.ico explícito em `icons` (P-020; A-029)", () => {
+  it("o favicon de reserva é o /favicon.ico explícito em `icons`", () => {
     expect(rootMetadata().icons).toEqual({ icon: [{ url: "/favicon.ico", sizes: "any" }] });
   });
 
-  it("a Geist Mono não é pré-carregada, e a Geist (sans) sim (A-024: tira uma fonte do caminho crítico do LCP)", () => {
+  it("a Geist Mono não é pré-carregada, e a Geist (sans) sim (tira uma fonte do caminho crítico do LCP)", () => {
     expect(fontOptions.mono).toEqual([{ variable: "--font-geist-mono", subsets: ["latin"], preload: false }]);
     expect(fontOptions.sans).toEqual([{ variable: "--font-geist-sans", subsets: ["latin"] }]);
   });
 });
 
-describe("o favicon.ico de reserva (A-024, item 2)", () => {
+describe("o favicon.ico de reserva", () => {
   const publicIcon = fileURLToPath(new URL("../../public/favicon.ico", import.meta.url));
   const conventionIcon = fileURLToPath(new URL("../../src/app/favicon.ico", import.meta.url));
 
@@ -452,7 +452,7 @@ describe("AdminLayout", () => {
       expect(wrapper.props.children.props).toMatchObject({ siteName: "Sistema", showName: true, modeIconPair: "lightbulb" });
     });
 
-    it("o título do painel traz o nome do SISTEMA, para qualquer papel, e não consulta a sessão (P-019)", async () => {
+    it("o título do painel traz o nome do SISTEMA, para qualquer papel, e não consulta a sessão", async () => {
       await seed("user");
       expect((await adminMetadata()).title.absolute).toBe("Painel administrativo | Sistema");
 
@@ -466,10 +466,10 @@ describe("AdminLayout", () => {
   });
 });
 
-/** Uma imagem de teste (o Dados não confere os bytes, só o tipo e o dono). */
+/** Uma imagem de teste (a camada de dados não confere os bytes, só o tipo e o dono). */
 const picture = (mime = "image/webp") => ({ mime, bytes: Buffer.from("imagem-de-teste"), width: 8, height: 8, sha256: "a".repeat(64) });
 
-describe("o favicon enviado nos metadados do sistema (A-029, RF35)", () => {
+describe("o favicon enviado nos metadados do sistema (RF35)", () => {
   it("portal, login e painel emitem o `icons` com /media/<id>; sem favicon enviado, nada (vale o favicon.ico)", async () => {
     expect((await portalMetadata()).icons).toBeUndefined();
     expect((await loginMetadata()).icons).toBeUndefined();
@@ -483,7 +483,7 @@ describe("o favicon enviado nos metadados do sistema (A-029, RF35)", () => {
   });
 });
 
-describe("o logotipo enviado na marca do login e do painel (A-029, RF35)", () => {
+describe("o logotipo enviado na marca do login e do painel (RF35)", () => {
   it("o /login usa o logotipo do SISTEMA (/media/<id>)", async () => {
     const { id } = await replaceImage("logo", null, picture());
 

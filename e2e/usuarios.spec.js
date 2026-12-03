@@ -1,11 +1,11 @@
-// Usuários e moderação no navegador, sobre a aplicação de PRODUÇÃO (A-014 Parte 3e-2; RF27, RF34; RN18 a RN26;
+// Usuários e moderação no navegador, sobre a aplicação de PRODUÇÃO (RF27, RF34; RN18 a RN26;
 // UC13, UC15; CT51, CT52, CT55): (a) criar usuário (a senha provisória aparece UMA vez, funciona no login e não
 // volta ao recarregar); (b) suspender (o suspenso não entra; o motivo aparece no login) e reativar; (c) excluir
 // com transferir e com apagar; (d) a própria conta e o último administrador; (e) moderar a árvore de outro
 // usuário (despublicar e excluir com motivo; o dono recebe a notificação com o motivo, ESCAPADO); (f) editar o
 // conteúdo alheio no editor (motivo + version; um conflito de versão); (g) no editor, um texto hostil recebe a
-// mensagem exata de "complexo demais" junto do campo, sem perder o texto (a UI declarou no M-033 que não
-// exercitou isto contra o servidor real); (h) o usuário comum recebe 404 nas páginas novas. Contas e conteúdo
+// mensagem exata de "complexo demais" junto do campo, sem perder o texto (os testes de unidade não o
+// exercitam contra o servidor real); (h) o usuário comum recebe 404 nas páginas novas. Contas e conteúdo
 // FICTÍCIOS. As sessões usam a fixture `page`, então a guarda de CSP vale em todo o fluxo.
 import { signIn, waitForHydration } from "./support/auth.js";
 import { adminLogin, apiLogin, createAccount, createAdminAccount, createContent, nextIp, removeAccount } from "./support/accounts.js";
@@ -363,7 +363,7 @@ test.describe.serial("usuários e moderação", () => {
     expect(await status("/admin/usuarios/nao-existe/conteudo")).toBe(404);
     expect(await status(`/admin/usuarios/${accounts.ana.id}/conteudo/${ids.docBeto}`)).toBe(404); // o documento é do Beto
     expect(await status(`/admin/usuarios/${accounts.beto.id}/conteudo/nao-existe`)).toBe(404);
-    expect(await status(`/admin/usuarios/${accounts.beto.id}`)).toBe(404); // a rota [id] não existe (R-024)
+    expect(await status(`/admin/usuarios/${accounts.beto.id}`)).toBe(404); // a rota [id] não existe
     expect(await status(`/admin/usuarios/${accounts.beto.id}/conteudo/${ids.docBeto}`)).toBe(200); // o dono certo abre
     await page.goto("/admin");
     await expect(page.getByRole("navigation", { name: "Navegação do painel" }).locator(":visible").getByRole("link", { name: "Usuários" })).toBeVisible();

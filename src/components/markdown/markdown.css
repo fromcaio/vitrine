@@ -233,7 +233,7 @@
 /* ---------------------------------------------------------------- Fórmulas (KaTeX) */
 
 /* A versão MathML da fórmula é só para leitores de tela (a visual é a `.katex-html`). A folha do KaTeX já a esconde, mas na
-   página inicial ela chega depois da hidratação (`MathStyles`, P-032): sem esta regra, a fórmula apareceria duas vezes até lá. */
+   página inicial ela chega depois da hidratação (`MathStyles`): sem esta regra, a fórmula apareceria duas vezes até lá. */
 .vitrine-markdown .katex-mathml {
   position: absolute;
   clip: rect(1px, 1px, 1px, 1px);

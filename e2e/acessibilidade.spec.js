@@ -1,4 +1,4 @@
-// Varredura de acessibilidade com o axe-core (A-023, item 2; RNF05, RNF06): WCAG 2.1 A e AA, mais as boas
+// Varredura de acessibilidade com o axe-core (RNF05, RNF06): WCAG 2.1 A e AA, mais as boas
 // práticas, sobre a aplicação de PRODUÇÃO (o `build` e o `start` reais, o banco temporário, a API real e a
 // guarda de CSP de `./support/test.js`), nos DOIS modos (claro e noturno) e em 1280 e 320 px, nas páginas
 // públicas e do painel, mais os estados com diálogo aberto. Contas e conteúdo FICTÍCIOS.
@@ -239,7 +239,7 @@ test.describe.serial("acessibilidade (axe, WCAG 2.1 AA) @a11y", () => {
   }
 
   // ---------------------------------------------------------------------------------------------
-  // Estados do épico v1 (A-027): o popout do sino, o link "Administração" e a herança da aparência
+  // Estados do incremento de imagens, rodapé e navegação: o popout do sino, o link "Administração" e a herança da aparência
   // ---------------------------------------------------------------------------------------------
 
   test("popout: o sino aberto, com as notificações recentes (painel, não modal)", async ({ browser }) => {
@@ -398,7 +398,7 @@ test.describe.serial("acessibilidade (axe, WCAG 2.1 AA) @a11y", () => {
   });
 
   // ---------------------------------------------------------------------------------------------
-  // Estados do épico v1 (A-030): imagens (logotipo, favicon, avatar), rodapé por ícones, diretório com avatares
+  // Mais estados do mesmo incremento: imagens (logotipo, favicon, avatar), rodapé por ícones, diretório com avatares
   // e a remoção do avatar. São 18 estados novos, cada um nos dois modos e nas duas larguras (72 varreduras).
   // O estado é montado pela API (rápido e determinístico) e pela interface, nunca por tempo fixo.
   // ---------------------------------------------------------------------------------------------

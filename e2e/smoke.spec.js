@@ -40,7 +40,7 @@ test.describe("fumaça", () => {
   });
 
   test("o otimizador /_next/image está desligado (404, não 200 nem 400) e o favicon segue servido", async ({ page, request, cspViolations }) => {
-    // O projeto não usa `next/image`; `images.unoptimized` faz o servidor responder 404 à rota (RNF03, P-023).
+    // O projeto não usa `next/image`; `images.unoptimized` faz o servidor responder 404 à rota (RNF03).
     const params = "url=%2Ffavicon.ico&w=64&q=75";
     const optimizer = await request.get(`/_next/image?${params}`);
     expect(optimizer.status()).toBe(404);

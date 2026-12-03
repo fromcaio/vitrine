@@ -10,7 +10,7 @@
 // (`overrides`) ou, sem escolha dele, se está na cadeia do item ativo. O menu estreito fecha ao
 // navegar porque a abertura vale só para o `activePath` em que foi pedida.
 //
-// Amostra (`preview`, P-030): a MESMA árvore, expandida e estática, para a pré-visualização da aparência: sem o
+// Amostra (`preview`): a MESMA árvore, expandida e estática, para a pré-visualização da aparência: sem o
 // botão do celular, sem `sticky`, sem `md:w-72` fixo (a largura vem do leiaute da amostra). Os estilos de cada
 // linha (repouso, ancestral, ativo) são os da sidebar real, porque é o mesmo componente: não há cópia que divirja.
 import Link from "next/link";

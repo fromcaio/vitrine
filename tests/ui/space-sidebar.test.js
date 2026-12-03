@@ -175,7 +175,7 @@ describe("menu em tela estreita (RNF06)", () => {
   });
 });
 
-describe("o botão do menu do celular mostra a trilha (P-026, rodada 2)", () => {
+describe("o botão do menu do celular mostra a trilha", () => {
   const visibleText = () => menuButton().textContent?.replace(/\s+/g, " ").trim();
   const DEEP5 = ["algoritmos", "estruturas", "listas", "encadeadas", "nos"];
 

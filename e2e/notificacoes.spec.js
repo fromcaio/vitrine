@@ -1,4 +1,4 @@
-// Notificações, sino e menu no navegador, sobre a aplicação de PRODUÇÃO (A-014 Parte 3d, itens 3 a 6; RF33,
+// Notificações, sino e menu no navegador, sobre a aplicação de PRODUÇÃO (RF33,
 // RF29, RN19, RN21, RN26; CT50, CT47): o administrador modera o conteúdo de um usuário (com `reason`) e o
 // sino do dono mostra o contador, com o rótulo acessível; a lista traz o texto em português com o motivo
 // ESCAPADO (um motivo com `<b>` e `<script>` nunca vira marcação); ler, dispensar e marcar todas derrubam o
@@ -120,9 +120,9 @@ test.describe.serial("notificações, sino e menu", () => {
     expect(await page.evaluate(() => /** @type {any} */ (window).__xss)).toBeUndefined();
   });
 
-  test("/admin/notificacoes não registra erro nem aviso no console, nem o de preload da folha do KaTeX (A-014 3d, item 4)", async ({ page }) => {
+  test("/admin/notificacoes não registra erro nem aviso no console, nem o de preload da folha do KaTeX", async ({ page }) => {
     // O Chromium avisa "preloaded using link preload but not used" só alguns segundos depois do carregamento:
-    // a UI o viu na página de ensaio dela; aqui, na página real, sobre o build de produção.
+    // por isso a verificação é feita na página real, sobre o build de produção.
     /** @type {string[]} */
     const messages = [];
     page.on("console", (message) => {

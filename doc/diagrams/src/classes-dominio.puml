@@ -2,7 +2,7 @@
 ' ===========================================================================
 ' Vitrine - Modelo de domínio (diagrama de classes)
 ' Figura: fig:classes-dominio (doc/tex/capitulos/cap5_arquitetura.tex)
-' Modelo multiusuário (ADR-023 a ADR-028 e ADR-031; módulo M15, merge M-012): espelha
+' Modelo multiusuário (ADR-023 a ADR-028 e ADR-031; módulo M15): espelha
 ' er-vitrine.dbml e prisma/schema.prisma (migração 20261004120000_multiusuario).
 ' Atualizar junto com er-vitrine.dbml.
 ' ===========================================================================

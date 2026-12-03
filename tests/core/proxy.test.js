@@ -1,6 +1,6 @@
 // Proxy (src/proxy.js): (1) a verificação otimista do cookie de sessão nas rotas do painel (CT03, parte
 // verificável sem navegador; a barreira real é testada em api-auth-guard.test.js) e (2) o `rewrite` das
-// URLs públicas que não são de um espaço ativo para o 404 dinâmico (A-014 Parte 3b, item 4; ADR-030;
+// URLs públicas que não são de um espaço ativo para o 404 dinâmico (ADR-030;
 // CT43, CT45). Banco temporário; `getUserByHandle` é espiado para provar o que NÃO consulta o banco.
 import "./env";
 import { beforeEach, describe, expect, it, vi } from "vitest";
@@ -150,7 +150,7 @@ describe("proxy: o espaço público (CT43, CT45)", () => {
   });
 
   it("a raiz (o portal), a API, o login, o Next.js e o próprio alvo do 404 seguem sem consulta", async () => {
-    // `/media/<id>` (A-029) é uma rota, não um espaço: `media` é nome reservado, e o Proxy não o manda ao 404.
+    // `/media/<id>` é uma rota, não um espaço: `media` é nome reservado, e o Proxy não o manda ao 404.
     for (const path of ["/", "/api/users", "/login", "/media/abc123", "/_next/static/a.js", `/${NOT_FOUND_SEGMENT}`]) {
       expect(passes(await proxy(request(path))), path).toBe(true);
     }

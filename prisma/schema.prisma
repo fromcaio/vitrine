@@ -166,7 +166,7 @@ model Configuration {
   darkAccentColor    String @default("#fbbf24")
 
   // Logo e favicon do site (ADR-034): imagem do tipo certo com `ownerId` nulo. Nulo = padrão
-  // embutido (que é do Core e da interface). A regra de tipo e de dono é de db.js.
+  // embutido (que é das camadas de aplicação e de interface). A regra de tipo e de dono é de db.js.
   logoImageId    String?
   logoImage      Image?  @relation("ConfigurationLogo", fields: [logoImageId], references: [id], onDelete: SetNull)
   faviconImageId String?
@@ -233,7 +233,7 @@ model Appearance {
   @@map("appearances")
 }
 
-// Imagem (ADR-034): BLOB no SQLite, já reencodada pelo Core com o `sharp` (sem metadados). Imutável:
+// Imagem (ADR-034): BLOB no SQLite, já reencodada pela camada de aplicação com o `sharp` (sem metadados). Imutável:
 // trocar a imagem cria outra linha (id novo) e apaga a anterior. Nenhuma listagem seleciona `bytes`;
 // só `getImage(id)` o lê. O banco NÃO impõe que cada referência (avatar, logo, favicon) aponte para
 // uma imagem do mesmo dono e do tipo certo: o único caminho de escrita é `replaceImage` (db.js), e um
@@ -274,7 +274,7 @@ model FooterLink {
   ownerId   String?
   owner     User?    @relation(fields: [ownerId], references: [id], onDelete: Cascade)
   icon      String // lista fechada (src/lib/footer-icons.js); validado em db.js
-  url       String // https:// ou, no ícone email, mailto:; o formato é validado pelo Core (RN17)
+  url       String // https:// ou, no ícone email, mailto:; o formato é validado pela camada de aplicação (RN17)
   order     Int
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt

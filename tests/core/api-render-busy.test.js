@@ -1,4 +1,4 @@
-// Fila cheia do orçamento de renderização nas rotas (A-021, ADR-033): com a fila de validações cheia, o
+// Fila cheia do orçamento de renderização nas rotas (ADR-033): com a fila de validações cheia, o
 // `POST` e o `PATCH` de conteúdo e o `PUT /api/configuration` respondem 503 `BUSY` com `Retry-After`, sem
 // gravar nada; a leitura nunca passa pelo worker. A fila em si (1 rodando, 3 esperando, a quinta recusada) é
 // provada em `render-budget.test.js`; aqui o módulo é substituído por uma fila sempre cheia.
@@ -44,7 +44,7 @@ afterEach(() => {
   vi.restoreAllMocks();
 });
 
-/** O 503 `BUSY` é esperado sob carga (A-024): uma linha em nível baixo, sem a pilha e sem `console.error`. */
+/** O 503 `BUSY` é esperado sob carga: uma linha em nível baixo, sem a pilha e sem `console.error`. */
 function expectBusyLoggedQuietly() {
   expect(errorLog).not.toHaveBeenCalled();
   expect(infoLog).toHaveBeenCalledTimes(1);
@@ -120,7 +120,7 @@ describe("fila cheia: 503 BUSY com Retry-After, sem gravar nada", () => {
   });
 });
 
-describe("A-022: as rotas passam o usuário da SESSÃO ao orçamento (no máximo uma validação por usuário)", () => {
+describe("as rotas passam o usuário da SESSÃO ao orçamento (no máximo uma validação por usuário)", () => {
   const accepted = () => vi.mocked(checkRenderable).mockResolvedValueOnce({ renderable: true, ms: 1 });
 
   it("POST /api/contents: o ator é o dono da sessão", async () => {

@@ -102,7 +102,7 @@ describe("db.js: conteúdo por dono", () => {
       expect(completa[0].children[0].children.map((c) => c.slug)).toEqual(["filho"]);
     });
 
-    it("ownerId é obrigatório: sem dono (ou sem opções), getContentTree lança INVALID_INPUT (A-016)", async () => {
+    it("ownerId é obrigatório: sem dono (ou sem opções), getContentTree lança INVALID_INPUT", async () => {
       await make(ana, "a");
       await make(bia, "b");
 
@@ -282,7 +282,7 @@ describe("db.js: conteúdo por dono", () => {
       expect(v3.updatedAt.getTime()).toBeGreaterThan(v2.updatedAt.getTime());
     });
 
-    it("sem expectedVersion a função não verifica (quem o exige é a rota do Core)", async () => {
+    it("sem expectedVersion a função não verifica (quem o exige é a rota da camada de aplicação)", async () => {
       const doc = await make(ana, "doc", { type: "DOCUMENT", body: "v1" });
       await updateContent(doc.id, { body: "v2" });
 
@@ -345,7 +345,7 @@ describe("db.js: conteúdo por dono", () => {
       expect(fantasma.code).toBe("PARENT_NOT_FOUND");
     });
 
-    it("ownerId é obrigatório: sem dono, reorderContents lança INVALID_INPUT e nada muda (A-016)", async () => {
+    it("ownerId é obrigatório: sem dono, reorderContents lança INVALID_INPUT e nada muda", async () => {
       const a = await make(ana, "a");
       const b = await make(ana, "b");
       const lote = [{ id: a.id, order: 5 }];
@@ -411,7 +411,7 @@ describe("db.js: conteúdo por dono", () => {
       expect(await getPublicPaths(ana, id.deBia)).toEqual([]);
     });
 
-    it("reflete a renomeação e a despublicação (antes e depois, como o Core as usa)", async () => {
+    it("reflete a renomeação e a despublicação (antes e depois, como a camada de aplicação as usa)", async () => {
       const id = await seed();
       const antes = await getPublicPaths(ana, id.intro);
 

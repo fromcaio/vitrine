@@ -1,6 +1,6 @@
 "use client";
 
-// O sino das páginas públicas para quem está logado (P-027). Este módulo só é BAIXADO depois de a
+// O sino das páginas públicas para quem está logado. Este módulo só é BAIXADO depois de a
 // sessão ser confirmada (`SessionActions` o carrega sob demanda, por `lazy`): o visitante anônimo
 // nunca baixa o sino, o popout nem o cliente das notificações. Busca o contador
 // (`GET /api/notifications?limit=1`) e só então monta o `NotificationBell`, que passa a mantê-lo

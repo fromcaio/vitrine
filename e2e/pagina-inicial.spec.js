@@ -1,4 +1,4 @@
-// A página inicial editável pela interface, sobre a aplicação de PRODUÇÃO (P-033; M26, ADR-040; RF42 a RF44, RN35 a
+// A página inicial editável pela interface, sobre a aplicação de PRODUÇÃO (M26, ADR-040; RF42 a RF44, RN35 a
 // RN38; UC23, UC24; CT72 a CT79): o usuário edita, publica e vê o texto em `/{handle}` (o interruptor desliga a
 // lista; o rascunho mostra a descrição); o administrador edita o portal (texto e diretório) e o passa a rascunho;
 // o administrador despublica e exclui o texto de um usuário pela árvore de moderação, e o dono vê os avisos no

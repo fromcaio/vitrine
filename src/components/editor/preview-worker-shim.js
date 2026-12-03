@@ -14,7 +14,7 @@
 // KaTeX (`renderToString`, que não usa o DOM) e o realce de código. A thread principal, que renderiza, usa os
 // decodificadores de verdade, com o DOM. Por isso o worker pode subestimar, de leve, o custo de um texto cheio
 // de fórmulas; o orçamento de 1 s tem folga sobre o limite que se quer proteger (a aba congelada por vários
-// segundos), e a medição do Chromium (A-023) compara o tempo do worker com o da thread principal.
+// segundos), e a medição do Chromium compara o tempo do worker com o da thread principal.
 if (typeof document === "undefined") {
   /** @type {any} */ (globalThis).document = {
     // O KaTeX confere `document.compatMode` ao carregar e avisaria do "quirks mode" no console do worker.

@@ -6,8 +6,8 @@
 %% ===================================================================================
 \chapter{Mapa de Pendências da Documentação}\label{ap:pendencias}
 
-Este apêndice é gerado automaticamente a cada compilação em modo rascunho. Lista (i) as \textbf{figuras} cuja imagem ainda não existe em \arq{doc/tex/figuras/}, com o caminho exato onde o arquivo deve ser salvo; (ii) os \textbf{trechos de código} do repositório ainda inexistentes; e (iii) as \textbf{pendências de texto} endereçadas a um agente. Quando o arquivo de imagem ou de código é adicionado, o item desaparece na compilação seguinte; quando a pendência de texto é resolvida, o Arquiteto remove o aviso do capítulo.
+Este apêndice é gerado automaticamente a cada compilação em modo rascunho. Lista (i) as \textbf{figuras} cuja imagem ainda não existe em \arq{doc/tex/figuras/}, com o caminho exato onde o arquivo deve ser salvo; (ii) os \textbf{trechos de código} do repositório ainda inexistentes; e (iii) as \textbf{pendências de texto} registradas nos capítulos. Quando o arquivo de imagem ou de código é adicionado, o item desaparece na compilação seguinte; quando a pendência de texto é resolvida, o aviso é removido do capítulo.
 
-\textbf{Como localizar as pendências de um agente:} no terminal, dentro de \arq{doc/tex}, execute \texttt{make pendentes AGENTE=UI} (ou \texttt{Core}, \texttt{Dados}, \texttt{Arquiteto}). Na versão final, a opção \texttt{final} do pacote \texttt{vitrine} oculta os avisos e transforma figuras e códigos ausentes em erro de compilação.
+\textbf{Como listar as pendências:} no terminal, dentro de \arq{doc/tex}, execute \texttt{make pendentes}. Na versão final, a opção \texttt{final} do pacote \texttt{vitrine} oculta os avisos e transforma figuras e códigos ausentes em erro de compilação.
 
 \vitrineimprimirpendencias

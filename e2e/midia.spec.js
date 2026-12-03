@@ -1,4 +1,4 @@
-// Mídia, rodapé e avatar, pela API e pela interface, sobre a aplicação de PRODUÇÃO (A-029; RF24, RF35, RF36; RN17,
+// Mídia, rodapé e avatar, pela API e pela interface, sobre a aplicação de PRODUÇÃO (RF24, RF35, RF36; RN17,
 // RN19, RN29; ADR-034, ADR-035; CT57 a CT63): enviar, servir (`/media`, imutável), trocar (a antiga some: 404) e
 // remover o logotipo, o favicon e o avatar; recusar SVG, GIF, HTML renomeado, ZIP, arquivo de 0 byte, bomba de
 // pixels e 2 MB + 1 (413), sem eco do arquivo; o EXIF com GPS que não sai; o favicon no `<head>` do espaço; o

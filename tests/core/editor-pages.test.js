@@ -1,8 +1,8 @@
-// Páginas do editor (A-014 Parte 3a, item 7; P-012, R-007; RN18, RN19; CT53): `/admin/conteudo/novo` e
+// Páginas do editor (RN18, RN19; CT53): `/admin/conteudo/novo` e
 // `/admin/conteudo/[id]`. O dono é conferido ANTES de renderizar; o conteúdo de outro dono (também para o
 // administrador), o inexistente, uma coleção e um `?pai=` que não seja uma coleção do próprio usuário
 // respondem `notFound()`; a página entrega ao editor o `userId`, o `contentId` e a `version`. A sessão e
-// a navegação do Next.js e o editor (da UI) são substituídos; o banco é o SQLite temporário do setup.
+// a navegação do Next.js e o editor (da interface) são substituídos; o banco é o SQLite temporário do setup.
 import "./env";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
@@ -180,7 +180,7 @@ describe("/admin/conteudo/[id]", () => {
     await expect(editPage("nao-existe")).rejects.toThrow("NOT_FOUND");
   });
 
-  it("uma coleção própria responde 404: o editor é só para documentos (R-007)", async () => {
+  it("uma coleção própria responde 404: o editor é só para documentos", async () => {
     const collection = await seed(ana.id, "calculo", { type: "COLLECTION", body: null });
 
     await expect(editPage(collection.id)).rejects.toThrow("NOT_FOUND");

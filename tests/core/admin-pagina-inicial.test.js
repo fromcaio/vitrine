@@ -1,8 +1,8 @@
-// Página /admin/pagina-inicial e as árvores de conteúdo com a linha "Página inicial" (P-033; M26, ADR-040; RF42 a
+// Página /admin/pagina-inicial e as árvores de conteúdo com a linha "Página inicial" (M26, ADR-040; RF42 a
 // RF44, RN35, RN38; UC23, UC24; CT77, CT78, CT79): a página é a DA SESSÃO (nunca de um identificador da URL); o
 // ADMINISTRADOR escolhe o alvo por `?alvo=` (padrão `sistema`) e vê o seletor; o USUÁRIO COMUM só tem o alvo
 // `pagina`, sem seletor, e `?alvo=sistema` é 404. O `publicHref` e o `publicBasePath` só existem com o espaço no
-// ar (handle e conta ativa). A sessão e os componentes da UI são substituídos; o banco é o SQLite temporário.
+// ar (handle e conta ativa). A sessão e os componentes da interface são substituídos; o banco é o SQLite temporário.
 import "./env";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
@@ -142,7 +142,7 @@ describe("/admin/pagina-inicial: o administrador (CT77)", () => {
 });
 
 describe("/admin/pagina-inicial: o usuário comum (CT77)", () => {
-  it("só a própria página, sem seletor para ele (a UI não monta o seletor fora do administrador) e sem ler a configuração", async () => {
+  it("só a própria página, sem seletor para ele (a interface não monta o seletor fora do administrador) e sem ler a configuração", async () => {
     await updateHome(ana.id, { homeBody: "da Ana", homeStatus: "DRAFT" });
 
     for (const alvo of [undefined, "pagina", "qualquer"]) {
@@ -189,7 +189,7 @@ describe("a árvore do próprio usuário: a linha Página inicial e o botão Ver
     expect(props.moderation).toBeUndefined();
   });
 
-  it("sem texto: hasBody é false; texto só de espaços não conta (o Dados o grava como nulo)", async () => {
+  it("sem texto: hasBody é false; texto só de espaços não conta (a camada de dados o grava como nulo)", async () => {
     await updateHome(ana.id, { homeBody: "   " });
 
     expect(propsOf(await ContentPage(), ContentTree).homeRow).toEqual({ status: "PUBLISHED", hasBody: false });

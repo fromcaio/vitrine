@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-// P-032 (M26; RF42, RF44, RN35, RN36, RN38; UC23): o HomeEditor, o editor da página inicial do sistema e do espaço.
+// M26 (RF42, RF44, RN35, RN36, RN38; UC23): o HomeEditor, o editor da página inicial do sistema e do espaço.
 // O que ele envia (só os campos que mudaram), os erros sem perder o texto, o rascunho local, o link e a dica, o estado
 // e as opções por alvo. A API é simulada (`fetch` ou o `client` injetado); o MarkdownRenderer, trocado por um que mostra
 // o texto recebido.

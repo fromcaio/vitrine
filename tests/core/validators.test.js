@@ -116,7 +116,7 @@ describe("cor (RN09)", () => {
   });
 });
 
-describe("URL de um link do rodapé (RN17, ADR-035; A-029)", () => {
+describe("URL de um link do rodapé (RN17, ADR-035)", () => {
   it.each([
     ["github", "https://github.com/exemplo"],
     ["website", "https://exemplo.test:8443/a/b?x=1#topo"],
@@ -316,7 +316,7 @@ describe("configuração (PUT /api/configuration)", () => {
     expect(validate(configurationUpdateSchema, input)).toEqual({ ok: true, data: input });
   });
 
-  it("não aceita mais as URLs de logotipo e favicon nem os links sociais fixos (A-029): são descartados", () => {
+  it("não aceita mais as URLs de logotipo e favicon nem os links sociais fixos: são descartados", () => {
     const legacy = { logoUrl: "/logo.svg", faviconUrl: "https://exemplo.test/favicon.ico", githubUrl: "https://github.com/x", discordUrl: "javascript:alert(1)" };
     expect(validate(configurationUpdateSchema, { siteName: "Nome", ...legacy })).toEqual({ ok: true, data: { siteName: "Nome" } });
     expect(validate(configurationUpdateSchema, legacy).ok).toBe(false); // sem campo válido: "informe ao menos um campo"
@@ -410,7 +410,7 @@ describe("handle (RN20)", () => {
     ["reservado api", "api"],
     ["reservado login", "login"],
     ["reservado logout", "logout"],
-    ["reservado media (as imagens, /media/<id>; A-029)", "media"],
+    ["reservado media (as imagens, /media/<id>)", "media"],
     ["reservado _next", "_next"],
     ["número", 42],
   ])("handleError recusa %s", (_label, handle) => {
@@ -480,7 +480,7 @@ describe("configuração do site e aparência (RF30, RF31)", () => {
 
   it("a aparência vale as mesmas regras de cor e de link", () => {
     expect(invalidFields(appearanceUpdateSchema, { primaryColor: "vermelho" })).toEqual(["primaryColor"]);
-    // Os links sociais fixos e as URLs de imagem saíram (A-029): são descartados, e o rodapé é de /api/footer-links.
+    // Os links sociais fixos e as URLs de imagem saíram: são descartados, e o rodapé é de /api/footer-links.
     expect(validate(appearanceUpdateSchema, { siteName: "Meu espaço", githubUrl: "javascript:alert(1)", logoUrl: "/x.png" })).toEqual({
       ok: true,
       data: { siteName: "Meu espaço" },
@@ -488,7 +488,7 @@ describe("configuração do site e aparência (RF30, RF31)", () => {
   });
 });
 
-describe("aparência em duas camadas: null herda, e os campos novos (A-031; ADR-038)", () => {
+describe("aparência em duas camadas: null herda, e os campos novos (ADR-038)", () => {
   const COLORS = ["primaryColor", "secondaryColor", "accentColor", "darkPrimaryColor", "darkSecondaryColor", "darkAccentColor"];
 
   it("a aparência aceita null nas seis cores e no nome (herdam o sistema), e o nome em branco também vira null", () => {
@@ -639,7 +639,7 @@ describe("ADMIN_HANDLE do admin:create", () => {
   });
 });
 
-describe("mensagens em português do Brasil (R-007)", () => {
+describe("mensagens em português do Brasil", () => {
   it("usa o módulo pt-BR do Zod, e não o pt (português de Portugal)", () => {
     const tooSmall = validate(z.string().min(3), "ab");
     const wrongType = validate(z.number(), "x");

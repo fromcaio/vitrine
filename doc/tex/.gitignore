@@ -1,7 +1,7 @@
 # ---------------------------------------------------------------------------
 # doc/tex/.gitignore
 # Ignora SOMENTE arquivos gerados pela compilação do LaTeX. Imagens (.png, .jpg,
-# .pdf de figuras) em figuras/ e imgs/ SÃO versionadas: os agentes as commitam.
+# .pdf de figuras) em figuras/ e imgs/ SÃO versionadas.
 # ---------------------------------------------------------------------------
 
 # Saída da compilação

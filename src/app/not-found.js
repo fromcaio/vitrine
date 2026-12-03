@@ -1,7 +1,7 @@
 // Página 404 (RF14), no lugar da padrão do Next.js, que é em inglês. Vale para qualquer URL sem
 // rota e para toda chamada a notFound(). A mensagem é única: não distingue uma página que nunca
 // existiu de um conteúdo em rascunho ou com ancestral em rascunho, que também responde 404 (RN15).
-// Marcação mínima do Core, só com os tokens de tema; a aparência definitiva é da UI (M07).
+// Marcação mínima, só com os tokens de tema (M07).
 import Link from "next/link";
 
 // Com o modelo do layout raiz, o título fica "Página não encontrada | <nome do site>".

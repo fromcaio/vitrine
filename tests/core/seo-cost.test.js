@@ -1,4 +1,4 @@
-// Custo da descrição (R-018; Cap. 5 §5.12; RN25): `plainDescription` roda no servidor, que é um só processo
+// Custo da descrição (Cap. 5 §5.12; RN25): `plainDescription` roda no servidor, que é um só processo
 // Node, sobre o corpo de um conteúdo escrito por qualquer usuário: até 64 KiB hoje (ADR-033), e até 256 KiB nos
 // corpos gravados antes do limite, que continuam legíveis e por isso seguem como entrada. Estes testes rodam a
 // função sobre entradas HOSTIS (delimitadores que abrem e nunca fecham, repetidos até o limite do corpo) e
@@ -12,12 +12,12 @@ import { describe, expect, it } from "vitest";
 import { ANALYSIS_LIMIT, SPAN, plainDescription, stripMarkdown } from "@/lib/seo";
 
 const KB = 256 * 1024;
-/** Teto de uma chamada sobre 256 KiB (o ensaio do Arquiteto pede 50 ms; o folgado absorve a carga da suíte). */
+/** Teto de uma chamada sobre 256 KiB (a meta é de 50 ms; o folgado absorve a carga da suíte). */
 const CAP_MS = 150;
 /** Teto de uma chamada do ensaio dos quantificadores (a janela de cada caso o separa do custo quadrático). */
 const WIDE_CAP_MS = 400;
 
-/** Os 20 casos do ensaio do Arquiteto (`doc/revisao/redos-seo.mjs`) e variantes: nunca devem passar do teto. */
+/** Os 20 casos hostis de ReDoS e variantes: nunca devem passar do teto. */
 const HOSTILE = {
   "crases triplas sem fechar": "```\n".repeat(KB / 4),
   "crases com texto": "```js\nx\n".repeat(KB / 8),
@@ -65,7 +65,7 @@ function timed(run) {
   return performance.now() - start;
 }
 
-describe("plainDescription: custo sobre entrada hostil de 256 KiB (R-018)", () => {
+describe("plainDescription: custo sobre entrada hostil de 256 KiB", () => {
   it.each(Object.entries(HOSTILE))("%s", (_label, input) => {
     expect(input.length).toBeGreaterThanOrEqual(KB * 0.99);
     let result = null;

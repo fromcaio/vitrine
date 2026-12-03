@@ -1,5 +1,5 @@
 // Cotas por usuário (RN25, ADR-023, ADR-028 item 5): módulo puro, sem Prisma nem Next.js, que serve
-// de padrão para `createContent` e `updateContent` de db.js. Em produção, o Core lê as variáveis
+// de padrão para `createContent` e `updateContent` de db.js. Em produção, a camada de aplicação lê as variáveis
 // MAX_CONTENTS_PER_USER e MAX_BODY_BYTES e passa os valores por parâmetro (`{ limits }`); db.js
 // nunca lê variáveis de ambiente.
 
