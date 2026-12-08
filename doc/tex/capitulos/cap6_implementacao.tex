@@ -1,0 +1,380 @@
+%% ============================================================================
+%% Capítulo 6 — Implementação
+%% ----------------------------------------------------------------------------
+%% Relato da construção do Vitrine módulo a módulo: estado, requisitos,
+%% implementação, critérios de aceite, trechos de código (\vitrinecodigo) e
+%% capturas de tela (\vitrinefigura). Os trechos de código são lidos do
+%% repositório na compilação.
+%% ============================================================================
+
+\chapter{Implementação}\label{cap:implementacao}
+
+Este capítulo acompanha a construção do Vitrine módulo a módulo. Cada módulo tem um selo de status, os requisitos que atende, um resumo do que foi implementado, os critérios de aceite e as evidências (capturas de tela e trechos de código lidos do próprio repositório). Os módulos foram agrupados nos incrementos da Tabela~\ref{tab:fases}: cada incremento partiu da especificação registrada nos capítulos anteriores e terminou com a verificação automatizada do Capítulo~\ref{cap:testes}. Um bloco tracejado amarelo indicaria uma evidência ainda não produzida (Apêndice~\ref{ap:pendencias}).
+
+\section{Estado dos Módulos}\label{sec:modulos}
+
+\begin{longtable}{@{}L{0.9cm}L{5.6cm}L{1.3cm}L{3.6cm}L{2.6cm}@{}}
+\caption{Módulos, incrementos, requisitos e estado}\label{tab:modulos}\\
+\toprule
+\textbf{ID} & \textbf{Módulo} & \textbf{Inc.} & \textbf{RF} & \textbf{Status}\\
+\midrule
+\endfirsthead
+\toprule
+\textbf{ID} & \textbf{Módulo} & \textbf{Inc.} & \textbf{RF} & \textbf{Status}\\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+M01 & Modelo de dados e migrações & I2 & RF02, RF03, RF22, RF23, RF26 & \statusmodulo{implementado}\\[1pt]
+M02 & Acesso a dados e árvore & I2 & RF02, RF03, RF14 & \statusmodulo{implementado}\\[1pt]
+M03 & Autenticação e sessão & I2 & RF01, RF20 a RF22 & \statusmodulo{implementado}\\[1pt]
+M04 & API de conteúdo & I3 & RF05 a RF07, RF16, RF26 & \statusmodulo{implementado}\\[1pt]
+M05 & API de configuração & I3 & RF18, RF19, RF21 & \statusmodulo{implementado}\\[1pt]
+M06 & Revalidação de cache (ISR) & I3 & RF17 & \statusmodulo{implementado}\\[1pt]
+M07 & Leitura pública e navegação (ampliado pelo M17) & I3 & RF12 a RF14, RF24, RF26 & \statusmodulo{implementado}\\[1pt]
+M08 & Renderização de Markdown & I3 & RF09 a RF11 & \statusmodulo{implementado}\\[1pt]
+M09 & Editor de conteúdo & I4 & RF08, RF15, RF16 & \statusmodulo{implementado}\\[1pt]
+M10 & Painel de gestão da árvore (ampliado pelo M20) & I4 & RF03, RF06, RF07, RF26 & \statusmodulo{implementado}\\[1pt]
+M11 & Personalização visual (ampliado pelo M18) & I5 & RF04, RF18, RF19, RF24 & \statusmodulo{implementado}\\[1pt]
+M12 & SEO e metadados & I5 & RF25 & \statusmodulo{implementado}\\[1pt]
+M13 & Implantação e operação & I5 & RF22; RNF01 & \statusmodulo{implementado}\\[1pt]
+M14 & Testes automatizados & I9 (todos) & RNF08 & \statusmodulo{implementado}\\[1pt]
+M15 & Modelo de dados multiusuário e migração & I6 & RF02, RF14, RF23, RF29, RF31, RF33 & \statusmodulo{implementado}\\[1pt]
+M16 & Autorização por dono e contas & I6 & RF01, RF21, RF22, RF27, RF28, RF34 & \statusmodulo{implementado}\\[1pt]
+M17 & Espaços públicos e revalidação por espaço & I6 & RF12 a RF14, RF17, RF24 a RF26, RF29, RF30 & \statusmodulo{implementado}\\[1pt]
+M18 & Aparência por proprietário e modo escuro & I6 & RF04, RF18, RF19, RF24, RF31, RF32 & \statusmodulo{implementado}\\[1pt]
+M19 & Notificações internas & I6 & RF33 & \statusmodulo{implementado}\\[1pt]
+M20 & Painel por dono, usuários e moderação & I6 & RF03, RF06, RF07, RF26 a RF28, RF30, RF34 & \statusmodulo{implementado}\\[1pt]
+M21 & Dados de imagens, rodapé e aparência herdável & I7 & RF24, RF31, RF35 a RF38, RF41 & \statusmodulo{implementado}\\[1pt]
+M22 & Modo por \en{cookie}, navegação, painel de notificações, barra superior e seletor de alvo & I7 & RF31, RF32, RF37 a RF41 & \statusmodulo{implementado}\\[1pt]
+M23 & Componentes de imagem e de rodapé & I7 & RF24, RF34 a RF36 & \statusmodulo{implementado}\\[1pt]
+M24 & Imagens no servidor, rodapé e \en{favicon} & I7 & RF24, RF35, RF36, RF38, RF39 & \statusmodulo{implementado}\\[1pt]
+M25 & Aparência em duas camadas e seletor de alvo & I7 & RF31, RF41 & \statusmodulo{implementado}\\[1pt]
+M26 & Página inicial editável & I8 & RF42 a RF44 & \statusmodulo{implementado}\\[1pt]
+\end{longtable}
+\fonte{Elaborado pelo autor. Os módulos M07, M10 e M11 foram concebidos para a primeira versão, de um único administrador, e ampliados pelos módulos M17, M20 e M18 quando o sistema passou a ter vários autores; o que eles já haviam entregado foi mantido. O M14 acompanhou todos os incrementos.}
+
+A ordem de execução respeitou as dependências: M01 e M02 (dados) habilitaram M03 a M06 (servidor), que habilitaram M07 e M08 (leitura), seguidos de M09 a M11 (edição e personalização); M12 e M13 fecharam a primeira versão. O bloco multiusuário (M15 a M20) veio depois, em sequência: dados, autorização e espaços, e então aparência, notificações e painel (Seção~\ref{sec:impl-multiusuario}). Por fim, vieram as imagens, o rodapé e a navegação (M21 a M25) e a página inicial editável (M26; Seção~\ref{sec:impl-epico-v1}). Os testes automatizados (M14) cresceram a cada módulo.
+
+\section{Ambiente de Desenvolvimento}\label{sec:impl-ambiente}
+
+O Código~\ref{lst:comandos-dev} resume os comandos do ciclo de desenvolvimento. A configuração do Prisma 7 está na Tabela~\ref{tab:prisma7} (\decisao{D-09}, \adr{ADR-014}); a instalação em produção está no Apêndice~\ref{ap:implantacao}.
+
+\begin{lstlisting}[language=VSh, caption={Comandos do ciclo de desenvolvimento}, label={lst:comandos-dev}]
+# 1. Instalar dependências
+npm install
+
+# 2. Variáveis de ambiente (.env nunca é versionado; .env.example lista os nomes)
+cp .env.example .env          # preencher DATABASE_URL, BETTER_AUTH_SECRET, BETTER_AUTH_URL
+
+# 3. Banco de dados
+npx prisma generate           # gera src/generated/prisma (não versionado); passo explícito no Prisma 7
+npx prisma migrate dev        # desenvolvimento (no Prisma 7 não gera o cliente nem roda o seed)
+npx prisma db seed            # configuração padrão (migrations.seed); NÃO cria o administrador
+
+# 4. Administrador inicial: lê ADMIN_EMAIL, ADMIN_PASSWORD e ADMIN_NAME (opcional)
+npm run admin:create          # idempotente; recusa outro e-mail enquanto houver um administrador ativo
+
+# 5. Executar e verificar
+npm run dev                   # http://localhost:3000
+npm run lint
+npm test                      # Vitest, com banco SQLite temporário (Cap. 7)
+npm run test:e2e              # Playwright, sobre o build de produção
+npm run build && npm run start   # exige DATABASE_URL; verifica produção e o ISR
+\end{lstlisting}
+
+O Next.js 16 fornece, em \arq{node_modules/next/dist/docs/}, a documentação da versão instalada. Ela foi consultada antes de escrever o código de roteamento, de cache e de autenticação, pois a versão traz mudanças em relação às anteriores (por exemplo, a renomeação de \en{Middleware} para \en{Proxy} e os \texttt{params} assíncronos).
+
+\section{M01 e M02 --- Dados}\label{sec:impl-dados}
+
+\noindent\statusmodulo{implementado}\quad Requisitos: \req{RF02}, \req{RF03}, \req{RF14}, \req{RF22}, \req{RF23}.
+
+\textbf{Implementação.} O esquema foi conformado ao Prisma 7 (Tabela~\ref{tab:prisma7}; \decisao{D-09}, \adr{ADR-014}), com o enumerado \texttt{ContentStatus} e a coluna \texttt{status} (\decisao{D-15}, \adr{ADR-012}). O esquema fecha a unicidade de \en{slug} entre irmãos, o índice (\texttt{parentId}, \texttt{order}), a restrição \texttt{Restrict} no autor e o identificador fixo em \texttt{Configuration}. A migração inicial traz o índice parcial da raiz (Seção~\ref{sec:arq-indice-parcial}). O \en{seed} idempotente grava a configuração padrão, e a instância única do cliente fica em \arq{src/lib/db.js}; \arq{prisma} e \arq{dotenv} estão em \texttt{dependencies}, para que \texttt{migrate deploy} rode na imagem. Sobre essa base foram escritas as funções nomeadas de acesso a dados (assinaturas na Seção~\ref{sec:arq-dataerror} e no próprio arquivo), o \arq{content-tree.js} e o filtro de publicação (RN15). O esquema atual está no Apêndice~\ref{ap:schema}. O administrador inicial (RF22) \emph{não} entra no \en{seed}: é criado pelo comando \texttt{npm run admin:create} (Seção~\ref{sec:impl-auth}; \adr{ADR-018}).
+
+\begin{table}[htb]
+\caption{Conformidade da configuração do Prisma com a versão 7}\label{tab:prisma7}
+\small
+\begin{tabularx}{\linewidth}{@{}L{0.7cm}L{3.0cm}L{4.9cm}Y@{}}
+\toprule
+\textbf{\#} & \textbf{Item} & \textbf{Situação} & \textbf{Observação}\\
+\midrule
+1 & Arquivo de configuração & \emph{Resolvido}: \arq{prisma.config.ts}, nome padrão da CLI & ---\\
+2 & Gerador & \emph{Resolvido}: \texttt{prisma-client} com \texttt{output} em \arq{src/generated/prisma}, coerente com o \arq{.gitignore} & ---\\
+3 & URL do banco & \emph{Resolvido}: \texttt{datasource.url} em \arq{prisma.config.ts}, lida de \arq{DATABASE_URL}; o esquema mantém só o \texttt{provider} & ---\\
+4 & \en{Driver adapter} & \emph{Resolvido}: \arq{@prisma/adapter-better-sqlite3} e \arq{better-sqlite3}; \texttt{sqlite3} removido (\adr{ADR-014}) & O adaptador é instanciado em \arq{db.js}\\
+5 & \arq{@prisma/client} & \emph{Resolvido}: em \texttt{dependencies} & ---\\
+6 & \arq{DATABASE_URL} relativa & \emph{Resolvido}: com \texttt{file:./dev.db}, a CLI e o adaptador abrem o mesmo arquivo, e o adaptador resolve o caminho a partir do diretório de trabalho do processo & Em produção, usar caminho absoluto (por exemplo, \texttt{file:/data/vitrine.db})\\
+7 & \en{Seed} na configuração e no ambiente de execução & \emph{Resolvido}: \texttt{migrations.seed} declara \texttt{tsx prisma/seed.js}; o \en{script} roda fora do Next.js e instancia o próprio cliente (exceção prevista) & ---\\
+8 & CLI do Prisma e \arq{dotenv} em produção & \emph{Resolvido}: \arq{prisma} e \arq{dotenv} em \texttt{dependencies}, de modo que \texttt{migrate deploy} roda na imagem & O Dockerfile do M13 apenas os instala (\adr{ADR-014})\\
+9 & Cliente gerado em TypeScript & \emph{Resolvido}: \texttt{next build} compila o cliente importado de \arq{@/generated/prisma/client}; o \texttt{tsx} executa o \en{seed} & ---\\
+\bottomrule
+\end{tabularx}
+\fonte{Elaborado pelo autor, a partir do repositório e da documentação do Prisma 7.}
+\end{table}
+
+\textbf{Critérios de aceite.} A migração aplica-se em um banco vazio; o \en{seed} é idempotente; a consulta da árvore retorna a estrutura ordenada sem carregar o corpo; a resolução de caminho devolve o nó correto ou nulo, e nulo também para nó não publicado ou com ancestral não publicado (RN15); \texttt{next build} compila o cliente gerado; a CLI e o adaptador usam o mesmo arquivo de banco; nenhum arquivo fora de \arq{db.js} instancia o cliente.
+
+\vitrinecodigo[linerange={1-60}]{src/lib/db.js}{VJS}{Acesso a dados: conexão em WAL e instância única do cliente}
+
+\vitrinecodigo{src/lib/content-tree.js}{VJS}{Montagem da árvore e resolução de caminhos}
+
+\vitrinefigura[tipo=teste, arquivo=teste-migracoes, largura=0.85,
+  descricao={Saída de terminal da aplicação da migração em banco vazio e da execução do seed (comandos e mensagens de sucesso).}]
+  {Aplicação da migração e execução do \en{seed}}{fig:teste-migracoes}
+
+\textbf{Decisões de implementação.} A unicidade do \en{slug} entre irmãos (D-05) ficou em um índice único (\texttt{parentId}, \texttt{slug}) e em um índice parcial para a raiz, em SQL, porque o SQLite trata \texttt{NULL} como distinto de \texttt{NULL} (Seção~\ref{sec:arq-indice-parcial}); a resolução de caminhos (D-06) é calculada em memória a partir da árvore do dono (Código~\ref{lst:algoritmo-arvore}); a ordenação (D-14) usa inteiros contíguos, reindexados em transação. \emph{Índices e restrições:} (\texttt{parentId}, \texttt{order}) para a consulta da árvore, \texttt{onDelete: Restrict} no autor, registro único da \texttt{Configuration} (identificador \texttt{default}, por \emph{upsert}) e, com o multiusuário (M15), a chave estrangeira composta (\texttt{parentId}, \texttt{authorId}), o índice parcial por dono e o modo WAL com \texttt{synchronous=NORMAL} (Seção~\ref{sec:arq-wal}); o valor de \texttt{emailVerified} e a tabela \texttt{verification} são do better-auth. \emph{Estado de publicação:} o padrão \texttt{PUBLISHED} foi mantido (D-15); toda leitura pública passa pelo filtro da camada de dados, que poda a subárvore de um nó não publicado e oculta o espaço suspenso (RN15, RN23), e a API aceita a criação já como rascunho. Os testes de integração da camada de dados (CT11 a CT13, CT28, CT34 a CT36 e CT70) rodam em um banco SQLite temporário, a cada execução.
+
+\section{M03 --- Autenticação e Sessão}\label{sec:impl-auth}
+
+\noindent\statusmodulo{implementado}\quad Requisitos: \req{RF01}, \req{RF20}, \req{RF21}, \req{RF22}. Regras: RN01, RN12.
+
+\textbf{Implementação.} O módulo entrega o better-auth configurado conforme a Tabela~\ref{tab:auth-config}; o \en{handler} \arq{/api/auth/[...all]}; o cliente React; o Proxy (\arq{src/proxy.js}), que faz a verificação otimista do \en{cookie}; a página \arq{/login}, com o \texttt{LoginForm} (\arq{src/components/admin/LoginForm.js}); o encerramento de sessão por \en{Server Function} no painel; a validação de sessão no layout e em cada página do painel (\texttt{requireSession}); a limitação de tentativas de login; e o comando do administrador inicial. Na ausência de \arq{BETTER_AUTH_SECRET} em produção, o servidor sobe, mas toda rota de autenticação e de API responde 500, sem expor dados (falha fechada).
+
+\textbf{Administrador inicial (RF22, \decisao{D-03}).} O comando \texttt{npm run admin:create} (\texttt{tsx -{}-tsconfig jsconfig.json scripts/create-admin.js}) lê \arq{ADMIN_EMAIL}, \arq{ADMIN_PASSWORD} e \arq{ADMIN_NAME} (opcional), valida o formato (e-mail válido; senha de 8 a 128 caracteres) e chama \texttt{ensureInitialAdmin}. Na imagem Docker, o \en{script} de entrada o executa a cada partida quando as duas variáveis estão definidas (Seção~\ref{sec:arq-implantacao}). O comportamento (idempotência, recusa de outro e-mail, saída 0 ou 1, senha nunca impressa) está na Seção~\ref{sec:arq-auth}. O \arq{prisma/seed.js} cria só a configuração padrão. Depois da criação, \arq{ADMIN_PASSWORD} deve ser removida do \arq{.env}.
+
+\textbf{Critérios de aceite.} Credenciais válidas criam a sessão com \en{cookie} \texttt{HttpOnly} e \texttt{SameSite}; inválidas retornam a mesma mensagem genérica para e-mail inexistente e senha errada (CT02); \arq{/admin} sem \en{cookie} redireciona a \arq{/login?redirectTo=...}; qualquer rota de escrita sem sessão retorna 401 mesmo chamada sem o Proxy (CT04); \en{logout} invalida a sessão no banco e remove o \en{cookie} (CT05); o cadastro público é recusado antes e depois do \en{bootstrap} (CT06).
+
+\textbf{Verificação da interface.} Os testes de ponta a ponta exercitam o fluxo completo: \arq{/admin} sem sessão redireciona a \arq{/login?redirectTo=...}; o login válido leva ao painel; senha errada e e-mail inexistente mostram a mesma mensagem, sem marcar campo (CT02 na interface); a sexta tentativa em 60~s mostra o aviso de excesso de tentativas; ``Sair'' remove o \en{cookie} e \arq{/admin} volta a exigir login (CT01, CT03 e CT05); a 320~px não há rolagem horizontal, e a navegação recolhida abre e fecha pelo teclado; o foco é visível em todos os controles; e a página passa na varredura de acessibilidade (Seção~\ref{sec:testes-nf}).
+
+\vitrinecodigo[linerange={1-46}]{src/lib/auth.js}{VJS}{Configuração do servidor de autenticação (better-auth)}
+
+\vitrinecodigo{scripts/create-admin.js}{VJS}{Comando do administrador inicial (npm run admin:create)}
+
+\vitrinecodigo{src/proxy.js}{VJS}{Proxy: verificação otimista de sessão}
+
+\vitrinecodigo[linerange={28-52}]{src/components/admin/LoginForm.js}{VJS}{Formulário de login: envio, mensagem única e tratamento de erros}
+
+\vitrinecodigo{src/app/admin/_lib/actions.js}{VJS}{Server Function de encerramento da sessão (signOut)}
+
+\vitrinefigura[tipo=tela, arquivo=tela-login, largura=0.6,
+  descricao={Tela de login: formulário de e-mail e senha, botão de entrar; estado de erro com mensagem genérica.},
+  ref={Fig. 5 do relatório de IC (estilo visual do painel).}]
+  {Tela de autenticação do painel administrativo}{fig:tela-login}
+
+\section{M04, M05 e M06 --- API, Configuração e Revalidação}\label{sec:impl-api}
+
+\noindent\statusmodulo{implementado}\quad Requisitos: \req{RF05} a \req{RF07}, \req{RF16} a \req{RF19}, \req{RF21}, \req{RF24}, \req{RF26}.
+
+\textbf{Implementação.} Os Route Handlers de \arq{/api/contents}, \arq{/api/contents/[id]}, \arq{/api/contents/reorder} e \arq{/api/configuration} trabalham sobre as funções de \arq{db.js}. O envoltório \texttt{route()} (\arq{src/app/api/_lib/http.js}) valida a origem e a sessão antes de qualquer ação e converte qualquer erro na resposta padrão; os validadores Zod (\arq{src/lib/validators.js}, D-11) cuidam do \emph{formato} (RN03, RN09, RN17, D-10); e as regras de revalidação (\arq{src/lib/revalidate.js}) são chamadas só pelos Route Handlers, depois da escrita confirmada. O contrato efetivo --- envelope \texttt{\{ data \}}, formato de erro, mapeamento de \texttt{DataError} (Tabela~\ref{tab:dataerror}) e regras comuns de entrada --- está na Seção~\ref{sec:arq-api} (\adr{ADR-018}). Na primeira versão, o layout raiz era revalidado ao criar, excluir, reordenar ou alterar título, \en{slug}, pai, ordem, tipo, estado ou configuração, e só a página quando apenas o corpo mudava; com os espaços (M17), a revalidação passou a ser por caminhos literais, por espaço (\adr{ADR-030}). Uma falha de revalidação é registrada e não desfaz a escrita.
+
+No \texttt{PUT /api/configuration}, a rota chama \texttt{contrastWarnings} (\arq{src/lib/theme.js}, módulo puro) depois da gravação e da revalidação, sobre as cores do registro gravado --- e não sobre as do corpo, pois o \texttt{PUT} é parcial ---, e responde sempre \texttt{\{ data, warnings \}}, com a lista vazia quando nenhuma cor falha; o aviso não bloqueia o salvamento (pares da Tabela~\ref{tab:pares-contraste}). Se o cálculo falhar, a rota responde \texttt{500} depois de gravar e revalidar (Seção~\ref{sec:arq-contraste}). A revalidação foi verificada pelo cabeçalho \texttt{x-nextjs-cache} (\texttt{MISS} e depois \texttt{HIT}) nas páginas públicas (Capítulo~\ref{cap:testes}).
+
+\textbf{Critérios de aceite.} Cada rota responde com os códigos de status da Seção~\ref{sec:arq-api}; conflitos de \en{slug} retornam 409 com \arq{SLUG_CONFLICT} e sugestão; ciclos retornam \arq{CYCLE_DETECTED}; um \texttt{status} fora de \texttt{DRAFT} e \texttt{PUBLISHED} retorna 422; uma alteração só de corpo revalida apenas a página, e uma alteração estrutural ou de estado revalida o espaço do dono; nenhuma rota escreve sem sessão, sem \en{cookie} válido ou vinda de outra origem, e nada é gravado nem revalidado nesses casos. No \texttt{PUT /api/configuration}: \texttt{warnings} está sempre presente (lista vazia se nada falha) e é calculado sobre a paleta gravada, inclusive quando o corpo não traz cores; o aviso não bloqueia a gravação nem a revalidação; uma falha no cálculo responde \texttt{500} com a gravação e a revalidação já feitas; o \texttt{GET} e a resposta \texttt{422} não trazem \texttt{warnings}.
+
+\vitrinecodigo{src/app/api/contents/route.js}{VJS}{Route Handler de coleção de conteúdos (GET e POST)}
+
+\vitrinecodigo{src/app/api/configuration/route.js}{VJS}{Route Handler de configuração: GET e PUT com avisos de contraste (CT24)}
+
+\vitrinecodigo{src/lib/revalidate.js}{VJS}{Regras de revalidação sob demanda (RN10)}
+
+\section{M07 e M08 --- Leitura Pública e Renderização}\label{sec:impl-leitura}
+
+\noindent M07 \statusmodulo{implementado}\quad M08 \statusmodulo{implementado}\quad Requisitos: \req{RF09} a \req{RF14}, \req{RF24}, \req{RF26}.
+
+\textbf{Implementação do M08.} O \arq{MarkdownRenderer} (\arq{src/components/markdown/}\allowbreak\arq{MarkdownRenderer.js}, com a folha \arq{markdown.css}) renderiza o Markdown com a cadeia da Seção~\ref{sec:arq-markdown}: \arq{react-markdown}, \arq{remark-gfm}, \arq{remark-math}, \arq{rehype-katex} (sem confiança e com limites) e \arq{rehype-highlight}. Recebe só o texto, não conhece o dono nem o tema e, importado por um Server Component, não envia JavaScript. Foram adotadas as dependências \arq{remark-gfm} (D-08) e \arq{rehype-highlight} (com o \arq{highlight.js}, BSD-3-Clause; D-07) e a declaração direta do \arq{katex}; os tokens de \arq{globals.css} para links e código (\arq{--vitrine-link} e \arq{--vitrine-code-*}, com a variante escura sob \texttt{.dark}) constam do Código~\ref{lst:tema-css}. A lista de plugins foi depois extraída para \arq{markdown-pipeline.js}, a fonte única usada também pelo orçamento de renderização (\adr{ADR-033}).
+
+\textbf{Verificação do M08.} Os testes cobrem CT15 a CT18, com 18 formas de HTML bruto, 13 de link perigoso, 4 de imagem perigosa, os comandos do KaTeX e 5 expansões recursivas, além do contraste de cada cor de realce nos dois modos (pior caso de 5,03:1 no claro e de 7,11:1 no escuro). No navegador, sobre o \en{build} de produção e sob a CSP, nenhum ataque executou (nenhum \texttt{<script>}, \texttt{<iframe>}, \texttt{<style>} ou manipulador de evento vindo do autor, nenhum link ou imagem com esquema perigoso), as fontes do KaTeX vieram do próprio site e a única violação registrada foi o bloqueio esperado de uma imagem \texttt{http:}.
+
+\textbf{Implementação do M07.} A primeira versão entregou o \en{layout} raiz e a página 404 em português, com mensagem única (RN15). Com a passagem a vários autores (\adr{ADR-024}), as rotas públicas passaram a ser \texttt{/\{handle\}/\ldots}, e a barra superior, a \en{sidebar} e o rodapé passaram ao layout do espaço, implementado no M17 (Seção~\ref{sec:impl-multiusuario}). Permanecem as exigências do módulo: a página de documento é servida por espaço, com \arq{generateStaticParams} somente dos caminhos publicados e sem dados no \en{build} (\adr{ADR-021}); a coleção redireciona ao primeiro documento publicado (RN14); o que a RN15 oculta responde 404; o rodapé exibe os ícones configurados pelo dono (RN17); e a página inicial \arq{/} é o portal.
+
+\textbf{Critérios de aceite.} Uma página pública é servida de cache após a primeira requisição (\texttt{HIT}); a \en{sidebar} destaca o item ativo e é navegável por teclado; fórmulas, tabelas e código renderizam corretamente; HTML bruto no Markdown é exibido como texto, não interpretado; um rascunho, ou um conteúdo cujo ancestral é um rascunho, não aparece na \en{sidebar}, na barra superior nem por URL direta (404); o rodapé exibe apenas os ícones configurados; a página tem pontuação de acessibilidade e de desempenho conforme \req{RNF02} e \req{RNF05}.
+
+\vitrinecodigo{src/components/markdown/MarkdownRenderer.js}{VJS}{Componente de renderização de Markdown com matemática e código}
+
+\vitrinecodigo{src/components/layout/Sidebar.js}{VJS}{Componente da \en{sidebar} hierárquica}
+
+\vitrinefigura[tipo=tela, arquivo=tela-leitura-documento, largura=0.9,
+  descricao={Página de documento completa: barra superior com coleções raiz, sidebar com três níveis (coleção, subcoleção, documentos) e item ativo destacado, conteúdo renderizado e rodapé. A página inicial (D-16) pode ser registrada em captura adicional opcional, tela-home.},
+  ref={Fig. 3 do relatório de IC (instância FromCaio).}]
+  {Página de leitura de um documento}{fig:tela-leitura-documento}
+
+\vitrinefigura[tipo=tela, arquivo=tela-leitura-matematica, largura=0.85,
+  descricao={Trecho de documento com fórmula em linha e em bloco renderizadas pelo KaTeX (por exemplo, uma integral e um somatório), ao lado do texto LaTeX-fonte.}]
+  {Fórmulas \LaTeX{} renderizadas no conteúdo}{fig:tela-matematica}
+
+\vitrinefigura[tipo=tela, arquivo=tela-leitura-codigo, largura=0.85,
+  descricao={Trecho de documento com bloco de código realçado (JavaScript e Python) e uma tabela GFM.}]
+  {Blocos de código com realce e tabelas}{fig:tela-codigo}
+
+\vitrinefigura[tipo=tela, arquivo=tela-responsiva-mobile, largura=0.45,
+  descricao={Duas capturas lado a lado em largura de 375 px: página de leitura com sidebar recolhida e com sidebar aberta.}]
+  {Layout responsivo em tela pequena}{fig:tela-mobile}
+
+\textbf{Composição final da leitura pública.} O \texttt{SpaceLayout} reúne a barra superior (\texttt{Navbar}, com o logotipo e/ou o nome e as coleções raiz como navegação, em uma faixa rolável na horizontal; RF13), a \texttt{Sidebar} (a árvore publicada do dono, recolhível em telas estreitas e navegável por teclado, com o item ativo marcado; RF12), o \texttt{DocumentView} (o documento renderizado pelo mesmo \texttt{MarkdownRenderer} do editor) e o \texttt{Footer} (os ícones do dono, RF24); o portal \texttt{/} usa o \texttt{PortalHome} (a página inicial do sistema e o diretório de espaços, com avatar, nome e \en{handle}). \emph{Coleções e página inicial (D-16, por espaço):} a página \texttt{/[handle]} é o \texttt{SpaceHome}, e abrir uma coleção redireciona ao primeiro documento descendente publicado (RN14); o que a RN15 oculta, o que não é de um \en{handle} ativo e o que não tem forma de \en{handle} ou \en{slug} respondem o mesmo 404. As páginas são estáticas com ISR e as leituras vêm das funções de \arq{db.js}, sem passar pela API (Seção~\ref{sec:arq-isr}). \emph{Acessibilidade da leitura pública:} \emph{link} de salto ao conteúdo, \emph{landmarks}, contraste verificado por modo e a varredura do axe nos dois modos e nas duas larguras (320 e 1280~px), sem violação (Seção~\ref{sec:testes-nf}).
+
+\section{M09 --- Editor de Conteúdo}\label{sec:impl-editor}
+
+\noindent\statusmodulo{implementado}\quad Requisitos: \req{RF08}, \req{RF09}, \req{RF15}, \req{RF16}, \req{RF26}.
+
+\textbf{Tarefas.} Implementar o editor em painel dividido --- edição e pré-visualização com o mesmo \arq{MarkdownRenderer} da página pública --- com barra de ferramentas (negrito, itálico, tachado, títulos, links, imagens, código, citação, listas, tabela e fórmula); rascunho local por conteúdo (``Salvar localmente''), com restauração ao reabrir; envio da versão (``Enviar nova versão'') à API, entendido como a substituição do conteúdo vigente, sem histórico de versões (\decisao{D-15}); e exibição do estado de publicação, com alternância, no próprio editor (RF26).
+
+\textbf{Critérios de aceite.} A pré-visualização é idêntica à renderização pública; o rascunho local sobrevive ao recarregamento da página; o envio exibe confirmação e trata erros da API (401, 403, 409, 413, 422, inclusive \texttt{QUOTA\_EXCEEDED}, e 429); o estado \texttt{DRAFT} aparece em destaque no editor; os botões da barra de ferramentas têm rótulos acessíveis.
+
+\vitrinecodigo[linerange={99-104,307-358}, consecutivenumbers=false, label={lst:editor-envio}]{src/components/editor/Editor.js}{VJS}{Trecho do \texttt{Editor}: o envio e o que se guarda em cada falha (arquivo do repositório)}
+
+\vitrinefigura[tipo=tela, arquivo=tela-editor-markdown, largura=0.9,
+  descricao={Editor em painel dividido: Markdown com fórmulas à esquerda, pré-visualização à direita, barra de ferramentas e botões Salvar localmente e Enviar nova versão.},
+  ref={Fig. 6 do relatório de IC.}]
+  {Editor de Markdown com pré-visualização}{fig:tela-editor}
+
+\textbf{Implementação.} \arq{src/components/editor/} traz o \arq{Editor} (título, endereço (\en{slug}) sugerido a partir do título, estado de publicação e texto em Markdown com fórmulas, em painel dividido, com as abas \emph{Editar} e \emph{Pré-visualizar} abaixo de 768~px), a \arq{Toolbar} (botões com rótulo acessível; a barra é uma única parada do Tab, e as setas, Home e End movem o foco entre os botões; atalhos Ctrl+B, Ctrl+I, Ctrl+K e Ctrl+S), o \arq{Preview} (o \emph{mesmo} \arq{MarkdownRenderer} da leitura pública, carregado sob demanda e com \texttt{useDeferredValue}) e o \arq{ContentEditor}, que liga o editor à API: \texttt{POST /api/contents} em um conteúdo novo e \texttt{PATCH /api/contents/:id} em um existente. As páginas \arq{/admin/conteudo/novo} e \arq{/admin/conteudo/[id]} conferem a sessão e o dono antes de renderizar e entregam ao editor só dados simples (\texttt{userId}, \texttt{contentId}, \texttt{parentId}, \texttt{initialValue}, \texttt{version} e \texttt{editPath}). O formulário usa o \texttt{react-hook-form} com os esquemas do servidor (\arq{src/lib/validators.js}, módulo puro), por um resolvedor próprio de poucas linhas no lugar do \texttt{@hookform/resolvers}; a validação do servidor continua a autoridade (\req{RF21}). O link ``Ver página pública'' leva à página do documento quando ele está publicado.
+
+\textbf{Rascunho local.} Fica no \texttt{localStorage}, na chave \texttt{vitrine:rascunho:\{usuário\}:\{conteúdo\}} (\texttt{novo} em um conteúdo ainda não criado), como um JSON com os valores do formulário, a data da gravação e a versão do servidor em que se baseou (nula em conteúdo novo). Ao abrir o editor: sem rascunho, vale o servidor; com um rascunho da mesma versão, ele é restaurado; com um de versão anterior, o editor não o restaura sozinho: avisa e deixa o autor escolher entre restaurar e descartar, e bloqueia o salvamento local e o envio até a escolha, para que nenhum dos dois textos se perca. O rascunho é gravado quando o autor pede (botão ou Ctrl+S), quando o envio falha (sessão expirada, rede, erro do servidor, conteúdo excluído, 403, cota ou 429) e quando o autor sai da página pela navegação do aplicativo com texto não enviado nem salvo; o aviso do navegador cobre fechar e recarregar. É apagado ao enviar a nova versão, ao ser descartado e, para todos os usuários do navegador, ao sair da sessão: o botão \emph{Sair} limpa os rascunhos e suspende a gravação automática. Se o navegador recusa o armazenamento (janela privada, dados bloqueados ou cheio), o editor segue sem rascunho e avisa.
+
+\textbf{Tratamento de erros da API.} 401 (sessão expirada: guarda o texto e oferece abrir o login em outra aba), 409 com \arq{SLUG_CONFLICT} (endereço em uso: mostra a sugestão do servidor), 409 com \arq{VERSION_CONFLICT} (outra aba ou outra pessoa gravou antes: mostra os dois textos lado a lado e deixa o autor escolher qual enviar; RN18), 422 (um erro por campo, junto do campo; com \arq{CONTENT_TOO_COMPLEX}, a mensagem do orçamento de renderização), 503 \arq{BUSY} e, ainda, 403, 422 com \texttt{QUOTA\_EXCEEDED}, 413 e 429 (mostra o motivo e guarda o texto).
+
+\textbf{CSP.} O Zod 4 sonda \texttt{new Function("")} ao criar o primeiro esquema de objeto, e a CSP, sem \texttt{'unsafe-eval'}, registra isso como violação. O módulo \arq{zod-config.js} chama \texttt{z.config(\{ jitless: true \})}, e o \arq{schema.js} o importa antes do \arq{validators.js}. A violação só aparece no \en{build} de produção, onde a CSP existe; quem importar o \arq{validators.js} em outro código de navegador deve fazer o mesmo.
+
+\textbf{Verificação.} Os testes de interação usam jsdom e Testing Library, e os de ponta a ponta exercitam o editor sobre o \en{build} de produção: o console sem violações de CSP, fórmulas em linha e em bloco, código em várias linguagens, ataques de HTML e de link inertes, criar e atualizar sem duplicar, 409 com sugestão, 422 de \en{slug} reservado, 401 com o texto preservado e restaurado depois do novo login, Sair e 320, 768 e 1280~px sem rolagem horizontal. Como controle negativo, uma imagem \texttt{http:} é bloqueada pela CSP e o editor avisa.
+
+\textbf{Limitações conhecidas.} (i) O \arq{Editor} edita só \emph{documentos}; título, \en{slug} e ordem de coleções e a mudança de pai ficam na árvore do painel (M10). (ii) O envio substitui o conteúdo (\decisao{D-15}), sem histórico de versões; a edição concorrente é detectada pela versão (RN18), mas não mesclada. (iii) A gravação local não é automática a cada tecla (só pelo botão, por Ctrl+S, na falha do envio e na saída da página); um fechamento brusco do navegador perde o que veio depois da última gravação. (iv) Uma imagem \texttt{http:} é bloqueada pela CSP; o editor avisa, mas não a corrige nem impede o envio. (v) A pré-visualização de um documento muito denso em fórmulas tem custo perceptível no navegador, mitigado por um orçamento próprio (Seção~\ref{sec:arq-custo-entrada}).
+
+\section{M10 --- Painel de Gestão da Árvore}\label{sec:impl-painel}
+
+\noindent\statusmodulo{implementado}\quad Requisitos: \req{RF03}, \req{RF06}, \req{RF07}, \req{RF26}.
+
+\textbf{Ampliado pelo M20.} Com vários usuários (\adr{ADR-023}), o painel mostra a árvore do \emph{próprio} usuário, e o administrador acessa a de outro usuário apenas para moderar (RF34). As tarefas e os critérios abaixo valem para a árvore do dono; o que muda (dono, motivo obrigatório, 403) está na Seção~\ref{sec:impl-multiusuario}.
+
+\textbf{Casca do painel.} Em \arq{src/components/admin/}: o \texttt{AdminShell} (atalho ``Pular para o conteúdo'', barra superior, navegação e área principal), o \texttt{AdminHeader} (nome do site, sino de notificações, nome do usuário, botão de modo de cor e ``Sair'') e o \texttt{AdminSidebar} (item ativo pela rota; recolhível abaixo de 768~px e barra lateral fixa a partir dessa largura; os itens dependem do papel). Cada página do painel repete \texttt{requireSession} e devolve só o conteúdo, pois o elemento \texttt{<main>} é da casca.
+
+\textbf{Tarefas.} Implementar a visão geral do painel, a árvore de conteúdos com ações por nó (criar documento ou coleção, editar, mover, reordenar, alternar o estado de publicação, excluir com confirmação), com indicação visível do estado de cada nó, e os formulários de criação e edição de metadados (inclusive o estado de publicação), integrados às rotas da Tabela~\ref{tab:api}.
+
+\textbf{Critérios de aceite.} Criação, edição, mudança de estado e exclusão refletem-se na \en{sidebar} pública (a requisição imediatamente seguinte à escrita pode, por milissegundos, ainda trazer a versão anterior, e a partir da seguinte vale a nova; RN15); o estado padrão na criação é \texttt{PUBLISHED}, com a opção de criar já como rascunho (RN16); movimentos inválidos (ciclo, pai que não é coleção) são rejeitados com mensagem clara; a exclusão de coleção com descendentes exige confirmação que informe a quantidade de itens afetados.
+
+\vitrinefigura[tipo=tela, arquivo=tela-admin-arvore-conteudo, largura=0.9,
+  descricao={Painel com a árvore de conteúdos de um usuário fictício: a contagem de conteúdos e a cota, as coleções com os documentos aninhados, o estado de cada item por ícone e nome e as ações por item (subir, descer, despublicar ou publicar, mover, subcoleção, documento e excluir).},
+  ref={Fig. 4 do relatório de IC.}]
+  {Painel de gestão da árvore de conteúdos}{fig:tela-arvore}
+
+\vitrinefigura[tipo=tela, arquivo=tela-admin-novo-conteudo, largura=0.8,
+  descricao={Formulário de criação de conteúdo: título, \en{slug} sugerido a partir do título, estado de publicação e o editor Markdown com a barra de ferramentas e a pré-visualização ao lado. O tipo e a coleção pai vêm do botão usado na árvore (\texttt{?pai=}), e não de campos do formulário.}]
+  {Formulário de criação de conteúdo}{fig:tela-novo}
+
+\vitrinefigura[tipo=tela, arquivo=tela-admin-estado-publicacao, largura=0.85,
+  descricao={Painel com a árvore de conteúdos mostrando o estado de cada nó: um documento em rascunho (DRAFT) com selo de destaque, um documento publicado (PUBLISHED) e o controle de alternância do estado.}]
+  {Estado de publicação na árvore do painel}{fig:tela-estado-publicacao}
+
+\textbf{Implementação.} A \texttt{ContentTree} (com o modelo puro \arq{content-tree-model.js} e o cliente da API \arq{content-tree-client.js}), montada em \arq{/admin/conteudo}, lista a árvore \emph{do dono} com o estado de cada nó e as ações por nó: nova coleção, novo documento, editar, renomear, alternar o estado (publicar e despublicar), mover para outra coleção, subir e descer e excluir; acima de 120 nós, só o primeiro nível vem aberto. A visão geral (\texttt{AdminOverview}, com os números do usuário, a cota, as notificações não lidas e o endereço do espaço) e o perfil (\texttt{ProfileForm}) completam o painel. \emph{Reordenar:} \textbf{não há arrastar e soltar}; a solução foi o par de ações \emph{Subir} e \emph{Descer} (com a posição no nome acessível, ``posição 2 de 5''), otimistas: a árvore troca na hora e volta ao estado do servidor se a API recusar; a mudança de pai é um diálogo ``Mover para outra coleção'', que só oferece destinos válidos (sem ciclo; RN06). \emph{Excluir:} o \texttt{ConfirmDialog} informa a quantidade de itens afetados quando a coleção tem descendentes (RN07). \emph{Estados de erro:} 409 de \en{slug} duplicado e de versão desatualizada, 422 de pai inválido e de ciclo, 403 de quem não é o dono e 429, todos com mensagem em português e foco devolvido ao controle de origem. \emph{Moderação:} o administrador vê a árvore de outro usuário em \arq{/admin/usuarios/[id]/conteudo}, e despublicar, editar ou excluir o conteúdo alheio abre o \texttt{ModerationDialog}, com o motivo obrigatório (M20).
+
+\section{M11 --- Personalização Visual}\label{sec:impl-personalizacao}
+
+\noindent\statusmodulo{implementado}\quad Requisitos: \req{RF04}, \req{RF18}, \req{RF19}, \req{RF24}.
+
+\textbf{Ampliado pelo M18.} A aparência passou a ser \emph{por proprietário}, com duas paletas e o modo escuro (\adr{ADR-025}), e a paleta padrão clara mudou (\adr{ADR-031}). A base da primeira versão (os tokens, as funções de contraste e o aviso no \texttt{PUT}) permaneceu; o logotipo, o \en{favicon} e o rodapé foram refeitos no incremento de imagens, rodapé e navegação (Seção~\ref{sec:impl-epico-v1}).
+
+\textbf{Base visual.} O \arq{globals.css} define os tokens de tema (Código~\ref{lst:tema-css}), e o módulo \arq{src/lib/theme.js} traz \texttt{contrastRatio}, \texttt{contrastWarnings} e \texttt{readableTextOn} (Seção~\ref{sec:arq-contraste}), com testes em \arq{tests/ui/}. O critério ``alterar uma cor muda a aparência na próxima requisição, sem novo \en{build}'' foi verificado por HTTP e no navegador sobre o \en{build} de produção (CT23).
+
+\textbf{Tarefas.} Implementar o formulário de identidade (nome, descrição, logotipo, \en{favicon}) e de paleta, com pré-visualização local e aviso de contraste; a rota \texttt{PUT /api/configuration}; a aplicação do tema sem consultar o banco no \en{layout} raiz; os tokens do Código~\ref{lst:tema-css}; o tratamento, pelo formulário, de um \texttt{500} no \texttt{PUT}, reconsultando a configuração com o \texttt{GET}, pois a gravação pode ter ocorrido (Seção~\ref{sec:arq-contraste}); e o armazenamento de logotipo e \en{favicon} (\decisao{D-10}; depois, \adr{ADR-034}).
+
+\textbf{Critérios de aceite.} Alterar uma cor no painel muda a aparência de todas as páginas na próxima requisição, sem novo \en{build}; valores inválidos (cor fora de \texttt{\#RRGGBB}, link de rodapé que não seja \texttt{https} ou \texttt{mailto}) são recusados; o aviso de contraste aparece para combinações abaixo de 4,5:1; nome e logotipo aparecem na barra superior e nos metadados; incluir ou remover um link do rodapé inclui ou remove o ícone correspondente nas páginas do dono.
+
+\vitrinecodigo[linerange={65-121}]{src/lib/theme.js}{VJS}{Cálculo de contraste do tema: contrastRatio, contrastWarnings e readableTextOn}
+
+\vitrinefigura[tipo=tela, arquivo=tela-admin-configuracoes, largura=0.85,
+  descricao={Tela de configurações: identidade (nome, descrição, logotipo, favicon) e paleta (seletores de cor e campos hexadecimais) com pré-visualização e aviso de contraste.},
+  ref={Fig. 5 do relatório de IC.}]
+  {Configuração da identidade e da paleta de cores}{fig:tela-configuracoes}
+
+\vitrinefigura[tipo=tela, arquivo=tela-rodape-redes-sociais, largura=0.9,
+  descricao={Duas capturas: a seção de links sociais da tela de configurações, com os seis campos (alguns vazios), e o rodapé público exibindo apenas os ícones das redes preenchidas.},
+  ref={Fig. 3 a 5 do relatório de IC (rodapé).}]
+  {Links sociais configuráveis e rodapé}{fig:tela-rodape}
+
+\vitrinefigura[tipo=tela, arquivo=tela-tema-antes-depois, largura=0.95,
+  descricao={Duas capturas lado a lado da mesma página antes e depois de alterar a paleta, comprovando o efeito sem novo build.}]
+  {Efeito da personalização sobre uma mesma página}{fig:tela-antes-depois}
+
+\textbf{Implementação.} \emph{O formulário de aparência:} o \texttt{ColorField}, o \texttt{SiteAppearanceForm} (compartilhado), o \texttt{AppearanceForm} e o \texttt{SiteIdentityForm}, montados em \arq{/admin/aparencia}; cada cor aceita o seletor e o código hexadecimal, a pré-visualização usa variáveis CSS locais e o aviso de contraste (4,5:1 e 3:1, por modo) aparece no salvamento e vira a notificação \texttt{CONTRAST}. A tela do administrador escolhe entre editar o sistema e a própria página (\texttt{?alvo=}), e cada usuário pode anular a paleta de um modo para herdar a do sistema (\adr{ADR-038}). \emph{A aplicação do tema:} o \en{layout} raiz é estático e não consulta o banco (\adr{ADR-021}); o tema do portal, do espaço, do \texttt{/login} e do painel vem de um envoltório \texttt{.vitrine-tema} em cada \en{layout} de grupo, e o portal tem \texttt{revalidate} de 60~s. \emph{O modo escuro:} por \en{cookie} lido só pelo \emph{script} do \texttt{<head>}, com o botão de dois estados e o par de ícones escolhido pelo administrador (\adr{ADR-036}). \emph{O rodapé:} substituiu os links sociais fixos por ícones escolhidos por cada dono, até 8 por dono e um por ícone (\adr{ADR-035}). O mapeamento das cores e o tratamento do modo escuro constam na Seção~\ref{sec:arq-tema}.
+
+\section{M15 a M20 --- Multiusuário e Espaços}\label{sec:impl-multiusuario}
+
+\noindent\statusmodulo{implementado}\quad Requisitos: \req{RF27} a \req{RF34}, além dos que cada módulo amplia. Decisões: \adr{ADR-023} a \adr{ADR-031}.
+
+\textbf{Contexto.} Os seis módulos nasceram da ampliação de escopo que levou o sistema de um único administrador a vários autores (\adr{ADR-023} a \adr{ADR-027}) e das decisões técnicas que a acompanharam (\adr{ADR-028} a \adr{ADR-031}). Eles ampliam os módulos M07 (leitura pública, agora por espaço, M17), M10 (painel da árvore, agora por dono, M20) e M11 (personalização, agora por proprietário e com modo escuro, M18). Uma \textbf{trava de segurança} (\adr{ADR-023}) valeu até o fim do M16: nenhuma conta além da do administrador podia ser criada antes de a autorização por dono estar implementada e verificada.
+
+\textbf{Ordem e dependências.} M15 $\rightarrow$ M16 $\rightarrow$ M17 $\rightarrow$ M18, M19 e M20. O M18 depende do M15 e da \adr{ADR-025}; o M19, do M15 e do M16; o M20, do M16, do M17 e do M19 (a moderação notifica). Os módulos foram implementados em \emph{sequência}: cada um partiu do anterior já verificado.
+
+\textbf{M15 --- Modelo de dados multiusuário e migração.} Implementa a \adr{ADR-028}: o esquema multiusuário e a migração \arq{20261004120000_multiusuario}, com quatro blocos manuais (normalização do dono por árvore antes da cópia; índice parcial da raiz \emph{por dono}, recriado; promoção do usuário mais antigo a \texttt{admin}, com o \texttt{handle} derivado do e-mail só se válido; atualização das cores só onde ainda valem o padrão antigo); o \arq{db.js} em WAL, com \texttt{synchronous=NORMAL}, \texttt{foreign\_keys=ON} e \texttt{busy\_timeout} reaplicados a cada conexão; conteúdo por dono (cotas em \emph{bytes} na transação, \texttt{OWNER\_MISMATCH}, \texttt{expectedVersion} e \texttt{VERSION\_CONFLICT}, \texttt{getPublicPaths}, transferência por \texttt{UPDATE} na raiz); usuários (\texttt{LAST\_ADMIN} na transação, \texttt{deleteUser} atômico, diretório do portal); aparência por dono e configuração do site com a paleta escura; e as notificações com a retenção da RN26. Módulos novos: \arq{src/lib/limits.js} e \texttt{collectPublicPaths} em \arq{content-tree.js}. A moderação é transacional: \texttt{updateContent} e \texttt{deleteContent} aceitam uma \texttt{notification}, gravada \emph{na mesma transação} da escrita; \texttt{getNotification(userId, id)} e o \texttt{cursor} de \texttt{listNotifications} são restritos ao dono. A migração foi aplicada em banco novo e sobre um banco legado populado com casos de borda, sem perda.
+
+\textbf{M16 --- Autorização por dono e contas.} Implementa a \adr{ADR-029}: \arq{src/lib/authz.js} (a matriz de 21 ações como tabela congelada, que nega por padrão) e o auxiliar \texttt{route(spec, handler)}, que toda rota da API usa e que aplica a ordem origem $\rightarrow$ sessão $\rightarrow$ senha provisória $\rightarrow$ taxa $\rightarrow$ recurso $\rightarrow$ autorização $\rightarrow$ corpo $\rightarrow$ cotas (uma rota sem ação conhecida, ou de escrita sem grupo de taxa, nem carrega); o \en{plugin} \texttt{admin} do better-auth com papéis personalizados e sem personificação, \texttt{handle} e \texttt{mustChangePassword} com \texttt{input: false}, \texttt{cookieCache} desligado e a suspensão tratada como sessão ausente (o login suspenso, com a senha certa, devolve 403 \arq{BANNED_USER} com o motivo); o \en{catch-all} de autenticação, que responde só às rotas usadas e devolve 404 às demais; as rotas \arq{/api/users} e \arq{/api/appearance} e a autorização por dono em conteúdo, configuração e aparência; a RN18, as cotas, os limites de taxa e o 413 antes de ler o corpo; \texttt{admin:create} com \texttt{role: "admin"}, \texttt{ADMIN\_HANDLE} e recuperação do acesso, e o comando \texttt{admin:reset-password}; e as mensagens do Zod em português pelo módulo \texttt{pt-BR} (o \arq{validators.js} para o navegador caiu de cerca de 355 para 104~KB).
+
+\textbf{M17 --- Espaços públicos e revalidação por espaço.} Implementa a \adr{ADR-024} e a \adr{ADR-030}; amplia o M07. \emph{Implementação:} o \en{layout} raiz único e estático (sem banco, sem \texttt{style} no \texttt{<html>}, com o \en{script} do modo no \texttt{<head>}) e os \en{layouts} do portal (grupo de rotas \texttt{(portal)}), do login e do painel, que aplicam a paleta do site no envoltório \texttt{.vitrine-tema}; \texttt{requireSession(\{ role?, path \})}; o \arq{revalidate.js} por caminhos literais, antes e depois da escrita: o evento estrutural invalida o \emph{espaço inteiro} do dono, e só o corpo invalida só a página; o \en{layout} do espaço (\arq{src/app/[handle]/layout.js}) e as páginas \arq{/[handle]} e \arq{/[handle]/[...slug]} (só conteúdo publicado, ISR, \texttt{generateStaticParams} sem dados no \en{build}; a coleção redireciona ao primeiro documento publicado na ordem da árvore, RN14, ou mostra o estado vazio); o portal (\texttt{PortalHome}: a página inicial do sistema e o diretório); o Proxy dos espaços (o primeiro segmento que não é \en{handle} ativo, ou fora da forma de \en{handle} ou de \en{slug}, é reescrito ao 404 dinâmico \arq{/_nao-encontrado}); \arq{/admin/senha}, para onde a senha provisória redireciona; e os componentes \texttt{SpaceLayout}, \texttt{Navbar}, \texttt{Sidebar}, \texttt{Footer}, \texttt{PortalDirectory}, \texttt{DocumentView}, \texttt{EmptyCollection} e \texttt{PasswordChangeForm}, com os auxiliares puros de \arq{space-paths.js}. \emph{Critérios de aceite:} o espaço de usuário suspenso, removido ou sem \en{handle} responde 404; editar um autor não invalida o \en{cache} de outro (medido pelo cabeçalho \texttt{x-nextjs-cache}); renomear ou mover revalida o caminho antigo e o novo; o \en{build} não consulta o banco; 200 URLs aleatórias não criam arquivos em \arq{.next/}; o editor responde 403 (ou 404) a quem não é o dono. Evidências: CT13, CT14, CT19, CT21, CT22, CT31, CT32 e CT43 a CT46.
+
+\textbf{M18 --- Aparência por proprietário e modo escuro.} Implementa a \adr{ADR-025} e a \adr{ADR-031}; amplia o M11. \emph{Implementação:} em \arq{globals.css}, os neutros escuros sob \texttt{.dark} (com o foco e o halo por modo), \texttt{color-scheme} por modo, as paletas padrão da \adr{ADR-031} e as regras do envoltório \texttt{.vitrine-tema} (\texttt{--vitrine-light-*} e \texttt{--vitrine-dark-*}); em \arq{theme.js}, \texttt{contrastWarnings(registro, modo)}, \texttt{textColorsOf}, \texttt{COLOR\_MODES} e \texttt{MODE\_BACKGROUND}; o \en{script} do modo (\arq{components/layout/color-mode-script.js}) e o \texttt{ColorModeToggle}; os formulários com duas paletas, pré-visualização \emph{inerte} nos dois modos, aviso de contraste por modo (local, adiado em 350~ms, e o do servidor depois de gravar), restauração de cada paleta aos padrões e \texttt{PUT} parcial só com o que mudou, com o rascunho preservado em qualquer erro. No servidor, \texttt{warnings} traz os dois modos, e cada modo com aviso gera a notificação \texttt{CONTRAST} do dono do registro, reaberta a cada salvamento e resolvida quando o modo atende. O modo ``automático'' da primeira proposta foi substituído pelo modo por \en{cookie}, de dois estados (\adr{ADR-036}, M22). \emph{Critérios de aceite:} o modo é aplicado antes da primeira pintura, sem piscar, e as páginas seguem estáticas; todos os pares de contraste da Tabela~\ref{tab:pares-contraste} passam nos dois modos com as paletas padrão; salvar a aparência do usuário revalida só o espaço dele; a verificação ocorre no \en{build} de produção, sob a CSP, sem violações. Evidências: CT23, CT24 e CT47 a CT49.
+
+\textbf{M19 --- Notificações internas.} Implementa a \adr{ADR-026}. \emph{Implementação:} a emissão por evento (contraste, moderação e conta), com deduplicação, reabertura e resolução (RN26); as rotas de listagem, contagem, leitura e dispensa, sempre restritas ao dono (RN19); a retenção da RN26 (só as de contraste são podadas, por idade; teto absoluto de 1000 por usuário; moderação e conta protegidas); o \texttt{NotificationBell} no cabeçalho do painel, com a contagem de não lidas lida no servidor e ausente com a senha provisória (RN21); e a página \arq{/admin/notificacoes}, que lê só as notificações do dono da sessão (\texttt{?userId=} não tem efeito), com a primeira página de 20 itens e \texttt{noindex}. O sino depois passou a abrir um painel suspenso com as notificações mais recentes (M22) e a aparecer também nas páginas públicas para quem está logado. \emph{Critérios de aceite:} um usuário nunca vê, marca nem dispensa a notificação de outro (403 ou 404 conforme a matriz); a mesma paleta ruim, salva duas vezes, gera uma só notificação; a paleta corrigida a resolve; a retenção remove na ordem da RN26 e protege a moderação e a conta. Evidências: CT50 e CT54.
+
+\textbf{M20 --- Painel por dono, usuários e moderação.} Implementa a \adr{ADR-027}; amplia o M10. \emph{Implementação:} a visão geral e a árvore do próprio usuário (Seção~\ref{sec:impl-painel}); o \texttt{ProfileForm} em \arq{/admin/perfil}; a \texttt{UserTable}, o \texttt{UserForm}, a \texttt{ProvisionalPassword} e o \texttt{ModerationDialog} (com o modelo puro \arq{user-model.js} e o cliente \arq{user-client.js}); a árvore e o editor em modo de moderação; e as páginas \arq{/admin/usuarios}, \arq{/admin/usuarios/[id]/conteudo} e \arq{/admin/usuarios/[id]/conteudo/[contentId]}, todas só do administrador (o usuário comum recebe 404). A lista de usuários usa cartões em todas as larguras, e não uma tabela, e a exclusão de uma conta junto com o conteúdo exige digitar o e-mail da conta. Para conter o custo de renderizar o texto de outra pessoa, o limite do corpo caiu para 64~KiB, e a gravação passou a medir o orçamento de renderização (\adr{ADR-033}): \arq{src/lib/render-budget.js} valida o texto com o mesmo \emph{pipeline} do \texttt{MarkdownRenderer} em um \texttt{worker\_threads} que é encerrado e recriado ao estourar 2~s, valida um texto por vez, com até três na fila e no máximo uma validação por usuário, e responde 503 \arq{BUSY} com \texttt{Retry-After} quando a fila está cheia; um texto que estoura o orçamento recebe 422 \arq{CONTENT_TOO_COMPLEX}, sem gravar. \emph{Critérios de aceite:} toda ação sobre outro usuário exige o motivo e gera notificação; a senha provisória aparece uma só vez; o último administrador não pode ser rebaixado, suspenso nem excluído; a exclusão com transferência é recusada por inteiro se houver conflito de \en{slug}; a interface nunca oferece ação que a matriz recusaria. Evidências: CT51 e CT52 e as capturas dos fluxos UC13 a UC15.
+
+\textbf{Síntese do bloco.} O M15 trouxe o esquema e as funções de dados por dono; o M16, a autorização, as contas e a aparência por usuário, que liberaram a trava de segurança da \adr{ADR-023}; o M17, as páginas públicas por espaço e a revalidação por caminhos literais; o M18, o modo escuro e a aparência por proprietário; o M19, as notificações, com a moderação e a notificação em uma só transação; e o M20, o painel por dono, as contas, a moderação e o orçamento de renderização. Evidências: os casos CT34 a CT55 do Capítulo~\ref{cap:testes} e a varredura de acessibilidade (Seção~\ref{sec:testes-nf}).
+
+\section{M21 a M26 --- Imagens, Rodapé, Navegação e Página Inicial}\label{sec:impl-epico-v1}
+
+\noindent\statusmodulo{implementado}\quad Requisitos: \req{RF24}, \req{RF31}, \req{RF32} e \req{RF35} a \req{RF44}. Decisões: \adr{ADR-034} a \adr{ADR-038} e \adr{ADR-040}.
+
+\textbf{Contexto.} Depois do bloco multiusuário, o uso do sistema apontou um conjunto de melhorias: o painel suspenso das notificações; o envio de logotipo e \en{favicon}; o rodapé por ícones; o modo claro e escuro por \en{cookie}; a navegação do site ao painel; a cor do sistema que o painel não adotava sem recarregar; o modo de cor no painel; o avatar; o título do diretório; a barra superior com logotipo e/ou nome; e a aparência em duas camadas (sistema e usuário). Esse incremento (I7) foi a última fase de funcionalidades da primeira versão pública, com o escopo fechado: as ideias novas foram registradas como trabalho futuro, como o limite pelo peso do DOM gerado (Seção~\ref{sec:arq-custo-entrada}) e o envio de imagens para o conteúdo com uma CSP sem \texttt{https:} (\adr{ADR-034}, item 11). A página inicial editável (M26) veio em seguida, como incremento próprio (I8).
+
+\textbf{Ordem e dependências.} M21 (dados) $\rightarrow$ M25 e M24 (servidor). O M22 é independente do esquema (contrato por \emph{props}); o M23 depende do contrato de API e do M22; o M25 depende do M21 e do M22; o M24 depende de M21, M22, M23 e M25. O M26 depende dos anteriores.
+
+\textbf{M21 --- Dados de imagens, rodapé e aparência herdável.} Implementa o que a Seção~\ref{sec:arq-dados-v1} especifica: as tabelas \texttt{images} e \texttt{footer\_links}, o avatar, os campos novos de \texttt{Configuration} e de \texttt{Appearance} (cores e nome anuláveis), a migração \arq{20261008120000_epico_v1_midia_rodape}, que converte os seis links sociais em linhas e descarta as URLs de logotipo e de \en{favicon}, as funções de imagem e de rodapé, \texttt{getAppearance} e \texttt{getEffectiveAppearance}, \texttt{removeAvatar} e o módulo \arq{src/lib/footer-icons.js}; a cópia de segurança e a restauração passaram a incluir as imagens. A migração foi aplicada em banco novo e sobre um banco legado populado com casos de borda, sem perda.
+
+\textbf{M22 --- Modo por \en{cookie}, navegação, painel de notificações, barra superior e seletor de alvo.} O sino é um botão de divulgação (\texttt{aria-expanded}, \texttt{aria-controls}, sem \texttt{aria-modal}) que abre um painel não modal com as 8 notificações mais recentes, fecha com \emph{Esc} (devolvendo o foco), com clique fora e com a saída do foco, e ocupa a largura da tela abaixo de 640~px (RF40). O \texttt{AdminLink} só consulta \texttt{GET /api/auth/get-session} se existir o \en{cookie}-marcador \texttt{vitrine-logado=1} (de sessão do navegador, escrito pelo \texttt{LoginForm} e apagado ao sair ou quando a sessão vem vazia; RF39, RN34), e o \texttt{prefetch} dos links da marca e do \texttt{AdminLink} está desligado. O \texttt{ColorModeToggle} tem dois estados e grava \texttt{vitrine-modo} (um ano, \texttt{SameSite=Lax}, \texttt{Secure} sob HTTPS, sem \texttt{HttpOnly}); o \emph{script} do \texttt{<head>} é o único leitor, e a primeira visita é clara (RF32, RN32). Completam o módulo a barra superior (\texttt{SiteBrand}, \texttt{DefaultLogo}; RF37, RN31), o título do diretório e o par de ícones do modo (RF38), a herança da paleta e do nome no \texttt{AppearanceForm} (\texttt{null} = herda), o seletor \texttt{AppearanceTargetTabs} e a divisão da configuração em \texttt{SiteIdentityForm} e \texttt{PortalSettingsForm} (RF41, RN30). O painel que não adotava a cor nova do sistema foi corrigido com \texttt{router.refresh()} depois de salvar: o layout do painel persiste entre navegações, e a paleta só mudava com a recarga.
+
+\textbf{M23 --- Componentes de imagem e de rodapé.} \texttt{ImageUpload}, \texttt{Avatar} (imagem ou iniciais), \texttt{IconPicker}, \texttt{FooterLinksEditor} (até 8 links, um por ícone, validação local de \texttt{https} e \texttt{mailto} e aviso do e-mail público) e \texttt{Footer}, com os ícones de marca \emph{inline}; o avatar no \texttt{ProfileForm}, no \texttt{PortalDirectory} e na \texttt{UserTable}; e a remoção do avatar de outro usuário pelo \texttt{ModerationDialog}, com motivo. Os ícones de marca são gerados a partir do pacote \texttt{simple-icons} (\arq{generate-brand-icons.mjs}); LinkedIn e Lattes, ausentes do pacote, usam um glifo neutro, como \emph{site} e \emph{e-mail} (\adr{ADR-035}). A pré-visualização local do arquivo é um \texttt{data:} URL, nunca \texttt{blob:}, porque a CSP admite \texttt{data:} e não \texttt{blob:}; nada é guardado no navegador, e o \texttt{MarkdownRenderer} não mudou (\adr{ADR-034}, item 11).
+
+\textbf{M24 --- Imagens no servidor, rodapé e \en{favicon}.} O \texttt{sharp} (\arq{src/lib/media.js}) identifica o formato pelo \emph{conteúdo}, lê o limite de 25 megapixels do cabeçalho, confere o tipo declarado e grava a saída sem metadados: avatar de 256$\times$256 em WebP, logotipo de até 512~px em WebP com transparência e \en{favicon} de 64$\times$64 em PNG. O modo \texttt{multipart} do \texttt{route()} responde 413 antes de decodificar e 400 se o corpo não é \texttt{multipart}; há um processamento por usuário e dois no servidor (503 \arq{BUSY} com \texttt{Retry-After}) e o grupo de taxa \texttt{media} (10 por minuto). Entraram as rotas de envio e remoção do logotipo, do \en{favicon} e do avatar (erro \arq{INVALID_IMAGE}); \texttt{DELETE /api/users/:id/avatar} com motivo e aviso na mesma transação; \texttt{GET /media/:id}, imutável; \arq{/api/footer-links} e o equivalente do sistema; o \en{favicon} no \texttt{<head>} do portal, do \texttt{/login}, do painel e do espaço; e \texttt{media} como nome reservado. A CSP \emph{não mudou}: o \texttt{img-src} mantém o \texttt{https:} (\adr{ADR-034}, item 11). Em seguida, ajustes de desempenho trocaram o \arq{favicon.ico} de reserva, de 26~KiB, por um de 1,1~KiB e deixaram de pré-carregar a fonte monoespaçada, e o 503 \arq{BUSY} passou a ser registrado em uma linha informativa, sem a pilha.
+
+\textbf{M25 --- Aparência em duas camadas e seletor de alvo.} \texttt{getSpace} usa \texttt{getEffectiveAppearance}: a mescla da aparência do usuário sobre a do sistema é feita na geração do espaço, que segue estático com ISR, e o nome do espaço é o da aparência efetiva. O painel do usuário comum usa a aparência efetiva; o do administrador, o \texttt{/login} e o portal usam só a do sistema. \texttt{GET /api/appearance} devolve a aparência própria em \texttt{data}, com \texttt{effective} e \texttt{inherits} ao lado; \texttt{PUT /api/appearance} aceita \texttt{null} no nome e nas seis cores (422 para a paleta incompleta e para a barra superior sem logotipo nem nome); o aviso e a notificação de contraste valem só para a paleta que o dono definiu (\adr{ADR-038}, item 7); mudar o sistema revalida, por caminhos literais, o espaço inteiro de quem herda o que mudou, e mudar o par de ícones do modo revalida todos os espaços. \arq{/admin/aparencia} ganhou o seletor \texttt{?alvo=sistema|pagina} do administrador.
+
+\textbf{M26 --- Página inicial editável.} Implementa a \adr{ADR-040} (RF42 a RF44, RN35 a RN38, UC23 e UC24). \emph{Dados:} a migração \arq{20261012120000_pagina_inicial} (\texttt{homeBody}, \texttt{homeStatus} e \texttt{homeShowItems} em \texttt{Appearance}; \texttt{homeStatus} em \texttt{Configuration}; o texto do portal foi preservado), as funções \texttt{getHome}, \texttt{updateHome}, \texttt{unpublishHome} e \texttt{removeHome} (a notificação \texttt{HOME\_UNPUBLISHED} ou \texttt{HOME\_REMOVED} na mesma transação). \emph{Servidor:} \arq{/api/home}, \texttt{homeStatus} em \arq{/api/configuration} e a moderação em \arq{/api/users/:id/home}; a página \arq{/admin/pagina-inicial} com o seletor de alvo (o usuário comum recebe 404 em \texttt{?alvo=sistema}), o redirecionamento permanente (308) de \arq{/admin/configuracoes} e o menu para todos os papéis; a exibição no portal e no início do espaço (RN36), com ISR e a folha do KaTeX só quando há fórmula. \emph{Interface:} o \texttt{HomeEditor}, a linha fixa ``Página inicial'' e o botão ``Ver página pública'' nas árvores, o \texttt{SpaceHome} com o texto e a opção de listar os itens, e os textos das notificações novas.
+
+\textbf{Ajustes finais de interface.} Depois de testar a versão completa, foram feitos ajustes de aparência e de uso, todos em componentes e no \arq{globals.css}, sem API, esquema nem dependência nova: o rodapé empilhado e centralizado abaixo de 768~px, com o fundo do cabeçalho; o botão do modo de cor com fundo próprio; a barra superior como um só cabeçalho, separado do conteúdo por uma sombra; a faixa de coleções da barra superior com altura fixa e rolagem horizontal (setas, arrastar, roda do mouse e foco do teclado), com os links já no HTML do servidor; o botão do menu lateral do celular com a trilha da página; o link ``Ver página pública'' no editor; renomear coleções pela árvore; o sino nas páginas públicas para quem está logado; e a pré-visualização da aparência com a barra lateral e o rodapé.
+
+\textbf{Verificação do incremento.} Ao fim dos módulos, a verificação completa foi repetida sobre a versão final: a suíte do Vitest, os testes de ponta a ponta, a varredura de acessibilidade (com os estados novos: os painéis de imagem, o rodapé, o painel de notificações, a página inicial nos dois alvos e a árvore de moderação), o Lighthouse e a recriação do contêiner com o \texttt{sharp} na imagem Docker (CT29; Capítulo~\ref{cap:testes}, Seção~\ref{sec:testes-nf}). A pré-visualização \texttt{data:} e o \arq{/media} foram verificados no navegador sob a CSP de produção, sem violação.
+
+\section{M12 a M14 --- SEO, Implantação e Testes}\label{sec:impl-demais}
+
+\textbf{M12 --- SEO e metadados.} \statusmodulo{implementado}\ Gerar \texttt{title} e \texttt{description} por página a partir do conteúdo e da configuração, \arq{robots.txt} e mapa do site (\req{RF25}). Critério de aceite: metadados presentes no HTML pré-renderizado de cada documento. \emph{Implementação:} \arq{src/lib/seo.js} (\texttt{plainDescription}, \texttt{publicBaseUrl}), \texttt{generateMetadata} com canônico e \en{Open Graph} no documento, no início do espaço, no portal e no layout raiz (\texttt{metadataBase}), \arq{robots.js}, o mapa do site por espaço (\arq{/\{handle\}/sitemap.xml}) e o índice do portal (\arq{/sitemap.xml}). \emph{Problema encontrado e correção:} a primeira versão da função que extrai o texto puro do Markdown tinha expressões regulares de custo quadrático, e 256~KiB de \texttt{[} repetido bloqueavam o processo por cerca de dois minutos --- uma entrada que qualquer autor pode escrever. Na correção, só o começo do texto (4000 caracteres) é analisado, o bloco de código sai por varredura linear e todo quantificador tem teto (Seção~\ref{sec:arq-custo-entrada}); o pior caso caiu para 12~ms. Testes de custo com entradas hostis de 256~KiB (\arq{seo-cost.test.js}) e um teste de ponta a ponta com um documento de 262\,000 colchetes protegem a correção. A investigação mostrou que o \emph{renderizador} de Markdown tinha o mesmo tipo de problema, o que levou ao limite do corpo e ao orçamento de renderização (\adr{ADR-033}; M20). Evidências: CT25 e CT31.
+
+\textbf{M13 --- Implantação e operação.} \statusmodulo{implementado}\ O módulo entrega o \arq{Dockerfile} em dois estágios, o \en{script} de entrada \arq{scripts/docker-entrypoint.sh}, o \arq{docker-compose.yml} (um serviço, com a imagem publicada, volume \arq{./data} para o SQLite e porta publicada somente em \arq{127.0.0.1}), o \arq{.dockerignore} (\decisao{D-04}, \adr{ADR-011}) e os cabeçalhos de segurança com a CSP (\arq{security-headers.mjs} e \arq{next.config.mjs}; Seção~\ref{sec:arq-csp}, \adr{ADR-022}), com testes em \arq{tests/core/infra.test.js}. A imagem é construída e publicada no GitHub Container Registry (\texttt{ghcr.io/fromcaio/vitrine}) pelo fluxo do GitHub Actions \arq{.github/workflows/imagem-docker.yml}. A imagem segue os requisitos da Seção~\ref{sec:arq-implantacao}: ao iniciar, o \en{script} de entrada ajusta a posse de \arq{/data}, passa ao usuário sem privilégios \texttt{node} e, antes do servidor, aplica as migrações, roda o \en{seed} e cria o administrador quando as variáveis estão definidas; \arq{DATABASE_URL} é definida só no estágio de \en{build}, e nenhum segredo entra na imagem; o \en{build} não consulta o banco (Seção~\ref{sec:arq-tema-estatico}). Os arquivos estão reproduzidos na Seção~\ref{sec:impl-arquivos} do Apêndice~\ref{ap:implantacao} (Códigos~\ref{lst:dockerfile}, \ref{lst:compose} e~\ref{lst:dockerignore}). A cópia de segurança é feita por \texttt{npm run db:backup -- <diretório> [-{}-keep N]} (\arq{scripts/backup-db.js} e \arq{src/lib/backup.js}): \texttt{VACUUM INTO} sobre uma conexão somente leitura, destino pelo argumento ou por \arq{BACKUP_DIR}, nome com data e hora, sem sobrescrever, permissão \texttt{0600} e verificação da cópia (\texttt{integrity\_check}, \texttt{foreign\_key\_check}, tabelas e migrações iguais às da origem; a cópia ruim é apagada e o comando termina com código 1).
+
+\textbf{Escolhas da imagem.} (i) Node.js 24 (\texttt{node:24-bookworm-slim}), a mesma versão do desenvolvimento, na qual a aplicação, a CLI do Prisma e o \arq{better-sqlite3} funcionaram; (ii) \texttt{openssl} nos dois estágios, pois a imagem \texttt{slim} não traz a biblioteca de que o motor de migrações do Prisma precisa; (iii) \texttt{-{}-chown} na cópia, no lugar de \texttt{chown -R}, e \arq{/app} também entregue ao usuário \texttt{node}; (iv) partida por \texttt{node\_modules/.bin/next start}, sem o npm, e \texttt{init: true} no \en{compose}; (v) CSP \emph{sem} \en{nonce}, para preservar as páginas estáticas com ISR (\adr{ADR-022}).
+
+\textbf{Verificação e critério de aceite.} O critério de aceite é que uma instalação limpa em uma VPS com Docker, seguindo apenas o Apêndice~\ref{ap:implantacao}, produza um sistema funcional, com administrador criado, e que o banco persista após recriar o contêiner (CT29). Foi cumprido localmente, com Docker, e em uma VPS Linux com HTTPS, atrás de um \en{proxy} reverso: a sessão, a configuração e o banco permanecem após \texttt{docker compose down} e \texttt{up -d}. Os cabeçalhos foram conferidos por HTTP e a CSP, em um navegador (Capítulo~\ref{cap:testes}).
+
+\textbf{O que a verificação mediu e a especificação não previa.} A imagem tem cerca de 2,2~GB e a construção local exige cerca de 6~GB livres, por causa do \en{cache}; a recriação do contêiner devolve a página inicial e a 404 ao tema padrão até a primeira revalidação, comportamento esperado (Seção~\ref{sec:arq-tema-estatico}); e o formulário de login depende da hidratação da página, o que a CSP preserva.
+
+\textbf{M14 --- Testes automatizados.} \statusmodulo{implementado}\ O Vitest foi adotado (\decisao{D-12}, \adr{ADR-017}), com um banco SQLite temporário em cada execução (Seção~\ref{sec:testes-banco}). \textbf{Contagem final}, sobre a versão final do código: \textbf{4353 testes do Vitest aprovados}, mais 40 ignorados (medições que só rodam com \texttt{MEDICAO=1}); \textbf{133 testes de ponta a ponta} com o Playwright (\texttt{npm run test:e2e}), sobre o \en{build} de produção e com a guarda de CSP; e \textbf{58 testes de acessibilidade} com o axe-core (\texttt{npm run test:a11y}: 228 varreduras e nenhuma violação; Seção~\ref{sec:testes-nf}). Os casos de teste do Capítulo~\ref{cap:testes} estão cobertos por teste automatizado, com exceção dos que exigem um ambiente externo, como a instalação na VPS (CT29), verificada à parte. Um teste que exercita código que apaga diretórios nunca recebe o \texttt{os.tmpdir()} real: usa \arq{tests/core/tmp-sandbox.js}, que aponta \texttt{TEMP}, \texttt{TMP} e \texttt{TMPDIR} para uma pasta descartável, também nos processos filhos; e o teste de \texttt{version} não depende do relógio (\texttt{aged()}).
+
+\vitrinecodigo{.env.example}{VSh}{Variáveis de ambiente necessárias (sem valores)}
+
+\vitrinecodigo{security-headers.mjs}{VJS}{Cabeçalhos de segurança e CSP (ADR-022)}
+
+\vitrinecodigo{next.config.mjs}{VJS}{Configuração do Next.js: cabeçalhos de segurança em todas as rotas}
+
+\section{Lições da Implementação}\label{sec:impl-licoes}
+
+Esta seção consolida, ao fim da implementação, o que foi difícil, o que mudou em relação ao projeto do Capítulo~\ref{cap:arquitetura} e o que o processo ensinou. Os fatos vêm dos capítulos 5, 7 e 8 e do histórico do repositório.
+
+\textbf{Dificuldades técnicas.}
+\begin{itemize}
+  \item \textbf{Versões novas das ferramentas.} O Next.js 16 (o \texttt{middleware} agora é \texttt{proxy}; \texttt{params} assíncronos) e o Prisma 7 (\arq{prisma.config.ts}, \en{driver adapter}, cliente gerado em \arq{src/generated/prisma}, fora do controle de versão) mudaram em relação às versões anteriores; a documentação instalada foi lida antes de codificar, e a atualização do \texttt{next} para a 16.4.0 mostrou que até uma versão de correção pode mudar o comportamento do \texttt{next dev}.
+  \item \textbf{Página estática e dados dinâmicos.} Para o portal e os espaços serem estáticos com ISR, o \en{layout} raiz não pode consultar o banco, e o \texttt{next build} não pode abri-lo (\adr{ADR-021}); o tema, o modo e a navegação do painel foram desenhados em volta dessa restrição (envoltório \texttt{.vitrine-tema} por grupo de rotas, modo por \en{cookie} lido só pelo \emph{script} do \texttt{<head>}, \texttt{AdminLink} decidido no cliente). A invalidação por \texttt{revalidatePath(..., 'layout')} regenerava as páginas de todos os donos, e a solução foi a revalidação por caminhos literais, por espaço (\adr{ADR-030}).
+  \item \textbf{CSP sem \en{nonce}.} Manter o ISR exigiu uma política sem \en{nonce} (\adr{ADR-022}), verificada no navegador sobre o \en{build} de produção; o \arq{zod} 4 viola a CSP no navegador por uma sonda com \texttt{new Function}, e o contorno foi \texttt{z.config(\{ jitless: true \})} antes dos esquemas.
+  \item \textbf{Custo de renderizar o texto de outra pessoa.} Um Markdown hostil ou muito denso em fórmulas custa segundos no único processo do servidor; o limite do corpo caiu para 64~KiB e a gravação passou a medir o orçamento de renderização em um \texttt{worker\_threads} (\adr{ADR-033}). O custo no navegador de um documento denso em fórmulas ficou como limitação conhecida.
+  \item \textbf{``Cache velho'' que não era o cache.} A leitura antiga depois de uma escrita era o limite de escritas (429, RN25), e não a revalidação; a verificação passou a conferir o status da escrita. Resta uma janela real, de milissegundos, que a RN15 passou a declarar (Seção~\ref{sec:arq-isr}).
+  \item \textbf{Imagens em um banco de arquivo.} Armazenar o logotipo, o \emph{favicon} e o avatar como \en{BLOB} do SQLite, reencodados com o \texttt{sharp} (sem SVG, sem EXIF), exigiu limites de tamanho, de pixels, de taxa e de concorrência (\adr{ADR-034}) e a repetição do CT29 na imagem Docker.
+  \item \textbf{Desempenho medido de dois jeitos.} O LCP com rede e CPU estranguladas de verdade ficou em cerca de 1~s, e o do Lighthouse simulado, entre 1,7 e 2,7~s; o \emph{favicon} de 26~KiB e a fonte monoespaçada pré-carregada pesavam; o requisito passou a ter dois critérios (\adr{ADR-039}).
+  \item \textbf{Dependências com alertas.} O \texttt{npm audit} acusou alertas no Prisma 7, no \arq{braces}, no \texttt{next} e no \arq{katex}; cada um foi avaliado e aceito ou corrigido sem \texttt{-{}-force} (\adr{ADR-019}, \adr{ADR-032}, Seção~\ref{sec:arq-npm-audit}).
+  \item \textbf{Ambiente.} O desenvolvimento foi feito no Windows, e a execução em Linux (com o \texttt{sharp} nativo) foi conferida no WSL e na imagem Docker; o Vitest foi limitado a 4 processos, e a construção, os testes de ponta a ponta e a imagem Docker passaram a rodar um de cada vez, para não esgotar a memória da máquina.
+\end{itemize}
+
+\textbf{Decisões que mudaram em relação ao projeto do Capítulo~\ref{cap:arquitetura}.} O sistema de um só administrador virou multiusuário, com um espaço público por usuário, aparência por proprietário, notificações e moderação (\adr{ADR-023} a \adr{ADR-032}); o logotipo e os \emph{favicons} por URL externa viraram imagens do próprio sistema, e os links sociais fixos viraram o rodapé por ícones (\adr{ADR-034}, \adr{ADR-035}); o modo ``automático'' saiu, e o modo passou a ser por \en{cookie} (\adr{ADR-036}); a aparência passou a ser em duas camadas, com herança (\adr{ADR-038}); o limite do corpo e o orçamento de renderização foram acrescentados (\adr{ADR-033}); o RNF02 ganhou dois critérios (\adr{ADR-039}); e a página inicial passou a ser editável por cada usuário (\adr{ADR-040}). A reordenação da árvore ficou em ações de subir e descer, sem arrastar e soltar.
+
+\textbf{Desvios entre o planejado e o realizado.} A primeira versão do SEO precisou ser refeita por causa do custo quadrático das expressões regulares; o incremento de imagens, rodapé e navegação, decidido depois do multiusuário, foi a última fase de funcionalidades, com o escopo fechado; o limite pelo peso do DOM, a atualização do KaTeX e a CSP sem \texttt{https:} ficaram como trabalho futuro (Capítulo~\ref{cap:resultados}).
+
+\textbf{Lições do processo.} (i) Documentar antes de codificar funcionou como contrato: cada módulo partiu do requisito, do contrato e do critério de aceite registrados, e as divergências encontradas viraram ADR, e não ``correções silenciosas''. (ii) Manter a documentação no mesmo repositório que o código, em \LaTeX{} e com os trechos de código lidos do próprio repositório, impediu que ela ficasse para trás nas mudanças de escopo, em especial na passagem a vários autores. (iii) Testes escritos a cada incremento, inclusive com entradas hostis e com a medição do custo, acharam problemas que a revisão do código não achava, como o custo quadrático do SEO e o efeito do limite de escritas sobre a ``latência do cache''. (iv) Verificar sobre o \en{build} de produção, e não só no servidor de desenvolvimento, foi essencial para a CSP e para o ISR. (v) Medir de dois jeitos e declarar a divergência, em vez de escolher o número mais favorável, tornou o resultado defensável. (vi) As ferramentas de IA (Seção~\ref{sec:ia-autoria}) ajudaram na escrita dos testes e na revisão do código e da documentação, mas todo conteúdo gerado foi revisado pelo autor antes de entrar no repositório.
+
+\section{Síntese do Capítulo}
+
+O capítulo relata a implementação do Vitrine em vinte e seis módulos, agrupados nos incrementos da Tabela~\ref{tab:fases}, com os requisitos, os critérios de aceite e as evidências de cada um (Tabela~\ref{tab:modulos}). Todos estão implementados: a fundação de dados e autenticação (M01 a M03), a API, a revalidação e a leitura pública (M04 a M08), o editor e o painel (M09 e M10), a personalização, o SEO e a implantação (M11 a M13), o bloco multiusuário (M15 a M20), as imagens, o rodapé e a navegação (M21 a M25) e a página inicial editável (M26), com os testes automatizados (M14) acompanhando todos eles. O capítulo seguinte detalha a estratégia de verificação e os resultados dos testes.

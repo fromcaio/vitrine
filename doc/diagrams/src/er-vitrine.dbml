@@ -1,0 +1,286 @@
+// ////////////////////////////////////////////////////////
+// VITRINE - MODELO DE DADOS (DBML)
+// Figura: fig:er-vitrine (doc/tex/capitulos/cap5_arquitetura.tex, Apêndice A)
+//
+// Espelha prisma/schema.prisma (Prisma 7 + SQLite + better-auth).
+// REGRA: toda alteração em prisma/schema.prisma é acompanhada da atualização
+// deste arquivo e do Apêndice A (dicionário de dados).
+//
+// Base histórica: doc/ref/er.dbml (Relatório de IC: users, contents, configurations).
+// Diferenças: (1) tabelas de autenticação do better-auth (user, session, account,
+// verification) no lugar da tabela "users" genérica do Auth.js; (2) nomes de coluna
+// em camelCase, exatamente como os campos do Prisma (o relatório de IC usava snake_case).
+// Primeira versão (decisões iniciais):
+//   - D-15: enum ContentStatus (DRAFT | PUBLISHED, padrão PUBLISHED) em contents.status;
+//   - D-19: seis links sociais opcionais do rodapé em configurations (substituídos depois);
+//   - D-01: o nome oficial do projeto é "Vitrine".
+// MODELO MULTIUSUÁRIO (ADR-023 a ADR-028 e ADR-031; módulo M15):
+//   - user ganha role, banned, banReason, banExpires, handle e mustChangePassword;
+//   - session ganha impersonatedBy (plugin admin, sem uso);
+//   - contents: dono único por árvore (FK composta), índice parcial da raiz por dono;
+//   - configurations (o site) ganha a paleta noturna, homeBody e directoryEnabled;
+//   - tabelas novas: appearances (uma por usuário) e notifications;
+//   - padrões das cores: ADR-031 (clara) e Cap. 5 §5.9 (noturna).
+// Espelha prisma/schema.prisma e a migração 20261004120000_multiusuario.
+// IMAGENS, RODAPÉ E APARÊNCIA (ADR-034, ADR-035 e ADR-038): este arquivo
+// espelha o prisma/schema.prisma e a migração 20261008120000_epico_v1_midia_rodape.
+//   - tabelas novas: images (BLOB reencodado) e footer_links (rodapé por ícones);
+//   - user ganha avatarImageId; configurations e appearances trocam logoUrl/faviconUrl por
+//     logoImageId/faviconImageId, perdem os seis links sociais e ganham showLogo/showName;
+//   - configurations ganha modeIconPair e directoryTitle;
+//   - appearances: as seis cores e siteName ficam ANULÁVEIS (nulo = herda o sistema; ADR-038).
+// Renderizar: https://dbdiagram.io (colar o conteúdo e exportar PNG) - ver README.
+// ////////////////////////////////////////////////////////
+
+Project vitrine {
+  database_type: 'SQLite'
+  Note: 'Nomes de tabela conforme @@map do Prisma; nomes de coluna conforme os campos do model.'
+}
+
+// ////////////////////////////////////////////////////////
+// AUTENTICAÇÃO E SESSÃO (gerenciadas pelo better-auth)
+// ////////////////////////////////////////////////////////
+Table user {
+  id varchar [pk, note: 'cuid()']
+  name varchar [not null]
+  email varchar [unique, not null]
+  emailVerified boolean [not null]
+  image varchar [note: 'URL da foto do perfil']
+  role varchar [not null, default: 'user', note: 'admin | user (plugin admin; RN19)']
+  banned boolean [not null, default: false, note: 'Conta suspensa (RN23)']
+  banReason varchar [note: 'Motivo da suspensão, visto pelo usuário']
+  banExpires timestamp [note: 'Fim da suspensão; vencido, a conta volta sozinha']
+  handle varchar [unique, note: 'Identificador público do espaço (RN20); nulo até o administrador defini-lo']
+  mustChangePassword boolean [not null, default: false, note: 'Troca de senha obrigatória (RN21)']
+  avatarImageId varchar [unique, note: 'Avatar (D-37); SetNull; sai com a conta']
+  createdAt timestamp [not null, default: `now()`]
+  updatedAt timestamp [not null, note: '@updatedAt']
+}
+
+Table session {
+  id varchar [pk]
+  expiresAt timestamp [not null]
+  token varchar [unique, not null]
+  createdAt timestamp [not null, default: `now()`]
+  updatedAt timestamp [not null]
+  ipAddress varchar
+  userAgent varchar
+  impersonatedBy varchar [note: 'Exigido pelo plugin admin; sem uso (sem permissão impersonate)']
+  userId varchar [not null]
+}
+
+Table account {
+  id varchar [pk]
+  accountId varchar [not null]
+  providerId varchar [not null, note: 'identificador do provedor de login']
+  userId varchar [not null]
+  accessToken varchar
+  refreshToken varchar
+  idToken varchar
+  accessTokenExpiresAt timestamp
+  refreshTokenExpiresAt timestamp
+  scope varchar
+  password varchar [note: 'hash da senha (login com e-mail e senha)']
+  createdAt timestamp [not null, default: `now()`]
+  updatedAt timestamp [not null]
+}
+
+Table verification {
+  id varchar [pk]
+  identifier varchar [not null]
+  value varchar [not null]
+  expiresAt timestamp [not null]
+  createdAt timestamp [default: `now()`]
+  updatedAt timestamp
+}
+
+// ////////////////////////////////////////////////////////
+// ESTADO DE PUBLICAÇÃO (enum do Prisma; o SQLite não impõe o valor no banco)
+// ////////////////////////////////////////////////////////
+Enum ContentStatus {
+  DRAFT [note: 'Rascunho: não aparece ao público']
+  PUBLISHED [note: 'Publicado (padrão): visível ao público']
+}
+
+// ////////////////////////////////////////////////////////
+// CONTEÚDO HIERÁRQUICO
+// ////////////////////////////////////////////////////////
+Table contents {
+  id varchar [pk]
+  title varchar [not null]
+  slug varchar [not null, note: 'URL amigável']
+  body text [note: 'Conteúdo em Markdown']
+  type varchar [not null, note: 'DOCUMENT | COLLECTION']
+  status ContentStatus [not null, default: 'PUBLISHED', note: 'Visível ao público somente se o nó e todos os ancestrais forem PUBLISHED (RN15)']
+  order integer [not null, default: 0, note: 'Ordenação entre irmãos']
+
+  // Auto-relacionamento para estrutura de árvore
+  parentId varchar [note: 'ID do conteúdo pai (null se for raiz)']
+
+  authorId varchar [not null, note: 'Dono da árvore inteira (RN13); excluir um usuário com conteúdo é bloqueado (Restrict, RNF10)']
+  createdAt timestamp [not null, default: `now()`]
+  updatedAt timestamp [not null]
+
+  indexes {
+    (parentId, slug) [unique, name: 'contents_parentId_slug_key', note: 'RN03: slug único entre irmãos']
+    (authorId, slug) [unique, name: 'contents_root_owner_slug_key', note: 'Índice parcial (migração SQL manual): UNIQUE (authorId, slug) WHERE parentId IS NULL; raiz por dono, onde o SQLite trata NULL como distinto (D-05, ADR-028)']
+    (id, authorId) [unique, name: 'contents_id_authorId_key', note: 'Alvo da chave estrangeira composta (parentId, authorId) -> (id, authorId)']
+    (authorId, parentId, order) [name: 'contents_authorId_parentId_order_idx', note: 'RNF02, RN05: árvore de um dono e ordenação dos irmãos']
+  }
+}
+
+// ////////////////////////////////////////////////////////
+// CONFIGURAÇÕES DE UI E BRANDING (registro único)
+// ////////////////////////////////////////////////////////
+Table configurations {
+  id varchar [pk, default: 'default', note: 'Registro único (RN08): id fixo "default"; acesso sempre por upsert']
+  siteName varchar [not null, default: 'Vitrine']
+  siteDescription text
+
+  // Variáveis de identidade visual
+  // Paleta clara (ADR-031) e noturna (Cap. 5, 5.9); o site é o do administrador (portal, login, painel)
+  primaryColor varchar [not null, default: '#2563eb']
+  secondaryColor varchar [not null, default: '#1e293b']
+  accentColor varchar [not null, default: '#b45309']
+  darkPrimaryColor varchar [not null, default: '#60a5fa']
+  darkSecondaryColor varchar [not null, default: '#cbd5e1']
+  darkAccentColor varchar [not null, default: '#fbbf24']
+
+  // Portal "/" (RF30, RN28)
+  homeBody text [note: 'Texto do portal, em Markdown']
+  directoryEnabled boolean [not null, default: true, note: 'Liga o diretório de espaços']
+
+  // Mídia e barra superior (D-30, D-34): substituem logoUrl e faviconUrl.
+  // Nulo = padrão embutido (logo genérico, favicon neutro, ADR-038).
+  logoImageId varchar [note: 'Logo do site; SetNull']
+  faviconImageId varchar [note: 'Favicon do site; SetNull']
+  showLogo boolean [not null, default: true, note: 'Ao menos um de showLogo e showName (D-34)']
+  showName boolean [not null, default: true]
+
+  // Só do site (D-35, D-38)
+  modeIconPair varchar [not null, default: 'sun_moon', note: 'sun_moon | sun_moon_outline | lightbulb | contrast_half']
+  directoryTitle varchar [not null, default: 'Espaços', note: '1 a 40 caracteres']
+
+  // Os seis links sociais do rodapé (RF24, D-19) foram REMOVIDOS: viram linhas de
+  // footer_links (ownerId nulo), pela migração de imagens e rodapé (ADR-035).
+
+  updatedAt timestamp [not null]
+}
+
+// ////////////////////////////////////////////////////////
+// APARÊNCIA POR USUÁRIO (ADR-025, ADR-028): uma linha por usuário, criada sob demanda;
+// sem linha, valem os padrões. Mesmas colunas de identidade, links e paletas de
+// configurations, sem os campos do portal.
+// ////////////////////////////////////////////////////////
+Table appearances {
+  ownerId varchar [pk]
+  // Nulo = herda o do sistema (ADR-038); a descrição não herda
+  siteName varchar [note: 'Anulável: nulo herda configurations.siteName']
+  siteDescription text
+  // Paleta de cada modo: as três cores nulas (herda) ou as três definidas
+  primaryColor varchar [note: 'Anulável (herda a do sistema)']
+  secondaryColor varchar [note: 'Anulável']
+  accentColor varchar [note: 'Anulável']
+  darkPrimaryColor varchar [note: 'Anulável (herda a do sistema)']
+  darkSecondaryColor varchar [note: 'Anulável']
+  darkAccentColor varchar [note: 'Anulável']
+  logoImageId varchar [note: 'Logo do espaço; nulo herda (sistema e, depois, o embutido); SetNull']
+  faviconImageId varchar [note: 'Favicon do espaço; nulo herda; SetNull']
+  showLogo boolean [not null, default: true, note: 'Não herda; ao menos um de showLogo e showName']
+  showName boolean [not null, default: true]
+  createdAt timestamp [not null, default: `now()`]
+  updatedAt timestamp [not null]
+}
+
+// ////////////////////////////////////////////////////////
+// IMAGENS (ÉPICO V1; ADR-034): BLOB no SQLite, reencodado com sharp; imutável.
+// Servido em /media/<id>. Trocar a imagem cria uma linha nova e apaga a antiga.
+// ////////////////////////////////////////////////////////
+Table images {
+  id varchar [pk, note: 'cuid(); opaco']
+  kind varchar [not null, note: 'avatar | logo | favicon (validado na aplicação)']
+  mime varchar [not null, note: 'Da saída: image/webp (avatar, logo) ou image/png (favicon)']
+  bytes blob [not null]
+  width integer [not null]
+  height integer [not null]
+  sha256 varchar [not null, note: 'ETag; não único']
+  ownerId varchar [note: 'Dono; nulo = imagem do site']
+  createdAt timestamp [not null, default: `now()`]
+
+  indexes {
+    ownerId [name: 'images_ownerId_idx']
+  }
+}
+
+// ////////////////////////////////////////////////////////
+// RODAPÉ POR ÍCONES (ÉPICO V1; ADR-035, substitui a ADR-013): até 8 por dono, um por ícone.
+// ownerId nulo = rodapé do site.
+// ////////////////////////////////////////////////////////
+Table footer_links {
+  id varchar [pk]
+  ownerId varchar [note: 'Dono; nulo = o site']
+  icon varchar [not null, note: 'Lista fechada de 18 ícones (ADR-035)']
+  url varchar [not null, note: 'https:// ou, no ícone email, mailto:']
+  order integer [not null, default: 0]
+  createdAt timestamp [not null, default: `now()`]
+  updatedAt timestamp [not null]
+
+  indexes {
+    (ownerId, icon) [unique, name: 'footer_links_ownerId_icon_key', note: 'Um ícone por dono; NULL é distinto de NULL no SQLite']
+    icon [unique, name: 'footer_links_site_icon_key', note: 'Índice parcial (migração SQL manual): UNIQUE (icon) WHERE ownerId IS NULL; o site']
+    (ownerId, order) [name: 'footer_links_ownerId_order_idx']
+  }
+}
+
+// ////////////////////////////////////////////////////////
+// NOTIFICAÇÕES INTERNAS (ADR-026, ADR-028)
+// ////////////////////////////////////////////////////////
+Enum NotificationSeverity {
+  INFO
+  WARNING
+  CRITICAL
+}
+
+Table notifications {
+  id varchar [pk]
+  userId varchar [not null, note: 'Destinatário; só ele vê (RN19, RN26)']
+  type varchar [not null, note: 'CONTRAST | MODERATION | ACCOUNT (validado na aplicação)']
+  severity NotificationSeverity [not null, default: 'INFO']
+  dedupeKey varchar [note: 'Ex.: contrast:dark; única por usuário']
+  data text [not null, note: 'JSON com os parâmetros do evento']
+  readAt timestamp
+  resolvedAt timestamp [note: 'A causa deixou de existir']
+  createdAt timestamp [not null, default: `now()`]
+  updatedAt timestamp [not null]
+
+  indexes {
+    (userId, dedupeKey) [unique, name: 'notifications_userId_dedupeKey_key']
+    (userId, readAt, updatedAt) [name: 'notifications_userId_readAt_updatedAt_idx']
+  }
+}
+
+// ////////////////////////////////////////////////////////
+// RELAÇÕES (como em prisma/schema.prisma; migração 20261001034824_init)
+// Cascata em session, account e no auto-relacionamento de contents;
+// Restrict no autor do conteúdo (RNF10).
+// ////////////////////////////////////////////////////////
+Ref: session.userId > user.id [delete: cascade]
+Ref: account.userId > user.id [delete: cascade]
+Ref: contents.authorId > user.id [delete: restrict]
+Ref: appearances.ownerId - user.id [delete: cascade]
+Ref: notifications.userId > user.id [delete: cascade]
+// Épico v1 (ADR-034, ADR-035): imagens e rodapé
+Ref: images.ownerId > user.id [delete: cascade]
+Ref: footer_links.ownerId > user.id [delete: cascade]
+Ref: user.avatarImageId - images.id [delete: set null]
+Ref: configurations.logoImageId - images.id [delete: set null]
+Ref: configurations.faviconImageId - images.id [delete: set null]
+Ref: appearances.logoImageId - images.id [delete: set null]
+Ref: appearances.faviconImageId - images.id [delete: set null]
+// Dono único por árvore (ADR-028): FK composta (parentId, authorId) -> (id, authorId), Cascade
+Ref: contents.(parentId, authorId) > contents.(id, authorId) [delete: cascade]
+
+// Auto-relacionamento (no modelo-alvo, a FK composta acima substitui parentId > id):
+// um conteúdo pode ter vários "filhos".
+// Permite: Tutorial (COLLECTION) > Introdução (DOCUMENT)
+// Ref: contents.parentId > contents.id [delete: cascade]   (esquema anterior ao M15, substituída pela FK composta)

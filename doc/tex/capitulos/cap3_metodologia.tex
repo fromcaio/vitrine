@@ -1,0 +1,205 @@
+%% ===================================================================================
+%% Capítulo 3 -- Processo de Desenvolvimento e Ambiente
+%% Descreve a abordagem, as etapas e os incrementos do desenvolvimento, o papel da
+%% documentação, o ambiente técnico, a estratégia de verificação e os riscos.
+%% ===================================================================================
+\chapter{Processo de Desenvolvimento e Ambiente}\label{cap:metodologia}
+
+Este capítulo descreve a abordagem e as etapas do desenvolvimento (Seção~\ref{sec:abordagem}), os incrementos em que o sistema foi construído (Seção~\ref{sec:planejamento}) e o papel da documentação como fonte da verdade do projeto (Seção~\ref{sec:processo-ddd}). Encerra com o ambiente técnico (Seção~\ref{sec:ambiente}), a estratégia de verificação e validação (Seção~\ref{sec:estrategia-vv}) e os riscos do projeto (Seção~\ref{sec:riscos}).
+
+\section{Abordagem e Etapas do Desenvolvimento}\label{sec:abordagem}
+
+O Vitrine é um artefato de \en{software} resultante de uma pesquisa aplicada. O desenvolvimento seguiu um processo iterativo e incremental \cite{pressman2021,sommerville2011}, em que cada incremento entrega uma funcionalidade completa, implementada de ponta a ponta --- da persistência no SQLite à interface, passando pela lógica no servidor ---, e é verificado antes do incremento seguinte.
+
+O trabalho percorreu cinco etapas, fundamentadas nos processos clássicos de engenharia de \en{software} \cite{sommerville2011,pressman2021}:
+
+\begin{enumerate}
+  \item \textbf{Levantamento de requisitos:} identificação dos atores (leitores, autores e administrador) e das suas necessidades, registradas como casos de uso, requisitos funcionais (RF), requisitos não funcionais (RNF) e regras de negócio (RN) (Capítulo~\ref{cap:requisitos});
+  \item \textbf{Modelagem:} elaboração dos diagramas de casos de uso (UML), do modelo de dados (DBML) e dos diagramas da arquitetura (Capítulo~\ref{cap:arquitetura});
+  \item \textbf{Prototipagem:} criação de protótipos de baixa fidelidade das telas de leitura, de gestão de conteúdo, de personalização e do editor, para validar a jornada do usuário antes da implementação (Seção~\ref{sec:prototipagem});
+  \item \textbf{Desenvolvimento incremental:} implementação por módulos com Next.js e Prisma ORM, da camada de dados até a interface, incluindo a estratégia de cache (ISR) e a implantação por Docker, com cada incremento verificado por testes automatizados (Capítulo~\ref{cap:implementacao});
+  \item \textbf{Avaliação:} avaliação heurística de usabilidade com base nas heurísticas de Nielsen, conduzida por três avaliadores externos ao desenvolvimento, sem especialização em Interação Humano-Computador (Seção~\ref{sec:res-heuristica}).
+\end{enumerate}
+
+\section{Incrementos do Desenvolvimento}\label{sec:planejamento}
+
+A Tabela~\ref{tab:fases} resume os incrementos em que o sistema foi construído. Cada incremento termina com a verificação automatizada (Seção~\ref{sec:criterios-aceite}), a atualização da documentação e a revisão do estado dos módulos (Seção~\ref{sec:modulos}). A primeira versão previa um único administrador; o suporte a vários autores (OE6) foi incorporado depois dela e exigiu rever o modelo de dados, a autorização e a estratégia de cache (\adr{ADR-023} a \adr{ADR-027}).
+
+\begin{table}[htb]
+\caption{Incrementos do desenvolvimento}\label{tab:fases}
+\small
+\begin{tabularx}{\linewidth}{@{}L{1.0cm}L{3.6cm}YL{2.2cm}@{}}
+\toprule
+\textbf{Inc.} & \textbf{Nome} & \textbf{Entregas principais} & \textbf{Módulos}\\
+\midrule
+I1 & Especificação & Documentação \LaTeX{} inicial (requisitos, modelo de dados, contratos da API e decisões de projeto) e diagramas como código & ---\\
+\addlinespace
+I2 & Fundação & Esquema, migração inicial e \en{seed}; acesso a dados e árvore de conteúdo; autenticação e proteção de rotas & M01 a M03\\
+\addlinespace
+I3 & Conteúdo e leitura & API de conteúdo e de configuração; revalidação do cache; renderização de Markdown com \LaTeX{}; páginas públicas com ISR & M04 a M08\\
+\addlinespace
+I4 & Edição e painel & Editor com pré-visualização; painel de gestão da árvore & M09 e M10\\
+\addlinespace
+I5 & Personalização, SEO e implantação & Aparência do site com aviso de contraste; metadados e mapa do site; imagem Docker, cabeçalhos de segurança e cópia de segurança & M11 a M13\\
+\addlinespace
+I6 & Vários autores & Modelo de dados multiusuário e migração; autorização por dono, contas e senha provisória; espaços públicos por \en{handle} e portal; aparência por proprietário com modo escuro; notificações internas; painel por dono, gestão de usuários e moderação & M15 a M20\\
+\addlinespace
+I7 & Imagens, rodapé e navegação & Envio de logotipo, \en{favicon} e avatar; rodapé por ícones; modo de cor por \en{cookie}; aparência em duas camadas (sistema e usuário); navegação entre o site e o painel & M21 a M25\\
+\addlinespace
+I8 & Página inicial editável & Texto de apresentação do portal e de cada espaço, com estado de publicação e moderação & M26\\
+\addlinespace
+I9 & Verificação & Testes automatizados (que acompanharam todos os incrementos), varreduras de acessibilidade e medições de desempenho & M14\\
+\addlinespace
+I10 & Avaliação & Avaliação heurística de usabilidade com três avaliadores & ---\\
+\bottomrule
+\end{tabularx}
+\fonte{Elaborado pelo autor.}
+\end{table}
+
+\section{Documentação como Fonte da Verdade}\label{sec:processo-ddd}\label{sec:documentacao}
+
+A documentação do projeto --- requisitos, modelo de dados, contratos da interface de programação e decisões de projeto --- foi elaborada no primeiro ciclo de desenvolvimento, é versionada no mesmo repositório que o código e foi atualizada à medida que surgiram novas necessidades. As decisões de projeto foram registradas como \en{Architecture Decision Records} (ADR) \cite{nygard2011adr} (Apêndice~\ref{ap:adr}). Manter a documentação como fonte da verdade, com requisitos, modelo de dados, contratos e decisões registrados antes de cada módulo, mostrou-se útil para preservar a coerência do sistema à medida que o escopo cresceu, em especial na passagem de um único administrador para vários autores.
+
+\subsection{Princípios}\label{sec:principios-ddd}
+
+O processo seguiu cinco princípios.
+
+\begin{enumerate}[label=\textbf{PR\arabic*.}, leftmargin=1.6cm]
+  \item \textbf{A documentação é a fonte da verdade.} Em caso de divergência entre código e documentação, a divergência é tratada como defeito de um dos dois e resolvida explicitamente; nunca é ignorada.
+  \item \textbf{A especificação precede a implementação.} Cada módulo é implementado a partir do requisito, do contrato e do critério de aceite registrados na documentação; uma necessidade nova é primeiro especificada e só então implementada.
+  \item \textbf{Decisões registradas.} Toda decisão estruturante é registrada como ADR, com contexto, decisão, consequências e alternativas consideradas; uma decisão revista ganha uma nova ADR, que substitui a anterior.
+  \item \textbf{Verificação a cada incremento.} Um incremento só é concluído quando a análise estática, o \en{build} e os testes automatizados passam (Seção~\ref{sec:criterios-aceite}).
+  \item \textbf{Rastreabilidade por identificadores.} Requisitos, casos de uso, regras, decisões e módulos possuem identificadores estáveis, citados nos \en{commits} e nos testes.
+\end{enumerate}
+
+\subsection{Fontes da Verdade}\label{sec:fontes-verdade}
+
+A Tabela~\ref{tab:fontes-verdade} relaciona cada tipo de informação ao artefato que o define. Quem implementa ou altera o sistema deve consultar esses arquivos antes de escrever código e citar os identificadores (RF, RNF, RN, UC, ADR) nos \en{commits}.
+
+\begin{table}[htb]
+\caption{Fontes da verdade do projeto}\label{tab:fontes-verdade}
+\small
+\begin{tabularx}{\linewidth}{@{}L{4.2cm}Y@{}}
+\toprule
+\textbf{Informação} & \textbf{Artefato (caminho)}\\
+\midrule
+Requisitos, regras e casos de uso & \arq{doc/tex/capitulos/cap4_requisitos.tex}; \arq{doc/diagrams/src/uc-visao-geral.puml}\\
+\addlinespace
+Arquitetura, API, rotas e cache & \arq{doc/tex/capitulos/cap5/*.tex}; diagramas \arq{arq-*} e \arq{seq-*}\\
+\addlinespace
+Modelo de dados & Implementação: \arq{prisma/schema.prisma}; documentação: \arq{doc/diagrams/src/er-vitrine.dbml} e \arq{doc/tex/apendices/apendice_a_dicionario_dados.tex}\\
+\addlinespace
+Decisões de projeto & \arq{doc/tex/apendices/apendice_e_adr.tex}\\
+\addlinespace
+Estado de cada módulo & \arq{doc/tex/capitulos/cap6_implementacao.tex} e mapa de pendências (Apêndice~\ref{ap:pendencias})\\
+\addlinespace
+Instalação e operação & \arq{README.md} e \arq{doc/tex/apendices/apendice_d_implantacao.tex}\\
+\bottomrule
+\end{tabularx}
+\fonte{Elaborado pelo autor.}
+\end{table}
+
+\subsection{Controle de Versão}\label{sec:fluxo-git}
+
+O código, a documentação e os diagramas são versionados no Git \cite{chacon2014progit}, no mesmo repositório. Funcionalidades maiores são desenvolvidas em ramificações próprias, nomeadas no padrão \arq{tipo/tema} --- por exemplo, \arq{feat/pagina-inicial} ou \arq{fix/sessao-expirada} ---, e integradas à \texttt{main} depois de verificadas. As mensagens de \en{commit} seguem o padrão \en{Conventional Commits} \cite{conventionalcommits} em português, com os identificadores afetados em rodapé (por exemplo, \texttt{Refs: RF05, RN03}). Identificadores de código e nomes de arquivos são em inglês; comentários, textos de interface e documentação são em português do Brasil.
+
+\subsection{Critérios de Conclusão de um Incremento}\label{sec:criterios-aceite}
+
+Um incremento é considerado concluído quando, no mínimo:
+
+\begin{enumerate}
+  \item o comportamento implementado corresponde aos requisitos, às regras e aos contratos citados (identificadores RF, RNF, RN, UC);
+  \item alterações de esquema, de API e de dependências estão refletidas na documentação (capítulos, dicionário de dados, diagramas e ADR);
+  \item \texttt{npm run lint} e \texttt{npm run build} passam, e os testes automatizados aplicáveis foram executados e aprovados (Capítulo~\ref{cap:testes});
+  \item nenhum segredo, arquivo gerado ou banco de dados é versionado;
+  \item as capturas de tela da documentação foram atualizadas quando a mudança é visível ao usuário;
+  \item os critérios de segurança aplicáveis foram atendidos: validação de entrada no servidor, sessão e autorização verificadas no servidor e ausência de HTML bruto no conteúdo.
+\end{enumerate}
+
+\subsection{Rastreabilidade e Identificadores}\label{sec:rastreabilidade}
+
+Todos os artefatos usam identificadores estáveis: \texttt{UC} (casos de uso), \texttt{RF} e \texttt{RNF} (requisitos), \texttt{RN} (regras de negócio), \texttt{ADR} (decisões aceitas) e \texttt{D} (identificadores das decisões iniciais, hoje todas registradas nas ADR), \texttt{M} (módulos) e \texttt{CT} (casos de teste). A Seção~\ref{sec:matriz-rastreabilidade} relaciona requisitos, casos de uso e módulos, e o Capítulo~\ref{cap:testes} relaciona requisitos e casos de teste. As referências cruzadas no documento são hiperligações: clicar em \req{RF01} leva à definição do requisito.
+
+\subsection{Uso de Ferramentas de Inteligência Artificial}\label{sec:ia-autoria}
+
+No desenvolvimento, foram utilizadas ferramentas de inteligência artificial (IA) baseadas em grandes modelos de linguagem. O modelo Gemini 1.5 Pro, da empresa Google, auxiliou na escrita dos testes automatizados (de unidade, de integração e de ponta a ponta) que verificam o comportamento do sistema. Quando se decidiu tornar o projeto de código aberto, a ferramenta Claude Code, da empresa Anthropic, com os modelos Claude Sonnet 4.5, Claude Sonnet 5 e Claude Sonnet 5.5, foi usada na revisão do código, para melhorar a sua legibilidade e organização, e na revisão desta documentação. Todo conteúdo gerado pelas ferramentas foi revisado criticamente pelo autor, que é o responsável pelo código, pela documentação, pelas decisões de projeto e pela veracidade das referências.
+
+\section{Ambiente e Ferramentas}\label{sec:ambiente}
+
+A Tabela~\ref{tab:stack} lista as tecnologias e as versões declaradas no repositório, conferidas em \arq{package.json} e em \arq{node_modules}.
+
+\begin{table}[htb]
+\caption{Tecnologias e versões do projeto}\label{tab:stack}
+\small
+\begin{tabularx}{\linewidth}{@{}L{4.0cm}L{3.0cm}Y@{}}
+\toprule
+\textbf{Tecnologia} & \textbf{Versão} & \textbf{Papel}\\
+\midrule
+Node.js & $\geq$ 20.9 (24 no desenvolvimento e na imagem) & \en{Runtime} exigido pelo Next.js 16. O \arq{jsdom} dos testes de interação exige 22.22.2, 24.15 ou superior: com o 22.22.0 o npm só avisa (\texttt{EBADENGINE}) e os testes passam\\
+Next.js & 16.4.0 & \en{Framework} web (App Router, ISR, Route Handlers, Proxy)\\
+React e React DOM & 19.2.8 & Biblioteca de interface\\
+React Compiler (plugin Babel) & 1.0.0 & Memoização automática (\texttt{reactCompiler: true})\\
+Tailwind CSS & 4.3.3 (instalada; \texttt{\^{}4}) & Estilização por utilitários\\
+Prisma ORM e \arq{@prisma/client} & 7.10.0 & Acesso a dados e migrações; configuração em \arq{prisma.config.ts}; cliente gerado em \arq{src/generated/prisma} (gerador \texttt{prisma-client})\\
+\arq{@prisma/adapter-better-sqlite3} e \arq{better-sqlite3} & 7.10.0 e 12.11.1 & \en{Driver adapter} do Prisma para SQLite (módulo nativo) e o próprio SQLite em arquivo (\adr{ADR-014})\\
+\arq{prisma} (CLI) e \arq{dotenv} & 7.10.0 e 18.0.5 (\texttt{dependencies}) & Migrações e carregamento do \arq{.env} pela CLI; necessários na imagem de produção (\texttt{prisma migrate deploy})\\
+\arq{sharp} & 0.35.5 & Reencodificação das imagens enviadas: logotipo, \en{favicon} e avatar (módulo nativo sobre \texttt{libvips}, Apache-2.0; \adr{ADR-034})\\
+Vitest & 5.0.3 (desenvolvimento) & Testes de unidade e de integração com banco SQLite isolado (\texttt{npm test}; Seção~\ref{sec:testes-banco})\\
+\arq{jsdom}, \arq{@testing-library/react} e \arq{@testing-library/dom} & 30.1.1, 16.3.3 e 10.4.2 (desenvolvimento; MIT) & Testes de interação dos Componentes Cliente (cliques, estado, \texttt{localStorage}): cada arquivo de teste escolhe o ambiente com \texttt{// @vitest-environment jsdom}, sem mudar a configuração do Vitest; 0~byte no \en{bundle}\\
+\arq{@playwright/test} e \arq{@axe-core/playwright} & 1.63.0 e 4.13.0 (desenvolvimento) & Testes de ponta a ponta e varreduras de acessibilidade no navegador, sobre o \en{build} de produção (\texttt{npm run test:e2e} e \texttt{npm run test:a11y}; \decisao{D-12}). Os navegadores ficam fora do repositório e da imagem\\
+\arq{tsx} & 4.23.15 (desenvolvimento) & Execução do \en{seed} (\arq{prisma/seed.js}) com o cliente gerado em TypeScript\\
+better-auth & 1.7.6 & Autenticação e sessões (e-mail e senha, cadastro público desabilitado, limitação de tentativas, \en{plugin} \texttt{admin})\\
+react-markdown & 10.1.0 & Renderização de Markdown em React\\
+remark-math e rehype-katex & 6.0.0 e 7.0.1 & Delimitadores e renderização de fórmulas\\
+remark-gfm & 4.0.1 & Tabelas, tachado, listas de tarefas, links automáticos e notas de rodapé (RF11; \decisao{D-08})\\
+rehype-highlight, \arq{lowlight} e \arq{highlight.js} & 7.0.2, 3.3.0 e 11.11.2 & Realce de sintaxe por classes, no servidor e no cliente (RF10; \decisao{D-07}); o \arq{highlight.js} é BSD-3-Clause, os demais são MIT. O \arq{highlight.js} (fixado em \texttt{\~{}11.11.2}) e o \arq{lowlight} são dependências diretas, com 42 linguagens registradas, entre elas LaTeX, MATLAB, Julia, Haskell e Fortran\\
+react-hook-form & 7.89.0 (MIT) & Formulário do editor, com validação por campo e foco no primeiro erro, sobre os esquemas do Zod por um resolvedor próprio (M09). Só entra no código do editor, carregado sob demanda\\
+KaTeX & 0.16.47 & Composição de fórmulas; declarado diretamente, pois o \arq{MarkdownRenderer} importa a folha de estilos do pacote\\
+Zod & 4.6.5 (\texttt{dependencies}) & Validação de entrada da API e dos comandos de administração (\decisao{D-11})\\
+ESLint e \arq{eslint-config-next} & 9.x e 16.4.0 & Análise estática\\
+\LaTeX{} (MiKTeX) e \texttt{latexmk} & pdfTeX 4.19 & Composição desta documentação\\
+PlantUML e Graphviz & --- & Renderização dos diagramas (\arq{doc/diagrams/})\\
+Git & --- & Controle de versão\\
+Docker Engine e Docker Compose & versão do servidor & Empacotamento e implantação por imagem em VPS tradicional (\adr{ADR-011})\\
+\bottomrule
+\end{tabularx}
+\fonte{Elaborado pelo autor, a partir de \arq{package.json} e das instalações locais.}
+\end{table}
+
+\section{Estratégia de Verificação e Validação}\label{sec:estrategia-vv}
+
+A verificação (o sistema foi construído corretamente?) e a validação (foi construído o sistema correto?) foram realizadas em quatro frentes: (i) testes automatizados de unidade, integração e ponta a ponta sobre os casos de uso, executados a cada incremento; (ii) medições de desempenho e de comportamento do cache ISR; (iii) verificações de segurança e acessibilidade orientadas pelo OWASP e pelo WCAG; e (iv) avaliação heurística de usabilidade, com base nas heurísticas de Nielsen \cite{nielsen1990heuristic,nielsen1994heuristicas}. O plano detalhado, com critérios e casos de teste, está no Capítulo~\ref{cap:testes}, e os resultados, no Capítulo~\ref{cap:resultados}.
+
+\section{Riscos do Projeto}\label{sec:riscos}
+
+A Tabela~\ref{tab:riscos} registra os principais riscos identificados, com probabilidade (P) e impacto (I) qualitativos --- baixo (B), médio (M) ou alto (A) --- e as mitigações adotadas.
+
+\begin{longtable}{@{}L{1.0cm}L{5.0cm}L{0.7cm}L{0.7cm}L{6.9cm}@{}}
+\caption{Registro de riscos}\label{tab:riscos}\\
+\toprule
+\textbf{ID} & \textbf{Risco} & \textbf{P} & \textbf{I} & \textbf{Mitigação}\\
+\midrule
+\endfirsthead
+\toprule
+\textbf{ID} & \textbf{Risco} & \textbf{P} & \textbf{I} & \textbf{Mitigação}\\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+R01 & O sistema de arquivos efêmero de plataformas \en{serverless} impede a persistência do arquivo SQLite & B & A & Mitigado pela decisão \decisao{D-04}: implantação por imagem Docker em VPS com volume persistente (\adr{ADR-011}); plataformas \en{serverless} não são alvo desta versão\\
+R02 & Divergência entre código e documentação (deriva) & M & A & Princípios PR1 e PR2; critérios de conclusão de cada incremento (Seção~\ref{sec:criterios-aceite}); revisão da documentação a cada incremento\\
+R03 & Mudanças incompatíveis nas dependências (Next.js 16, Prisma 7, better-auth 1.x) em relação à documentação e aos exemplos mais difundidos & M & M & Versões fixadas no \en{lockfile}; consulta à documentação local das versões instaladas (\arq{node_modules}) antes de codificar\\
+R04 & Injeção de HTML/\en{script} (XSS) por meio do Markdown & M & A & Não habilitar HTML bruto; testes de segurança; revisão de dependências de Markdown\\
+R05 & Cores escolhidas com contraste insuficiente & M & M & Aviso de contraste no painel (WCAG 2.1 AA); valores padrão acessíveis\\
+R06 & Limite de concorrência de escrita do SQLite & B & M & Modo WAL; poucas escritas; transações curtas\\
+R07 & Perda de dados por exclusão em cascata acidental & M & A & Confirmação explícita; rotina de \en{backup} documentada (Apêndice~\ref{ap:implantacao})\\
+R08 & Escopo maior do que a capacidade de entrega de um único desenvolvedor & M & A & Priorização Essencial, Importante e Desejável; incrementos com entregas completas\\
+R09 & Vazamento de rascunhos (\texttt{DRAFT}) por consulta pública sem filtro de estado, na página, na \en{sidebar}, na geração estática ou no mapa do site & M & A & Regra RN15; filtro centralizado em \arq{db.js}; caso de teste CT31; revisão de todo \en{endpoint} ou página nova\\
+R10 & Perda do volume do SQLite na VPS (falha de disco ou do provedor) & M & A & Rotina de cópia de segurança com \texttt{VACUUM INTO} e cópias fora da VPS (Apêndice~\ref{ap:implantacao}); teste de restauração (CT30)\\
+R11 & Alertas de vulnerabilidade do \texttt{npm audit} em dependências transitivas do Prisma 7 (\arq{mysql2} e \arq{deepmerge-ts}), cuja correção automática rebaixaria o Prisma para a versão 6 & B & M & Alertas avaliados e aceitos (Seção~\ref{sec:arq-npm-audit}, \adr{ADR-019}): os pacotes não são exercidos pelo Vitrine; \texttt{npm audit} a cada entrega e nova avaliação quando o Prisma publicar versão corrigida\\
+R12 & Perda do acesso ao painel por senha esquecida, já que o sistema não envia e-mails & B & A & Comando de redefinição de senha pelo servidor (\texttt{npm run admin:reset-password}; Apêndice~\ref{ap:implantacao}); redefinição da senha de outros usuários pelo administrador; \en{backup} do banco\\
+R13 & A migração que o Prisma gera ao redefinir uma tabela descarta o índice parcial escrito à mão, sem aviso; sem o índice, o \en{slug} duplica na raiz de um dono & M & A & Blocos manuais na migração; teste de presença dos índices por nome (\adr{ADR-028})\\
+R14 & Páginas inexistentes ficam em \en{cache} no disco (cerca de 12 a 16~kB e 7 arquivos por URL): URLs aleatórias em espaços válidos enchem o disco & M & M & Proxy que responde 404 sem \en{cache} para \en{handle} inexistente; limite de taxa no \en{proxy} reverso e monitoramento do disco (Apêndice~\ref{ap:implantacao}); medição da consulta do documento no Proxy (\adr{ADR-030})\\
+R15 & Três itens de ferramenta de desenvolvimento, de impacto baixo (Seção~\ref{sec:res-limitacoes}): o \arq{prebuild-install} 7.1.3 (usado pelo \arq{better-sqlite3} para obter o binário) está descontinuado; o \arq{eslint} 9.39.5 não tem mais suporte; e o \arq{jsdom} 30 exige o Node.js 22.22.2, 24.15 ou superior & B & B & Reavaliar a cada entrega: acompanhar a versão do \arq{better-sqlite3} e a do \arq{eslint} (\arq{eslint-config-next}); usar o Node 24 do \en{Dockerfile} e do desenvolvimento (\texttt{npm ci} só avisa \texttt{EBADENGINE} no 22.22.0, e a suíte passa)\\
+\end{longtable}
+\fonte{Elaborado pelo autor.}

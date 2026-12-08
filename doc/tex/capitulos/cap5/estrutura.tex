@@ -1,0 +1,77 @@
+% capitulos/cap5/estrutura.tex -- §5.4: estrutura do repositório e convenções.
+% Parte do Capítulo 5 (capitulos/cap5_arquitetura.tex); os rótulos \label e os números de seção não mudaram.
+
+\section{Estrutura do Repositório e Convenções}\label{sec:arq-estrutura}
+
+O Código~\ref{lst:arvore-atual} mostra a estrutura do repositório, e o Código~\ref{lst:arvore-alvo} detalha a árvore de \arq{src/}, organizada por domínio: a camada de dados (\arq{src/lib/db.js}, \arq{content-tree.js} e o esquema do Prisma), o núcleo da aplicação (autenticação, autorização, validação, revalidação e rotas de API) e a interface (\arq{src/components/} e as páginas). Os diretórios \arq{_lib} começam por sublinhado e, no App Router do Next.js, são \emph{pastas privadas}: não geram rota e guardam o código compartilhado pelos Route Handlers e pelas páginas da mesma área. O alias \arq{@/} aponta para \arq{src/} (definido em \arq{jsconfig.json}).
+
+\begin{lstlisting}[caption={Estrutura do repositório}, label={lst:arvore-atual}]
+.
+|-- README.md  LICENSE
+|-- doc/                      # documentação (ref/, tex/, diagrams/)
+|-- prisma/                   # schema.prisma, migrations/ (4 migrações) e seed.js
+|-- prisma.config.ts          # configuração da CLI (datasource.url vem de DATABASE_URL)
+|-- scripts/                  # create-admin.js, reset-password.js, backup-db.js,
+|                             #   lighthouse.mjs e docker-entrypoint.sh
+|-- tests/                    # setup/ (comum), dados/, core/ e ui/ (Vitest)
+|-- e2e/                      # testes de ponta a ponta e de acessibilidade (Playwright)
+|-- vitest.config.mjs  playwright.config.js
+|-- Dockerfile  docker-compose.yml  .dockerignore   # imagem e serviço (M13; ADR-011)
+|-- .github/workflows/imagem-docker.yml           # publicação da imagem no ghcr.io
+|-- security-headers.mjs      # cabeçalhos de segurança e CSP (ADR-022)
+|-- .env.example              # nomes das variáveis de ambiente, sem valores
+|-- public/                   # ativos estáticos
+|-- src/                      # código da aplicação (detalhado a seguir)
+|-- src/generated/prisma/     # cliente gerado; ignorado pelo Git (ADR-014)
+|-- eslint.config.mjs  jsconfig.json  next.config.mjs  postcss.config.mjs
+`-- package.json  package-lock.json
+\end{lstlisting}
+
+\begin{lstlisting}[caption={Estrutura de \texttt{src/}}, label={lst:arvore-alvo}]
+src/
+|-- proxy.js                      # verificação otimista de sessão em /admin e /{handle}
+|-- app/
+|   |-- layout.js                 # RootLayout: fontes, lang="pt-BR", tema
+|   |-- globals.css               # Tailwind 4 + tokens de tema
+|   |-- _lib/                     # pasta privada: site.js, site-theme.js, space.js,
+|   |                             #   space-frame.js, metadata.js, sitemap.js
+|   |-- (portal)/                 # página / (portal do administrador e diretório)
+|   |-- [handle]/                 # espaço público do usuário (ISR)
+|   |   |-- page.js  layout.js
+|   |   |-- [...slug]/page.js     # leitura de documento ou coleção
+|   |   `-- sitemap.xml/route.js
+|   |-- login/                    # cartão de login; usa o LoginForm
+|   |-- admin/                    # painel (dinâmico): conteudo/, aparencia/,
+|   |   |                         #   pagina-inicial/, configuracoes/, usuarios/,
+|   |   |                         #   notificacoes/, perfil/, senha/
+|   |   `-- _lib/                 # session.js (requireSession), actions.js e
+|   |                             #   carregadores de cada página
+|   |-- api/
+|   |   |-- _lib/                 # http.js (envelope, erros, origem), auth-guard.js,
+|   |   |                         #   contents.js, images.js, revalidation.js etc.
+|   |   |-- auth/[...all]/route.js
+|   |   |-- contents/             # route.js, [id]/ e reorder/
+|   |   |-- configuration/        # route.js, logo/, favicon/, footer-links/
+|   |   |-- appearance/           # route.js, logo/, favicon/
+|   |   |-- footer-links/  home/
+|   |   |-- notifications/        # route.js, [id]/, read-all/
+|   |   `-- users/                # route.js, [id]/ (ban, password, avatar, home), me/
+|   |-- media/[id]/route.js       # imagens guardadas no banco (ADR-034)
+|   |-- not-found.js  robots.js  sitemap.xml/route.js
+|   `-- %5Fnao-encontrado/page.js # destino do Proxy para documento inexistente
+|-- components/                   # layout/, reading/, markdown/, editor/, admin/, ui/
+`-- lib/
+    |-- db.js                     # único ponto de acesso ao Prisma
+    |-- content-tree.js           # montagem da árvore e resolução de caminhos
+    |-- auth.js  auth-client.js   # better-auth servidor e cliente
+    |-- authz.js  limits.js       # autorização por dono e limites por usuário
+    |-- validators.js             # esquemas de entrada (Zod)
+    |-- revalidate.js             # regras de revalidação
+    |-- render-budget.js          # orçamento de renderização na gravação (ADR-033)
+    |-- render-worker.mjs  render-processor.mjs
+    |-- media.js                  # reencodificação das imagens com o sharp
+    |-- footer-icons.js  seo.js  backup.js
+    `-- theme.js                  # contraste e cor do texto
+\end{lstlisting}
+
+Convenções: identificadores em inglês; comentários e textos de interface em português; módulos ES (\texttt{import}/\texttt{export}); funções públicas de \arq{src/lib} documentadas com JSDoc (\adr{ADR-008}); o arquivo \arq{.env.example} lista os nomes das variáveis de ambiente, sem valores (o \arq{.gitignore} ignora \arq{.env*} e traz a exceção \arq{!.env.example}). Código compartilhado por Route Handlers ou páginas de uma mesma área fica em uma pasta privada \arq{_lib} dessa área, e não em \arq{src/lib}, que é reservado aos módulos de uso geral. Scripts de linha de comando ficam em \arq{scripts/} e são executados com o \texttt{tsx}, pois os módulos de \arq{src/} usam o alias \arq{@/} e o cliente gerado do Prisma é TypeScript. O cliente do Prisma é gerado em \arq{src/generated/prisma}, diretório ignorado pelo Git, e importado de \arq{@/generated/prisma/client} somente por \arq{db.js}; por isso \texttt{prisma generate} deve rodar depois de \texttt{npm install} e antes de \texttt{next build} (\adr{ADR-014}).
